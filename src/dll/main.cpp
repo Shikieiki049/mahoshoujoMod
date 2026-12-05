@@ -293,8 +293,10 @@ DECL_HOOK(ExpendEnergy) {
     ev = pl ? InstVar(pl, 698) : nullptr;
     double drop = (e0 >= 0 && ev && (ev->kind & 0xFFFFFF) == VALUE_REAL && ev->real < e0) ? e0 - ev->real : 0;
     s_hookDrop += drop;
-    if (drop > 0 && !staff) {   // Exceed Jacket: spells cost 30% more
-        extern double AdvEnergyCostMul(); double mul = AdvEnergyCostMul();
+    if (drop > 0 && !staff) {   // Exceed Jacket (+30%), Rose Bow: Pierce (+50% on Arrow of Light 306)
+        extern double AdvEnergyCostMul(); extern bool KitToggleOn(int); extern int g_curCastAb;
+        double mul = AdvEnergyCostMul();
+        if (g_curCastAb == 306 && KitToggleOn(347)) mul *= 1.5;
         if (mul > 1 && ev && (ev->kind & 0xFFFFFF) == VALUE_REAL) { double x = drop * (mul - 1); if (x > ev->real) x = ev->real; ev->real -= x; drop += x; s_hookDrop += x; }
     }
     if (drop > 0 && !staff) { extern void MagicOnEnergySpent(double); MagicOnEnergySpent(drop); }

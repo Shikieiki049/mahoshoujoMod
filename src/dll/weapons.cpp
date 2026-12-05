@@ -421,7 +421,34 @@ void WpnDebugRows() {
 void WpnDebugLog() { WpnDebugRows(); Log("WPN: items %d granted %d forms %d %d %d %d held %d %d %d %d", s_items, s_granted, s_form[0], s_form[1], s_form[2], s_form[3], Held(0), Held(1), Held(2), Held(3)); }
 
 // ---- hooks ----
-static GmlScript o_InitItemData, o_WM, o_WR, o_WS, o_WSh, o_Worth, o_Arcane;
+static GmlScript o_InitItemData, o_WM, o_WR, o_WS, o_WSh, o_Worth, o_Arcane, o_PhysDmg, s_EnDmg;
+// Exclusive weapons scaled by ENG/INT (Rose Bow 307, Bardiche 309): vanilla GetItemPhysicalDamage ignores ENG/INT,
+// while GetItemEnergyDamage only fires if the item has stored energy (default 0). Folding GetItemEnergyDamage into
+// GetItemPhysicalDamage makes the 75% ENG + 25% INT scaling actually apply to every bow shot / swing and tooltip.
+static int ItemArgWeapon(int c, RValue** a) {
+    for (int i = 0; i < c; i++) {
+        if ((a[i]->kind & 0xFFFFFF) != VALUE_REAL) continue;
+        int v = (int)a[i]->real;
+        int w = WeaponOfItem(v); if (w >= 0) return w;
+        if (v >= 100000) { void* it = FindInstance(v); if (it) { w = WeaponOfItem((int)Real(it, V_ITEMID, -1)); if (w >= 0) return w; } }
+    }
+    return -1;
+}
+static RValue* __cdecl h_PhysDmg(void* s, void* o, RValue* r, int c, RValue** a) {
+    RValue* out = o_PhysDmg(s, o, r, c, a);
+    if (!s_items || !out || (out->kind & 0xFFFFFF) != VALUE_REAL || !s_EnDmg) return out;
+    int w = ItemArgWeapon(c, a);
+    if (w == W_BOW || w == W_BARD) {
+        RValue er = {};
+        s_EnDmg(s, o, &er, c, a);
+        if ((er.kind & 0xFFFFFF) == VALUE_REAL && er.real > 0) {
+            static int lg; if (lg < 6) { lg++; DLog("WPN: GetItemPhysicalDamage w=%d phys=%.1f + en=%.1f -> %.1f", w, out->real, er.real, out->real + er.real); }
+            out->real += er.real;
+        }
+        FreeValue(&er);
+    }
+    return out;
+}
 // the Sunrise Heart keeps the arcane staff's homing shot, but it spends at most 10% of the energy pool, not all of it
 
 static RValue* __cdecl h_Arcane(void* s, void* o, RValue* r, int c, RValue** a) {
@@ -472,6 +499,8 @@ void WeaponsInit() {
     s_items = true;
     Hook("gml_Script_CalculateItemWorth", (void*)h_Worth, (void**)&o_Worth);
     Hook("gml_Script_Staff_Script_Arcane", (void*)h_Arcane, (void**)&o_Arcane);
+    s_EnDmg = (GmlScript)FindScript("gml_Script_GetItemEnergyDamage");
+    Hook("gml_Script_GetItemPhysicalDamage", (void*)h_PhysDmg, (void**)&o_PhysDmg);
     Hook("gml_Script_Wield_Melee", (void*)h_WM, (void**)&o_WM);
     Hook("gml_Script_Wield_Range", (void*)h_WR, (void**)&o_WR);
     Hook("gml_Script_Wield_Staff", (void*)h_WS, (void**)&o_WS);

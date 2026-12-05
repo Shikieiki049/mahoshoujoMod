@@ -300,11 +300,14 @@ PYTHONIOENCODING=utf-8 py -3 src/re/varref.py 815                           # �
 ## 8. 当前状态与待办（2026-12-06）
 
 **最近完成的**：
+- 修复圆的玫瑰之弓（及女神之弓 / 救济之弓）与雷光战斧因 `GetItemPhysicalDamage` 不计算 ENG/INT 且武器存储能量为 0 导致显示"属性过低不造成伤害" / 能量攻击不生效的 bug（挂钩 `GetItemPhysicalDamage` 合并 `GetItemEnergyDamage`）。
+- 修复玫瑰之弓贯穿开关（347）：施放光之箭（306，对象 `137 EnergyArrow`）时写入 `Pierces = 99`（穿敌不穿墙），并补齐 +50% 能量消耗。
+- 调整污浊度平衡：`GainPerEnergy` 0.5 → 0.25，`KillPurify` 1.5% → 3.0%（按被击杀敌人最大生命值相对玩家最大生命值缩放 0.6×–5×，Boss 额外 ×2），每秒净化上限 4% → 25%，并同步更新中文提示文本与 `config.ini`。
 - 修复 `Incantation_Arrows`（306 光之箭）因 `args[4]` 传命中计数而非实例 id 导致吃不到法强/共鸣/Exceed/玫瑰之弓加成的 bug（改为同时检查 `self` 实例 `IsSpellInst` / `SpellInstAbility`）。
 - 真实等级（`kitrank 0`）实测确认共鸣 304、Exceed 337、第二排 kits（354 电系亲和、360 边缘）伤害倍率全部生效。
 - 实测确认魔女化二级（×1.7）与半魔女化二级（×1.3、20% 维持 / 10% 低于 15% 解除）。
 - 污浊槽与诅咒槽提示框统一改为原生 `gml_Script_DrawSimpleTooltip`（截图确认）；Buff 栏、武器、职业树均为原生样式。
-- 清理：删除 `tree.cpp` 中停用的 `TreeTipGui`；`main.cpp` 的 `HIT:` 日志限定仅调试模式输出；删除 `tests/cr.txt`、`tests/sh2.txt`；自动测试新增 `learnclass` 命令及无前台窗口时 DirectSound 防崩溃兜底。
+- 清理：删除 `tree.cpp` 中停用的 `TreeTipGui`；`main.cpp` 的 `HIT:` 日志限定仅调试模式输出；删除 `tests/cr.txt`、`tests/sh2.txt`；自动测试新增 `learnclass` / `wpndmg` 命令及无前台窗口时 DirectSound 防崩溃兜底。
 
 **待办**（按优先级）：
 1. **请用户进游戏确认**（自动测试测不了）：

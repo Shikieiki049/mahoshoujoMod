@@ -29,8 +29,8 @@ enum { V_ENERGY = 698, V_ENERGYMAX = 705, V_HEALTH = 861, V_HEALTHMAX = 862, V_C
 enum { FORM_NONE = 0, FORM_WITCH = 1, FORM_HALF = 2 };
 
 // ---- config ----
-static double c_gainPerEnergy = 0.5, c_killPurify = 1.5, c_lawPurify = 40, c_halfMin = 50, c_engDmg = 0.04, c_intDmg = 0.01;
-static double c_permHealMul = 0.5, c_killPurifySec = 4, c_staffEnergy = 1, c_staffUnpaid = 0.5;
+static double c_gainPerEnergy = 0.25, c_killPurify = 3.0, c_lawPurify = 40, c_halfMin = 50, c_engDmg = 0.04, c_intDmg = 0.01;
+static double c_permHealMul = 0.5, c_killPurifySec = 25, c_staffEnergy = 1, c_staffUnpaid = 0.5;
 // the curse gauge of a permanent witch: kills feed it, spending energy drains it, full = next curse level
 static double c_curseKill = 4, c_curseKillSec = 12, c_curseSpend = 0.3, c_curseBase = 100, c_curseStep = 40, c_curseDmg = 0.03;
 static int c_curseSkillPts = 1, c_curseAttrPts = 1, c_curseMaxLevel = 30;
@@ -43,9 +43,9 @@ static double Cfg(const std::string& ini, const char* s, const char* k, const ch
 }
 void LoadMagicConfig() {
     std::string ini = g_modDir + "config.ini";
-    c_gainPerEnergy = Cfg(ini, "Corruption", "GainPerEnergy", "0.5", 0, 10);
-    c_killPurify = Cfg(ini, "Corruption", "KillPurify", "1.5", 0, 100);
-    c_killPurifySec = Cfg(ini, "Corruption", "KillPurifyPerSecond", "4", 0, 100);
+    c_gainPerEnergy = Cfg(ini, "Corruption", "GainPerEnergy", "0.25", 0, 10);
+    c_killPurify = Cfg(ini, "Corruption", "KillPurify", "3.0", 0, 100);
+    c_killPurifySec = Cfg(ini, "Corruption", "KillPurifyPerSecond", "25", 0, 100);
     c_staffEnergy = Cfg(ini, "Corruption", "StaffEnergy", "1", 0, 10);
     c_staffUnpaid = Cfg(ini, "Corruption", "StaffUnpaid", "0.5", 0, 10);
     c_lawPurify = Cfg(ini, "Corruption", "LawOfCyclesPurify", "40", 0, 100);
@@ -443,12 +443,22 @@ static RValue* __cdecl h_AddKill(void* self, void* other, RValue* res, int argc,
             double add = c_curseKill; if (used + add > c_curseKillSec) add = c_curseKillSec - used; if (add < 0) add = 0;
             used += add; CurseAdd(p, add);
         }
-        if (!s_permanent) {   // at most KillPurifyPerSecond % a second: a crowd killed at once does not wipe the gauge
+        if (!s_permanent) {   // purify scaled by the killed enemy's max HP vs the player's (stronger enemies / bosses purify much more)
             static DWORD win; static double used; DWORD now = GetTickCount();
             if (now - win >= 1000) { win = now; used = 0; }
-            extern double KitKillPurifyMul(); double kp = c_killPurify * KitKillPurifyMul();
-            double pct = kp; if (used + pct > c_killPurifySec * KitKillPurifyMul()) pct = c_killPurifySec * KitKillPurifyMul() - used; if (pct < 0) pct = 0;
-            used += pct; s_corr -= pct * CorrMax() / 100; Clamp(); }
+            double eHp = self ? Real(self, V_HEALTHMAX, 0) : 0;
+            double pHp = Real(p, V_HEALTHMAX, 100);
+            double scale = eHp > 0 ? (0.6 + 1.4 * (eHp / (pHp > 20 ? pHp : 20))) : 1.0;
+            if (scale < 0.6) scale = 0.6;
+            if (scale > 5.0) scale = 5.0;
+            extern bool KitIsBoss(void*);
+            if (self && KitIsBoss(self)) scale *= 2.0;
+            extern double KitKillPurifyMul(); double km = KitKillPurifyMul();
+            double pct = c_killPurify * scale * km;
+            double cap = c_killPurifySec * km;
+            if (used + pct > cap) pct = cap - used; if (pct < 0) pct = 0;
+            used += pct; s_corr -= pct * CorrMax() / 100; Clamp();
+            DLog("MAGIC: kill purify eHp=%.0f pHp=%.0f scale=%.2f -> -%.1f%% (corr %.1f%%)", eHp, pHp, scale, pct, Pct()); }
         if (int rr = ResonanceRank()) { double e0 = Real(p, V_ENERGY); MagicAddEnergyPct(p, rr >= 2 ? 8 : 5); DLog("MAGIC: resonance rank %d: kill restores energy %.1f -> %.1f", rr, e0, Real(p, V_ENERGY)); }
         DLog("MAGIC: kill #%d -> corruption %.1f%%", s_kills, Pct());
     }
@@ -590,7 +600,7 @@ static void DrawGauge(void* self) {
     if (g_forceGaugeTip || (MouseGui(&mx, &my) && mx >= x1 - 4 && mx <= x2 + 4 && my >= y1 - 16 * u && my <= y2 + 4)) {
         char tip[600];
         snprintf(tip, sizeof tip, ModText("hud_corruption_tip",
-            "Corruption: each point of energy spent adds %.1f.#Witch form: x1.5.#Each kill purifies %.1f%% (capped per second).#Staff energy counts too, even when the pool is short.#Half-Witch from %.0f%%.#Normal form: 60%% spell power -10%%,#85%% spell power -25%%, damage taken +15%%.#Full gauge with Witch learned: witch forever."),
+            "Corruption: each point of energy spent adds %.2f.#Witch form: x1.5.#Each kill purifies ~%.1f%% (scales with enemy HP / boss).#Staff energy counts too, even when the pool is short.#Half-Witch from %.0f%%.#Normal form: 60%% spell power -10%%,#85%% spell power -25%%, damage taken +15%%.#Full gauge with Witch learned: witch forever."),
             c_gainPerEnergy, c_killPurify, c_halfMin);
         DrawNativeTip(self, tip, x1, y2 + 6 * u);
     }

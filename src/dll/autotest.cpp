@@ -351,6 +351,13 @@ static void Step(void* self, bool inGame) {
     else if (c == "pos") { void* p = PlayerInst(); RValue* tf = p ? InstVar(p, 1210) : nullptr; Log("AT: pos %s %.1f,%.1f tf %g", arg, p ? *(float*)((char*)p + 0xB4) : -1.f, p ? *(float*)((char*)p + 0xB8) : -1.f, tf && (tf->kind & 0xFFFFFF) == VALUE_REAL ? tf->real : -1); }
     else if (c == "wpncycle") { extern void WpnCycleForm(); WpnCycleForm(); }
     else if (c == "wpnlog") { extern void WpnDebugLog(); WpnDebugLog(); }
+    else if (c == "wpndmg") { int id = atoi(arg); static GmlScript gp = (GmlScript)FindScript("gml_Script_GetItemPhysicalDamage"), ge = (GmlScript)FindScript("gml_Script_GetItemEnergyDamage");
+        void* p = PlayerInst();
+        if (gp && ge && p) { RValue a[4] = {}, rp = {}, re = {}; RValue* aa[4]; double v[4] = {(double)InstId(p), 1, (double)id, 1};
+            for (int i = 0; i < 4; i++) { a[i].kind = VALUE_REAL; a[i].real = v[i]; aa[i] = &a[i]; }
+            gp(p, p, &rp, 4, aa); ge(p, p, &re, 4, aa);
+            Log("AT: wpndmg item %d -> phys=%.2f en=%.2f", id, (rp.kind & 0xFFFFFF) == VALUE_REAL ? rp.real : -1.0, (re.kind & 0xFFFFFF) == VALUE_REAL ? re.real : -1.0);
+            FreeValue(&rp); FreeValue(&re); } }
     else if (c == "kitlog") { extern void KitDebugLog(); KitDebugLog(); }
     else if (c == "kittog") { extern bool KitToggle(int); Log("AT: kit toggle %s -> %d", arg, KitToggle(atoi(arg)) ? 1 : 0); }
     else if (c == "curse") { extern void MagicDebugCurse(double); MagicDebugCurse(atof(arg)); }   // curse <points>: feed (or drain) the curse gauge

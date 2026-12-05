@@ -51,10 +51,21 @@ void VfxShiftSince(int from, float dx, float dy) {
         *(float*)(p + 0xB4) += dx; *(float*)(p + 0xB8) += dy;
     }
 }
+// Rose Bow: Pierce (kit 347): Arrows of Light (306) pierce enemies (Projectile var 1213 Pierces) while still stopping at walls
+static void ApplyArrowPierce() {
+    extern int g_curCastAb; extern bool KitToggleOn(int); extern RValue* InstVar(void*, int);
+    if (g_curCastAb != 306 || !KitToggleOn(347)) return;
+    int n = 0;
+    for (auto& c : s_created) if ((c.first == 131 /*Arrow*/ || c.first == 137 /*EnergyArrow*/ || c.first == 130 || c.first == 143) && c.second) {
+        if (RValue* pr = InstVar(c.second, 1213)) { pr->kind = VALUE_REAL; pr->real = 99; n++; }
+    }
+    if (n > 0) DLog("KIT: Rose Bow Pierce set Pierces=99 on %d Arrow(s)", n);
+}
 // Ends the scope tinting every created instance (blend < 0: leave as is). Returns how many were tinted.
 int VfxEndScopeTint(int blend) {
     if (s_scope > 0) s_scope--;
     if (s_scope != 0) return 0;
+    ApplyArrowPierce();
     int n = 0;
     for (auto& c : s_created) if (blend >= 0) { *(int*)((char*)c.second + 0xA8) = blend; n++; }
     s_created.clear();
@@ -67,6 +78,7 @@ int VfxEndScope(const int* objs, const int* sprs, int n, bool log) {
     if (s_scope > 0) s_scope--;
     int changed = 0;
     if (s_scope != 0) return 0;
+    ApplyArrowPierce();
     for (auto& c : s_created) {
         bool hit = false;
         OnNanohaCreated(c.first, c.second);

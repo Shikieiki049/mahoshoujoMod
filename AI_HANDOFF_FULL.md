@@ -84,7 +84,7 @@ sh build.sh && sh tools/deploy_test.sh
 
 - **手动进游戏**：运行 `work/test/Dredgers.exe`。
 - **调试热键**：在 `work/test/DredMod/` 下放一个 `debug.txt` 即可开启。F8 生成老鼠，F9、F10 测试施法。
-- **配置**：部署后在 `work/test/DredMod/config.ini`。分节有 DivineBuster、Witch、HalfWitch、MadokaArrow、FateLancer、HomuraBomb、LawOfCycles、MagicalGirl、Corruption、AutoCast、Sound、Curse、Weapons。
+- **配置**：部署后在 `work/test/DredMod/config.ini`。分节有 DivineBuster、Witch、HalfWitch、MadokaArrow、FateLancer、HomuraBomb、LawOfCycles、MagicalGirl、Corruption、AutoCast、Sound、Curse。
 
 ---
 
@@ -171,7 +171,7 @@ sh build.sh && sh tools/deploy_test.sh
   - 法杖、弓、战斧：75% ENG + 25% INT；战斧另加 STR、DEX、SPD 各 15%。
   - 盾必须保留模板的加成（100% DEF）：原版的格挡值 `BlockAmount` 就是按这几个字段算的，改成 ENG 会让格挡失常（2026-12-05 修复）。
   - 武器的额外伤害统一用 `Pow()` 自己计算，不读这些字段。
-- **战斧三形态**，用"武器形态"键切换，保存在 `[Weapons] BardicheForm`：
+- **战斧三形态**，用"武器形态"键切换，保存在随存档的模组状态 ini 的 `[Weapons] BardicheForm`（`AdvSave`）：
 
   | 形态 | 模板 | 挥动帧数 | 特点 |
   |---|---|---|---|

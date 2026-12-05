@@ -176,6 +176,9 @@ timeout 200 sh tools/at_win.sh tests/final1.txt
 - 测试输出：以 `AT:` 开头的行。
 - 截图：`%LOCALAPPDATA%\Dredgers\DredMod\`。
 
+- **玩 Mod 版**：双击根目录的 `play_mod.bat`，它会启动 `work/test/Dredgers.exe`，也就是已部署好的 Mod 版，并清掉残留的测试脚本。
+- **拉了新代码想直接玩**：双击 `update_and_play.bat`，它会重新编译 DLL、部署，再启动游戏。如果改了美术、音效或文本，要先在 Git Bash 里跑一次 `sh build.sh`。
+- 这两个脚本只依赖固定路径，Mod 内容怎么改都不用动它们。
 **自己进游戏玩**：运行 `work/test/Dredgers.exe`。在 `work/test/DredMod/` 下放一个 `debug.txt` 可以开启调试热键：F8 生成老鼠，F9、F10 测试施法。
 
 **逆向辅助**：

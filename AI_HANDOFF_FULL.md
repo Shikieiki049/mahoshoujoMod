@@ -596,7 +596,7 @@ PYTHONIOENCODING=utf-8 py -3 src/re/varref.py 815                           # �
 - **Buff 栏图标与提示**（`buffui.cpp`）：新的状态或开关要有图标和中文提示。
 - **污浊槽及其提示**（`magic.cpp`）：形态相关的文本。
 - **改键页的按钮名**（`girlkeys.cpp`，文本键 `key_*`）。
-- **屏幕中央的提示**：`Announce(...)` 弹出的文字要在语言文件里有中文。
+- **玩家看得到的文字**：要么写进语言文件，要么用 `ModText(key, fallback)` 取中文。`magic.cpp` 里的 `Announce()` 只写日志，玩家看不到。
 - **开局菜单**：只有 `startable = 1` 的职业会出现；描述里写明开局加成。
 - **物品名称和描述**（`weapons.cpp` 的 `SetText`）：中文直接写在代码里，英文写在 field 32。
 - **所有新提示框**都要用原生样式，不要自己画框。

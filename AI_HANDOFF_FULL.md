@@ -499,3 +499,104 @@ PYTHONIOENCODING=utf-8 py -3 src/re/varref.py 815                           # �
 ### 12.3 Python（美术 / 音效）
 - 一个贴图或一个音效对应一个函数，前面写一行注释描述外观或听感。
 - 保持可重复生成：随机数用固定种子（音效用 `rng = default_rng(20261205)`）。不要依赖外部文件，原版参考图只用来做 preview 对比。
+
+---
+
+## 13. 新增一个角色（职业）的完整流程，以及所有玩家能看到的东西
+
+以"新增一个魔法少女分支 X"为例。照这个清单逐项做，漏掉任何一项，玩家就会看到空白图标、英文占位或者错位。
+
+### 13.1 先分配 id（最容易出错）
+- **已用的 id**：
+  - 职业：63、108–131（120–131 是伴随职业）。
+  - 技能：194–196、303–379。
+- **id 上限**：`main.cpp` 里的 `CapsInit(132, 380)` 设定职业循环 < 132、技能循环 < 380。
+  - 新 id 超出这个范围时，要把这两个数改大，改成最大 id + 1；
+  - 并确认 `caps.cpp` 的日志打印 `CAPS: class loops < N, ability loops < M`，不能出现 `unexpected bytes`。
+- **确认是空位**：新 id 必须是原版的空位。用 `tests/dump.txt` 或 `ifind` / `getstr` 确认那一行是 `UninitialisedStringID` 或越界。`IsPlaceholder` 检查不过时会自动降级并写日志，要看日志确认。
+- **一个分支需要**：主职业 1 个 id + 3 个技能 id；如果要第二排技能，再加伴随职业 1 个 id + 3 个技能 id。
+
+### 13.2 代码（`src/dll/`）
+1. **`features.cpp`**：
+   - 在 enum 里加 `C_X = 新id`。
+   - 在 `kClasses` 里加一行 `ClassDef`，字段依次是：
+     - `{id, 模板职业, rank(1 = 分支, 2 = 进阶), 前置职业, 分支序号, 开局可选,`
+     - `key, 英文名, 5 字符代码, 英文描述, {技能×3}, {各技能最高等级 例如 2,2,1}, 职业图标贴图名, 职业点(5), 成长字段, 成长量}`
+     - 职业点要等于各技能最高等级之和，这样正好点满。
+   - 在 `kAbils` 里为 3 个技能各加一行 `AbilityDef`：
+     - `{id, 模板技能, key, 英文名, 描述, rank1, rank2, -1, -1, 冷却秒, custom}`
+     - `custom = true` 表示效果由 DLL 实现；`false` 表示复用模板技能的脚本。
+     - 技能 id ≥ 303 时，图标帧号会自动按 id 推算（见 13.3），所以前两个 `-1` 保持不变。
+   - 被动技能：在 `DefineClass` 里给 `GSetReal(G_CLASS, 14 + i, ...)` 那一行的被动列表加上新 id。
+   - 第二排技能：在 `kComp` 里加 `{C_X, 伴随职业id, {技能×3}}`；同时在 `kits.cpp` 的 `kKits` 里加 `{技能, C_X, 槽位}`。
+2. **`IsMagicalGirlBranch`**（`features.cpp`）：如果 X 是分支，把它加进去，这样魔女化 / 半魔女化会把它当作前置条件。
+3. **互斥 / 前置条件**：在 `main.cpp` 的 `EligableForClass` 钩子里加规则，参照已有的 um / dh / kg / hl。
+4. **技能效果**：
+   - 主动技能写在 `mgspells.cpp`（参照已有技能：入口 switch、伤害用 `DealDamage`、状态用 `StatusApply`）。
+   - 开关 / 被动写在 `kits.cpp`（`KitTick` / `KitDamageMul` / `KitIncoming`）。
+   - 有职业整体效果的写在 `advanced.cpp`。
+5. **特效**：
+   - 施法魔法阵在 `fx.cpp`：`Family(ab)` 决定用哪族魔法阵；需要新的一族时，在 `kFam` 里加，并在 `circles.py` 画对应的阵。
+   - 技能本身的特效用 Fx* 接口组合，规范见第 9.3 节。
+6. **音效**：每个技能至少一个起手音效，开关技能要有 on / off 音效。规范见第 10 节，播放时调用 `SfxPlay`。
+7. **相关系统**：
+   - 专属武器：`weapons.cpp` 的 `kW`，以及 `Owns(p, C_X)` 的进化判断。
+   - 使魔外观：`familiar.cpp` 里按分支选使魔。
+   - 自动施法和改键：通常不用改，新技能会自动出现在列表里；要确认一下。
+
+### 13.3 图标与美术（`src/art/`）——玩家看到的部分
+| 东西 | 在哪里画 | 规格 | 怎么关联 |
+|---|---|---|---|
+| 职业图标（职业树、开局菜单） | `class_icons_v4.py` 新写 `ci_x`，并在 `gen_art.py` 的 SPRITES 追加 `("mg_icon_x", (0,0), [ci_x], "caster_icon_spr")` | 13×16 白色剪影，参照原版 caster_icon_spr | ClassDef 的 icon 字段填 `"mg_icon_x"` |
+| 技能图标 16×16 | `icons_v4.py` 写 `i_x_*`，并按 id 顺序加进 `ICONS` | 分层发光图形，5 级梯度，见第 9.2 节 | 帧号由 id 自动推算：303–335 → 帧 id-303，≥336 → 帧 id-302（帧 33 是星光破坏者）。**`ICONS` 列表的顺序必须和 id 一一对应**，中间不能空也不能错位 |
+| 咏唱图标 8×8 | 由同一个 `ICONS` 自动生成小尺寸 | 同上 | 同上 |
+| 第二排技能图标 | 同样在 `ICONS` 里（id 344 起） | 同上 | 同上 |
+| 新的角色主色 | 在 `icons_v4.py` 的 `RAMPS` 里加一组 5 级颜色 | 由暗到亮 | 图标层里引用梯度名 |
+| 施法魔法阵 | `circles.py`（`CIRCLE_SPRITES`） | 64×64，原点 (32,32) | `fx.cpp` 的 `kFam` / `Family` |
+| 飞弹、光束、粒子 | `fx2.py`（`FX2_SPRITES`）、`circles.py`（`PARTICLE_SPRITES`） | 和对应原版贴图同尺寸同原点 | `NanohaSprite("名字")` 或在 `vfx.cpp` 里替换 |
+| 使魔 | `familiars.py`（`FAMILIARS`） | 原点 (9,17)，4 帧，模板 human_spr | `familiar.cpp` |
+| 角色换装外观 | `girls.py`（`GIRL_NAMES`） | 原点 (8,15)，21 帧，和人类贴图同布局 | `girl.cpp` |
+| 专属武器 | `weapons.py`（`WEAPON_SPRITES`） | 见第 9.2 节 | `weapons.cpp` 的 `kW` |
+
+- 所有新贴图都只能追加到 SPRITES 的末尾。
+- 画完运行 `py -3 src/art/gen_art.py`，检查 `build/art/preview.png` 和 `build/art/frames/`；然后 `sh build.sh`，再 `sh tools/deploy_test.sh`。
+
+### 13.4 文本（`src/lang/`）——玩家看到的部分
+- `CN@Class_Strings.ini` 加 `[Key]` 小节：`name="中文名"`，`description="背景一句#玩法一句#前置/互斥条件"`。
+- `CN@Ability_Strings.ini` 为每个技能加 `[Key]` 小节：`name`、`description`、`rank1`、`rank2`（最高 1 级的技能不写 rank2）。
+- `DE@*.ini` 同样加上，可以先放英文。
+- 规则：
+  - 用 `#` 换行；数值要和代码一致；写清楚前置和互斥条件。
+  - 不要用字体里缺的字符。
+  - 角色名用常见的中文译名（例如"鹿目圆"、"晓美焰"）。
+
+### 13.5 职业树位置
+- 职业树由原版的 `DrawClassAndChildren` 按前置关系（字段 18）递归绘制：分支挂在魔法少女下面，进阶职业挂在对应分支下面。
+- 例外：魔女化 / 半魔女化在 `tree.cpp` 里被特殊安排到魔法少女下方的左列。
+- 有第二排技能的职业，卡片会变高，下面画 3 个第二排技能的图标（`tree.cpp` 的六格卡片）。
+- 职业树放不下时，要在 `tree.cpp` 调整布局。改完必须截图确认：
+  ```
+  exp
+  click 1060 227
+  hudvar 1007 1
+  wait 30
+  shot tree_x
+  ```
+  还要悬停到每个新图标上截图，确认提示框是原生样式、内容正确。
+
+### 13.6 验收清单（做完逐条确认，截图 / 日志为证）
+1. 日志：`LANG:` 行里的类数 / 技能数增加了；没有 `not free`、`unexpected bytes`、`SFX: no sound`、GML 报错。
+2. 职业树：新职业的位置正确；职业图标、技能图标、第二排技能图标都显示了（不是空白或错图）；悬停提示是中文且数值正确。
+3. 学习：满足条件时能学，不满足时学不了（互斥规则正确）；学完后原有职业不会被替换。
+4. 施法：每个技能用 `cast <id>` 测一遍。有命中、伤害数值合理、魔法阵和特效出现、音效响起（日志里没有 `SFX: no sound`）。
+5. 存读档：学了新职业以后存档（用 `save` 命令，测完删掉 `dredmodtest`），读档后职业和等级都还在。
+6. 构建、部署、提交 git，然后告诉用户可以用 `play_mod.bat` 进游戏体验，并列出自动测试没覆盖到的部分。
+
+### 13.7 其他玩家能看到的东西（改动时别忘了）
+- **Buff 栏图标与提示**（`buffui.cpp`）：新的状态或开关要有图标和中文提示。
+- **污浊槽及其提示**（`magic.cpp`）：形态相关的文本。
+- **改键页的按钮名**（`girlkeys.cpp`，文本键 `key_*`）。
+- **屏幕中央的提示**：`Announce(...)` 弹出的文字要在语言文件里有中文。
+- **开局菜单**：只有 `startable = 1` 的职业会出现；描述里写明开局加成。
+- **物品名称和描述**（`weapons.cpp` 的 `SetText`）：中文直接写在代码里，英文写在 field 32。
+- **所有新提示框**都要用原生样式，不要自己画框。

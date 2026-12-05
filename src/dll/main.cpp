@@ -752,12 +752,14 @@ DECL_HOOK(Damage) {
     if (argc >= 3 && (args[1]->kind & 0xFFFFFF) == VALUE_REAL && (args[2]->kind & 0xFFFFFF) == VALUE_REAL && args[2]->real > 0) {
         void* t = WorldInst((int)args[1]->real);
         double m = t ? StatusDamageMul(t) : 1;
+        double mSt = m, mWr = 1, mAdv = 1, mCurse = 1, mFam = 1, mKit = 1, mWpn = 1;
         // witch race passives: Body of Grief (-10% taken), Labyrinth (enemies near the witch take +10%)
         extern bool MagicWitchRace(); void* pl = PlayerInst();
         if (pl && t && MagicWitchRace()) {
             extern float PosX(void*); extern float PosY(void*); extern bool IsEnemy(void*);
-            if (t == pl) m *= 0.9;
-            else if (IsEnemy(t)) { float dx = PosX(t) - PosX(pl), dy = PosY(t) - PosY(pl); if (dx * dx + dy * dy < 128.f * 128.f) m *= 1.1; }
+            if (t == pl) mWr = 0.9;
+            else if (IsEnemy(t)) { float dx = PosX(t) - PosX(pl), dy = PosY(t) - PosY(pl); if (dx * dx + dy * dy < 128.f * 128.f) mWr = 1.1; }
+            m *= mWr;
         }
         if (pl && t == pl) { extern double MagicSoulBodyTaken(void*, bool); m *= MagicSoulBodyTaken(pl, argc >= 7); }   // Soul Gem Body
         if (pl && t == pl) { extern double MagicCorruptionTaken(); m *= MagicCorruptionTaken(); }   // Despairing (normal form, gauge high)
@@ -765,9 +767,9 @@ DECL_HOOK(Damage) {
             extern double AdvDamageMul(bool, bool, bool, bool); extern void AdvOnPlayerHit(void*, bool, bool);
             bool byP = pl && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && (int)args[0]->real == *(int*)((char*)pl + 0x78);
             bool spell = argc > 4 && (IsSpellSource(args[4]) || SpellSourceAbility(args[4]) >= 0 || g_curCastAb >= 0);
-            m *= AdvDamageMul(byP, pl && t == pl, spell, argc <= 6);
+            mAdv = AdvDamageMul(byP, pl && t == pl, spell, argc <= 6); m *= mAdv;
             if (byP && t && t != pl && IsEnemyT(t)) AdvOnPlayerHit(t, spell, argc <= 6);
-            if (byP && t && t != pl) { extern double MagicCurseDamageMul(); m *= MagicCurseDamageMul(); }   // curse levels (permanent witch)
+            if (byP && t && t != pl) { extern double MagicCurseDamageMul(); mCurse = MagicCurseDamageMul(); m *= mCurse; }   // curse levels (permanent witch)
         }
         // Devil Wings: the player's direct hits curse for 3 s
         if (pl && t && argc >= 7 && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && (int)args[0]->real == *(int*)((char*)pl + 0x78) && IsEnemyT(t)) {
@@ -785,7 +787,7 @@ DECL_HOOK(Damage) {
         }
         {   // familiars: their own hits (passives) and the choir's aura
             extern int FamiliarCount(); extern double FamiliarDamageMul(int, void*);
-            if (FamiliarCount() && t) m *= FamiliarDamageMul((args[0]->kind & 0xFFFFFF) == VALUE_REAL ? (int)args[0]->real : -1, t);
+            if (FamiliarCount() && t) { mFam = FamiliarDamageMul((args[0]->kind & 0xFFFFFF) == VALUE_REAL ? (int)args[0]->real : -1, t); m *= mFam; }
         }
         {   // second-row kits (kits.cpp): auras, stances, passives; shields / dodges / Countless Loops on the player
             extern double KitDamageMul(void*, void*, bool, bool, bool, bool, int); extern void KitOnPlayerHit(void*, bool); extern double KitIncoming(void*, double, bool);
@@ -796,11 +798,13 @@ DECL_HOOK(Damage) {
             {   extern bool WpnIsPlayerArrow(int);   // the player's arrows are weapon hits, whatever id tag they carry
                 if (byP && argc > 4 && (args[4]->kind & 0xFFFFFF) == VALUE_REAL && WpnIsPlayerArrow((int)args[4]->real)) { spell = false; sab = -1; } }
             void* atk = (args[0]->kind & 0xFFFFFF) == VALUE_REAL ? WorldInst((int)args[0]->real) : nullptr;
-            m *= KitDamageMul(atk, t, byP, pl && t == pl, spell, dot, sab);
+            mKit = KitDamageMul(atk, t, byP, pl && t == pl, spell, dot, sab); m *= mKit;
             if (byP && t && t != pl && IsEnemyT(t) && !dot) KitOnPlayerHit(t, spell);
             { extern double WpnDamageMul(void*, bool, bool, bool, int); extern void WpnOnHit(void*, bool, bool, double);   // exclusive weapons
-              if (byP && t && t != pl && IsEnemyT(t)) { DLog("HIT: player hit %.1f argc %d spell %d (src %d tagged %d cast %d) dot %d a4 %g arrow %d", args[2]->real, argc, spell, argc > 4 && IsSpellSource(args[4]), argc > 4 ? SpellSourceAbility(args[4]) : -9, g_curCastAb, dot, argc > 4 && (args[4]->kind & 0xFFFFFF) == VALUE_REAL ? args[4]->real : -1, argc > 4 && (args[4]->kind & 0xFFFFFF) == VALUE_REAL && WpnIsPlayerArrow((int)args[4]->real));
-                m *= WpnDamageMul(t, byP, spell, dot, sab); WpnOnHit(t, spell, dot, args[2]->real * m); } }
+              if (byP && t && t != pl && IsEnemyT(t)) {
+                mWpn = WpnDamageMul(t, byP, spell, dot, sab); m *= mWpn; WpnOnHit(t, spell, dot, args[2]->real * m);
+                if (g_debugMode) Log("AT: DMGMUL raw=%.2f spell=%d dot=%d sab=%d st=%.3f wr=%.3f adv=%.3f curse=%.3f fam=%.3f kit=%.3f wpn=%.3f -> m=%.3f",
+                    args[2]->real, spell, dot, sab, mSt, mWr, mAdv, mCurse, mFam, mKit, mWpn, m); } }
             if (pl && t == pl) { double a = args[2]->real * m, na = KitIncoming(atk, a, dot); if (na != a) m = na / args[2]->real; }
         }
         if (m != 1) {
@@ -841,6 +845,7 @@ static RValue* DamageInner(void* self, void* other, RValue* res, int argc, RValu
         bool spell = argc > 4 && IsSpellSource(args[4]);
         extern int MagicFormRank(); bool fr2 = MagicFormRank() >= 2;   // rank 2: Witch x1.7, Half-Witch x1.3 and grief every 5th hit
         double mul = (spell ? MagicSpellPowerMul(p) : 1) * (isW ? s_witchMul + (fr2 ? 0.2 : 0) : isHW ? s_hwMul + (fr2 ? 0.1 : 0) : 1);
+        if (g_debugMode) Log("AT: DMGINNER in=%.2f spell=%d spMul=%.3f form=%d frank=%d mul=%.3f -> %.2f", args[2]->real, spell, MagicSpellPowerMul(p), form, MagicFormRank(), mul, args[2]->real * mul);
         if (spell && !isW && !isHW) {   // ENG-scaled spell hit, no form
             RValue amt = *args[2]; amt.real *= mul;
             RValue* a2[16]; int n = argc < 16 ? argc : 16;

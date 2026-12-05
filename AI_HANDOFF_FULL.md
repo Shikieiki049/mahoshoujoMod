@@ -17,6 +17,7 @@
   - 测试脚本发现游戏在运行会自动跳过。这时不要强行结束游戏进程，那会丢掉用户的设置和这一局。
   - 用户的存档和设置在 `%LOCALAPPDATA%\Dredgers\`。测试脚本会先备份、跑完还原。
 - **原创要求**：美术、音效全部用代码生成。不复制原版素材，也不复制其他模组的素材。
+- **动手前先读规范**：做美术前先读第 9 节，做音效前先读第 10 节，测试按第 11 节，写代码按第 12 节。
 - **每次改完都要更新游戏（必须做）**：用户是双击 `play_mod.bat` 玩游戏的，它不会自己编译。每次改完代码都要构建并部署，否则用户玩到的还是旧版本。
   - 只改了 DLL 代码：`sh src/dll/build.sh && cp build/d3dx9_43.dll build/stage/ && sh tools/deploy_test.sh`
   - 改了美术、音效或文本：`sh build.sh && sh tools/deploy_test.sh`
@@ -323,3 +324,178 @@ PYTHONIOENCODING=utf-8 py -3 src/re/varref.py 815                           # �
    - `main.cpp` 里每次命中打印的 `HIT:` 日志改成只在调试模式输出。
    - 删掉临时测试脚本 `tests/cr.txt`、`tests/sh2.txt`。
 6. **平衡**：根据用户反馈调整，数值写进 `config.ini` 或 `docs/平衡表.md`。
+
+---
+
+## 9. 美术制作规范（必须贴合原游戏风格）
+
+所有美术都用 Python 代码生成，不复制任何原版或外部素材。原版风格是 7Soul 式的暗色地牢像素风：硬像素、1px 深色描边、光从左上方来、低饱和、偏暗。
+
+### 9.1 流程
+1. **写生成函数**：在 `src/art/` 的对应模块里写一个函数，每个贴图帧一个函数，函数前面一行注释写清楚画的是什么。
+   - 模块分工：`gen_art.py`（入口、调色板、基础图元）、`icons_v4.py`（技能图标）、`class_icons_v4.py`（职业图标）、`weapons.py`（武器）、`circles.py`（魔法阵、粒子）、`fx2.py`（特效）、`familiars.py`（使魔）、`girls.py`（角色换装）。
+2. **登记到贴图列表**：格式是 `(名字, (originX, originY), [帧函数...], "对照的原版贴图名")`。新贴图**只能追加在列表末尾**，插在中间会让后面所有贴图的 index 错位。
+3. **生成并检查**：运行 `py -3 src/art/gen_art.py`，输出在 `build/art/`。
+   - `frames/名字_n.png` 是单帧。
+   - `atlas.png` + `atlas.json` 是打包后的图集。
+   - `preview.png` 是 4 倍放大预览，新图在上、原版参考图在下。**画完一定要打开 preview.png 和原版对比**，再用 Read 工具看图。
+4. **注入游戏**：运行 `sh build.sh`。UTMT 脚本 `src/utmt/add_sprites.csx` 会把图集加进 data.win。
+   - 尺寸和原版贴图一致的，会复制原版的碰撞框和遮罩（所以飞弹能正常命中）。
+   - 部署后在 `DredMod/sprite_ids.txt` 能看到每个贴图拿到的 index。
+5. **DLL 里使用**：
+   - `NanohaSprite("名字")` 取得贴图 index。返回 -1 表示没找到，代码要能处理。
+   - 画出来：`FxSprite(spr, x, y, xs, ys, rot, dur, top)`；武器的贴图写进物品字段 18 / 20 / 35。
+
+### 9.2 风格规则
+- **尺寸和原点与原版同类贴图保持一致**：
+  - 技能图标 16×16，咏唱图标 8×8，职业图标 13×16。
+  - 法杖 16×16，原点 (4,12)；弓、盾 16×16，原点 (8,8)；斧类 24×24，原点 (0,24)，2 帧，第 2 帧是挥动时的发光。
+  - 飞弹 16×16，原点 (8,8)，朝右画，游戏会按角度旋转；光束 16×9，3 帧（炮口 / 可重复的中段 / 尖端），原点 (0,4)。
+- **调色板**：只用 `PAL` 或 `RAMPS` 里的颜色。新颜色要做成 5 级明暗梯度，从暗到亮，再加进去。描边统一用 (20,14,18)，这是原版贴图里最常见的暗色。
+- **技能图标**参照原版的施法者 / 光系图标：
+  - 发光的特效图形：白热的核心，颜色向外逐级变暗，图形占满 16×16 格。
+  - 要么不加黑描边，要么用这个图标自己最暗的色做 1px 描边。
+  - `icons_v4.py` 的做法：分层强度函数，每像素 4×4 超采样，再映射到 5 级梯度，可选一块深色底板。
+- **职业图标**：和原版一样是白色剪影。
+- **武器和角色**：手工像素网格（字符画）。`_img()` 会自动加 1px 描边，光从左上，最亮的点不超过两三个像素。
+- **每个角色有自己的主色**：
+
+  | 角色 | 主色 |
+  |---|---|
+  | 奈叶 | 粉 + 金（Raising Heart） |
+  | 圆 | 粉白 |
+  | 焰 | 紫 + 银灰 |
+  | 菲特 | 黑 + 金黄电光 |
+  | 魔女 | grief、abyss 等暗紫暗红梯度 |
+
+- **找原版参照**：
+  - 原版贴图已导出一部分在 `research/sprites/`。
+  - 要导出更多，用 `src/utmt/export_sprites.csx`：环境变量 `DREDMOD_EXPORT=贴图名,...`、`DREDMOD_EXPORT_DIR=输出目录`，运行 `tools/utmtcli/UndertaleModCli.exe load work/data.win -s src/utmt/export_sprites.csx`。
+  - 贴图名可以在 `research/dump/SPRT.txt` 查。
+- **用户的审美反馈**：要"帅"，轮廓要清晰。双剑要能拆开、合体。弓箭是粉色光箭，带拖尾。不满意就重画，不要只微调。
+
+### 9.3 运行时特效（`fx.cpp`）
+- 接口：`FxGlow`、`FxRing`、`FxSparks`、`FxBeam`、`FxPart`、`FxCircleAt`（魔法阵）、`FxSprite`、`FxWorld`。
+- 参数里的 `dur` 和 `delay` 单位是帧（60 帧 = 1 秒）。
+- **颜色是 BGR 格式**（GameMaker 的规矩），例如 `K_PINK = 0xC878FF`。常用颜色常量在 `kits.cpp` 和 `weapons.cpp` 开头。
+- 特效要有层次：起手（魔法阵、聚光）、主体、收尾（光环扩散、火花落下），时长和原版法术相近，不要满屏闪。
+
+---
+
+## 10. 音效制作规范
+
+所有音效都在 `src/sfx/gen_sfx.py` 里用 numpy 从零合成。不采样原版或任何外部音频。
+
+### 10.1 流程
+1. **写合成函数**，用装饰器登记名字：
+   ```python
+   @snd('my_sound')
+   def _():  # 一句话描述听起来是什么（例：快速的电击"pew"，外面裹一层噼啪声）
+       return reverb(mix(...), size, wet, tail)
+   ```
+2. **生成试听**：`py -3 src/sfx/gen_sfx.py build/sfx my_sound`，只生成指定的几个；不带名字就全部生成。
+   - 格式是 44.1kHz、16 位、单声道 WAV。
+   - 输出时会先做峰值归一化（`norm`，峰值 0.8）。
+3. **DLL 里播放**：`SfxPlay("my_sound", 增益, 音高, 随机音高)`，例如 `SfxPlay("spark", 0.6, 1.0, 0.1)`。
+   - 同一个音效 25ms 内不会重复播放。
+   - 名字写错了会在日志里出现 `SFX: no sound '名字'`。
+4. **完整构建**（`sh build.sh`）会把音效生成到 `DredMod/sfx/`。只想更新音效时，生成到 `build/stage/DredMod/sfx` 再 deploy 也可以。
+
+### 10.2 风格规则
+- **可用的积木**：
+  - 振荡器：sine、saw、square、tri、fm、noise、sweep。
+  - 包络：env_exp、env_adsr、env_lin。
+  - 滤波：lowpass、lp2、highpass、bandpass、svf_band。
+  - 效果：drive、comb、reverb、echo。
+  - 乐器：bell、chime、pluck、pad_voice、choir、whoosh、crackle、thump、sparkle、gliss、tick、metal。
+  - 音高：用 `N(midi)` 把 MIDI 音符号换成频率。
+- **按角色定音色**：
+
+  | 角色 | 音色 |
+  |---|---|
+  | 圆 | 钟声、合唱、竖琴 |
+  | 焰 | 钟表齿轮、滴答、枪械金属声 |
+  | 菲特 | 噼啪电流、短促雷击（不要长的隆隆尾音） |
+  | 奈叶 | 厚重的魔力炮、上行的琶音 |
+  | 魔女 | 失谐的低音嗡鸣、玻璃碎裂、低语 |
+
+- **要贴合原游戏**：原版音效短、干、复古。普通命中和开关类控制在 0.1–0.4 秒；大招最多 1–2 秒。混响适量，不要盖过游戏音乐。
+- **响度**：`sfx.cpp` 会把每个片段按最响 100ms 的 RMS 自动归一到 `[Sound] Loudness`（默认 0.10），所以不用手动调音量。但高频刺耳的声音要用 lowpass 压一压。
+- **用户反馈过的**：雷击要清脆、不要长的隆隆声；音效整体不能比原版响。
+
+---
+
+## 11. 测试规范
+
+- **每个改动都要有可验证的证据**：
+  - 优先写一个自动测试脚本 `tests/xxx.txt`（命令见第 5 节）。
+  - 在代码里加 `DLog(...)` 打印关键数值（例如伤害倍率、状态、等级），然后到 log 里用 grep 查。
+- **测试脚本的模板**：
+  ```
+  timeout 200
+  load
+  wait 60
+  unpause
+  （设置：rank / kitrank / magic / wpngive / rat / rathp ...）
+  （动作：cast / wpnattack / kittog ...）
+  wait 120
+  unpause
+  （记录：kitlog / magiclog / classrank / ifind / dumparr / shot 名字）
+  quit
+  ```
+- **看结果**：截取本次运行的日志（命令在第 5 节），`grep "AT:\|你的DLog前缀"`；截图用 Read 工具打开查看。
+- **UI 改动要截图**：
+  - 职业树：先 `exp`、`click 1060 227`，再 `hudvar 1007 1` 打开。
+  - 鼠标悬停前先 `click` 一次，再 `mouse x y`，然后 `shot`。
+- **回归**：大改后跑一遍 `tests/final1.txt`、`tests/spells.txt`、`tests/forms.txt`，确认日志里没有新的 GML 报错。用 `trace 1` 可以看到报错时的调用栈。
+- **自动测试测不了的**（角色移动、商店、实际手感），在回复里明确列出来，请用户进游戏确认。不要宣称已经验证过。
+- **临时测试脚本**用完就删，或者改成有意义的名字留下。
+
+---
+
+## 12. 代码风格（照着现有代码写）
+
+### 12.1 C++（`src/dll/`）
+- C++17，i686，用 `-Wall` 编译。不用异常，不用 RTTI，不引入新的第三方库（只有 MinHook）。
+- **一个系统一个文件**：Wpn* 在 `weapons.cpp`，Kit* 在 `kits.cpp`，Adv* 在 `advanced.cpp`，Magic* 在 `magic.cpp`，Fx* 在 `fx.cpp`，Sfx* 在 `sfx.cpp`，Status* 在 `status.cpp`。对外的函数名带上这个前缀。
+- **命名**：
+
+  | 前缀 | 用途 |
+  |---|---|
+  | `s_` | 文件内的静态变量 |
+  | `c_` | 从 config.ini 读出的配置值 |
+  | `g_` | 跨文件的全局变量 |
+  | `k` 开头的大驼峰 | 常量表（`kKits`、`kW`） |
+  | `V_` | 实例变量号的 enum 常量 |
+  | `C_` | 职业 id |
+  | `ST_` | 状态 |
+  | `K_` | 颜色 |
+
+- **跨文件调用**：常见写法是在使用的地方就地写 `extern` 声明（例如 `{ extern double KitDamageMul(...); ... }`），不建公共头文件。**声明要放在使用之前**，这里踩过编译错误。
+- **钩子写法**：`DECL_HOOK(Name)` 或者 `static RValue* __cdecl h_X(void* self, void* other, RValue* res, int argc, RValue** args)`，再调用原函数 `o_X(...)`。
+  - 先检查参数的个数和类型：`(v->kind & 0xFFFFFF) == VALUE_REAL`。
+  - 不要原地修改调用者传进来的 RValue，要复制一份再改（参见 Damage 钩子）。
+- **失败安全**：所有查找（FindScript、NanohaSprite、InstVar、GGet）都要判空。失败时写一次日志就跳过，不能崩溃，也不能刷屏（用 `static int n; if (n++ < 20)` 限制次数）。
+- **日志**：
+  - `Log()` 记重要事件（启动、定义、失败降级），总是会写。
+  - `DLog()` 记调试细节。每帧都会触发的日志一定要限频。
+  - 日志前缀统一用 `WPN:`、`KIT:`、`ADV:`、`MAGIC:`、`SFX:`、`AT:`。
+- **数值**：
+  - 用户可能想调的数放进 `config.ini`。用 `Cfg(ini, 段, 键, 默认, 最小, 最大)` 或 `GetPrivateProfile*` 读，并做范围钳制。
+  - 技能的平衡数值改了以后，要同步改技能描述文本，以及 `docs/平衡表.md`。
+- **注释**：用英文写。说明"为什么"和游戏的隐藏规则（例如"变量 1210 每帧会被覆盖，所以挂 GetSpeed"），不要复述代码在做什么。
+- **格式**：4 空格缩进；短的 if 和 for 可以写在一行。保持和周围代码一样紧凑，单个函数不要拆成很多小文件。
+
+### 12.2 文本
+- **新技能**：
+  - 在 `features.cpp` 的 `kAbils` 里写英文的名字、描述、rank1、rank2。
+  - 在 `src/lang/CN@Ability_Strings.ini` 加同名小节，写中文的 name、description、rank1、rank2。德文 `DE@` 可以先放英文占位。
+- **格式**：
+  - 描述里用 `#` 换行；数值写成 `60%INT`、`x1.5`、`+20%`。
+  - 不要用字体里缺的字符（「·」、全角引号等）。
+  - 描述要和实际数值一致，用户会逐条核对。
+- **原生提示框**：新增的提示一律调用游戏原生的提示框（`GenerateAbilityTooltip`，或者原版的绘制路径），不要自己画框。
+
+### 12.3 Python（美术 / 音效）
+- 一个贴图或一个音效对应一个函数，前面写一行注释描述外观或听感。
+- 保持可重复生成：随机数用固定种子（音效用 `rng = default_rng(20261205)`）。不要依赖外部文件，原版参考图只用来做 preview 对比。

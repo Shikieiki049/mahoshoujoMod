@@ -220,6 +220,11 @@ static void Step(void* self, bool inGame) {
             m += snprintf(b + m, sizeof b - m, " | row %d len %d:", rr, row->length);
             for (int i = 0; i < row->length && i < 70 && m < 1500; i++) m += snprintf(b + m, sizeof b - m, " %g", (row->arr[i].kind & 0xFFFFFF) == VALUE_REAL ? row->arr[i].real : -999.0); }
         Log("%s", b); }
+    else if (c == "learnclass") { int id = atoi(arg); static GmlScript lc = (GmlScript)FindScript("gml_Script_LearnClass"); void* p = PlayerInst();
+        if (lc && p && id > 0) { RValue a[3] = {}, r = {}; RValue* aa[3]; double v[3] = {(double)InstId(p), (double)id, 0};
+            for (int i = 0; i < 3; i++) { a[i].kind = VALUE_REAL; a[i].real = v[i]; aa[i] = &a[i]; }
+            lc(p, p, &r, 3, aa); FreeValue(&r); extern void CompanionEnsure(void*); CompanionEnsure(p);
+            Log("AT: learned class %d", id); } }
     else if (c == "setrank") { int id = 0, sl = 0, v = 0; sscanf(arg, "%d %d %d", &id, &sl, &v); RValue* a = PlayerInst() ? InstVar(PlayerInst(), 485) : nullptr;
         if (a && (a->kind & 0xFFFFFF) == VALUE_ARRAY && a->arr) for (int r = 0; r < a->arr->numRows; r++) { ArrayRow* row = &a->arr->rows[r];
             if (row->length > sl + 1 && (int)row->arr[0].real == id) { row->arr[sl + 1].real = v; Log("AT: class %d slot %d rank -> %d", id, sl, v); } } }

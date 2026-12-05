@@ -1,0 +1,16 @@
+timeout 90
+load
+wait 60
+nocd 0
+rat
+wait 10
+setvar 698 60
+callv gml_Script_ShoutIncantation P -4 194 1
+wait 60
+callv gml_Script_ShoutIncantation P -4 194 1
+wait 5
+callv gml_Script_ShoutIncantation P -4 195 1
+wait 60
+magiclog
+shot sh1.png
+quit

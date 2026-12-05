@@ -1,0 +1,17 @@
+timeout 120
+load
+wait 60
+shot d0.png
+girldress
+wait 30
+shot d1.png
+girlgear
+wait 20
+shot d2.png
+girldress
+wait 30
+shot d3.png
+girldress
+wait 30
+shot d4.png
+quit

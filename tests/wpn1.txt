@@ -1,0 +1,11 @@
+timeout 120
+load
+wait 60
+unpause
+additem AddItemIDToInventory -77 183 1
+additem AddItemIDToInventory -77 154 1
+wait 30
+unpause
+wait 330
+shot wpn1.png
+quit

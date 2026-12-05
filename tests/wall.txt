@@ -1,0 +1,92 @@
+timeout 400
+load
+wait 60
+unpause
+nocd 1
+rathp 5000
+rank 1
+ratspot 1
+setvar 698 100
+cast 317
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 317
+wait 200
+unpause
+ratgone
+ratspot 1
+setvar 698 100
+cast 314
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 314
+wait 200
+unpause
+ratgone
+ratspot 1
+setvar 698 100
+cast 326
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 326
+wait 200
+unpause
+ratgone
+ratspot 1
+setvar 698 100
+cast 327
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 327
+wait 200
+unpause
+ratgone
+ratspot 1
+setvar 698 100
+cast 195
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 195
+wait 200
+unpause
+ratgone
+ratspot 1
+setvar 698 100
+cast 322
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 322
+wait 200
+unpause
+ratgone
+ratspot 1
+setvar 698 100
+cast 321
+wait 200
+unpause
+ratgone
+ratspot 2
+setvar 698 100
+cast 321
+wait 200
+unpause
+ratgone
+quit

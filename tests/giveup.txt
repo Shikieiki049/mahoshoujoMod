@@ -1,0 +1,9 @@
+timeout 90
+load autosave
+wait 120
+stats
+menuvar 818 9999 400
+wait 400
+mark after-giveup
+wait 200
+quit

@@ -1,0 +1,20 @@
+timeout 120
+wait 300
+menuvar 1165 1 400
+wait 30
+girlbind 0
+wait 5
+shot k1.png
+key 71
+wait 20
+girlbind 1
+wait 5
+key 32
+wait 30
+shot k2.png
+girlbind 1
+wait 5
+key 27
+wait 30
+shot k3.png
+quit

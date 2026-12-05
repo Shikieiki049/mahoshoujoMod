@@ -1,0 +1,14 @@
+timeout 90
+load
+wait 30
+grow 78 184 0 60
+grow 78 184 60 130
+grow 78 154 0 60
+grow 78 154 60 130
+grow 78 146 0 60
+grow 78 146 60 130
+grow 78 133 0 60
+grow 78 133 60 130
+grow 78 145 0 60
+grow 78 145 60 130
+quit

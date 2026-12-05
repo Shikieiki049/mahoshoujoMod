@@ -1,0 +1,7 @@
+timeout 120
+load dredmodtest
+wait 120
+unpause
+wait 420
+shot witchload.png
+quit

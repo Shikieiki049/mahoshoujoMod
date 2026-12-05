@@ -1,0 +1,11 @@
+timeout 90
+load
+wait 60
+unpause
+companion 112 125 303 304 305 0
+callv gml_Script_LearnClass P 125 0
+setvar 1411 5
+wait 330
+shot cls6e.png
+dumparr 485
+quit

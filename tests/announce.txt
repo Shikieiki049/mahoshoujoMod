@@ -1,0 +1,9 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+getstr announce miscast
+getstr announce 施法失败
+getstr gui miscast
+quit

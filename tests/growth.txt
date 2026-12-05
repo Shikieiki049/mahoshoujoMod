@@ -1,0 +1,10 @@
+timeout 60
+load autosave
+wait 120
+stats
+exp
+wait 60
+click 1060 227
+wait 40
+stats
+quit

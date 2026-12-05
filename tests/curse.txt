@@ -1,0 +1,26 @@
+timeout 150
+load
+wait 60
+unpause
+ownwitch 1
+magic 100 1
+wait 10
+magiclog
+curse 95
+magiclog
+rathp 3
+nocd 1
+cast 317
+wait 120
+unpause
+magiclog
+expend 20 3
+curse 15
+wait 30
+magiclog
+gaugetip 1
+wait 20
+shot curse1.png
+gaugetip 0
+magic 0 9
+quit

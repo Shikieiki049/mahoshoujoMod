@@ -1,0 +1,8 @@
+audiogroup_default
+music
+level1constant
+level2regular
+level3irregular
+level4combat
+level5combat_important
+level6loud

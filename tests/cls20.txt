@@ -1,0 +1,57 @@
+timeout 120
+load
+wait 60
+unpause
+companion 112 125 303 304 305 0
+callv gml_Script_LearnClass P 125 0
+companion 112 126 303 304 305 0
+callv gml_Script_LearnClass P 126 0
+companion 112 127 303 304 305 0
+callv gml_Script_LearnClass P 127 0
+companion 112 128 303 304 305 0
+callv gml_Script_LearnClass P 128 0
+companion 112 129 303 304 305 0
+callv gml_Script_LearnClass P 129 0
+companion 112 130 303 304 305 0
+callv gml_Script_LearnClass P 130 0
+companion 112 131 303 304 305 0
+callv gml_Script_LearnClass P 131 0
+companion 112 132 303 304 305 0
+callv gml_Script_LearnClass P 132 0
+companion 112 133 303 304 305 0
+callv gml_Script_LearnClass P 133 0
+companion 112 134 303 304 305 0
+callv gml_Script_LearnClass P 134 0
+companion 112 135 303 304 305 0
+callv gml_Script_LearnClass P 135 0
+companion 112 136 303 304 305 0
+callv gml_Script_LearnClass P 136 0
+companion 112 137 303 304 305 0
+callv gml_Script_LearnClass P 137 0
+companion 112 138 303 304 305 0
+callv gml_Script_LearnClass P 138 0
+companion 112 139 303 304 305 0
+callv gml_Script_LearnClass P 139 0
+companion 112 140 303 304 305 0
+callv gml_Script_LearnClass P 140 0
+companion 112 141 303 304 305 0
+callv gml_Script_LearnClass P 141 0
+companion 112 142 303 304 305 0
+callv gml_Script_LearnClass P 142 0
+companion 112 143 303 304 305 0
+callv gml_Script_LearnClass P 143 0
+companion 112 144 303 304 305 0
+callv gml_Script_LearnClass P 144 0
+companion 112 145 303 304 305 0
+callv gml_Script_LearnClass P 145 0
+companion 112 146 303 304 305 0
+callv gml_Script_LearnClass P 146 0
+wait 5
+dumparr 489
+dumparr 486
+wait 300
+shot cc1.png
+wait 120
+save cls6test
+wait 30
+quit

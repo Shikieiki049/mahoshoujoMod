@@ -1,0 +1,27 @@
+timeout 120
+wait 150
+load autosave
+wait 120
+unpause
+wait 20
+realmouse 300 300
+wait 40
+mousegui
+realmouse 300 300
+wait 40
+mousegui
+realmouse 1200 900
+wait 40
+mousegui
+realmouse 1200 900
+wait 40
+mousegui
+realmouse 150 330
+wait 40
+mousegui
+realmouse 150 330
+wait 40
+mousegui
+shot mouse_on.png
+realmouse -1 -1
+quit

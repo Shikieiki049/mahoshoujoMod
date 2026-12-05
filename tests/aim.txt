@@ -1,0 +1,17 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+aim
+realmouse 200 300
+wait 20
+aim
+realmouse 1700 900
+wait 20
+aim
+realmouse 960 540
+wait 20
+aim
+realmouse -1 -1
+quit

@@ -1,0 +1,21 @@
+timeout 90
+load
+wait 60
+companion 112 125 303 304 305 4
+wait 10
+dumparr 485
+dumparr 486
+dumparr 488
+wait 30
+shot c6a.png
+setrank 125 0 1
+setrank 125 1 1
+wait 20
+shot c6b.png
+rat
+wait 10
+castq 303
+wait 30
+save cls6test
+wait 30
+quit

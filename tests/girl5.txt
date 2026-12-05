@@ -1,0 +1,12 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+classslot 45 0
+wait 20
+shot g8.png
+castq 343
+wait 20
+shot g9.png
+quit

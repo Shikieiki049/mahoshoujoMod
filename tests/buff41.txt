@@ -1,0 +1,5 @@
+timeout 60
+load
+wait 30
+buffrow 41
+quit

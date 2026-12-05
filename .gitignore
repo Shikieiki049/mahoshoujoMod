@@ -1,0 +1,17 @@
+# game files / extracted install / test install (copyrighted, large)
+/work/*
+!/work/testsaves/
+/backup/
+# build output
+/build/
+# toolchains (download again, see HANDOFF.md)
+/tools/llvm-mingw/
+/tools/llvm-mingw.zip
+/tools/utmtcli/
+/tools/utmtcli.zip
+/tools/minhook.zip
+# game art extracted for research
+/research/sprites/
+/research/dump/*.png
+__pycache__/
+*.pyc

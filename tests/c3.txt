@@ -1,0 +1,12 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+nocd 1
+cast 195
+magic 60 1
+cast 195
+wait 10
+shot c195w.png
+quit

@@ -1,0 +1,10 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+cast 312
+cast 312
+cast 313
+cast 308
+quit

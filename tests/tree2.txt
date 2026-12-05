@@ -1,0 +1,29 @@
+timeout 150
+load autosave
+wait 120
+unpause
+wait 30
+exp
+wait 60
+click 1060 227
+wait 30
+hudvar 1007 1
+mouse 163 113
+wait 40
+shot h_163_113.png
+mouse 300 197
+wait 40
+shot h_300_197.png
+mouse 340 190
+wait 40
+shot h_340_190.png
+mouse 440 287
+wait 40
+shot h_440_287.png
+mouse 478 287
+wait 40
+shot h_478_287.png
+mouse 300 120
+wait 40
+shot h_300_120.png
+quit

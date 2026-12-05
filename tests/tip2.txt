@@ -1,0 +1,12 @@
+timeout 150
+load
+wait 120
+unpause
+hudvar 1007 1
+wait 200
+click 302 152
+wait 10
+mouse 302 152 90
+wait 60
+shot tip2.png
+quit

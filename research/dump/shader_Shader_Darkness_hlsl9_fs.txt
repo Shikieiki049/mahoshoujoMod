@@ -1,0 +1,138 @@
+// GameMaker reserved and common types/inputs
+
+sampler2D gm_BaseTexture : register(S0);
+
+bool 	gm_PS_FogEnabled;
+float4 	gm_FogColour;
+bool 	gm_AlphaTestEnabled;
+float4	gm_AlphaRefValue;
+// Varyings
+static float2 _v_vTexcoord = {0, 0};
+
+static float4 gl_Color[1] =
+{
+    float4(0, 0, 0, 0)
+};
+
+
+uniform float _darkness : register(c3);
+uniform float _gm_AlphaRefValue : register(c4);
+uniform bool _gm_AlphaTestEnabled : register(c5);
+uniform sampler2D _gm_BaseTexture : register(s0);
+uniform float4 _gm_FogColour : register(c6);
+uniform bool _gm_PS_FogEnabled : register(c7);
+
+float4 gl_texture2D(sampler2D s, float2 t)
+{
+    return tex2D(s, t);
+}
+
+#define GL_USES_FRAG_COLOR
+;
+;
+;
+;
+;
+void _DoAlphaTest(in float4 _SrcColour)
+{
+{
+if(_gm_AlphaTestEnabled)
+{
+{
+if((_SrcColour.w <= _gm_AlphaRefValue))
+{
+{
+discard;
+;
+}
+;
+}
+;
+}
+;
+}
+;
+}
+}
+;
+void _DoFog(inout float4 _SrcColour, in float _fogval)
+{
+{
+if(_gm_PS_FogEnabled)
+{
+{
+(_SrcColour = lerp(_SrcColour, _gm_FogColour, clamp(_fogval, 0.0, 1.0)));
+}
+;
+}
+;
+}
+}
+;
+;
+;
+;
+void gl_main()
+{
+{
+float4 _col = gl_texture2D(_gm_BaseTexture, _v_vTexcoord);
+float _light = 1.0;
+bool s0;
+{
+bool s1;
+{
+s1 = (_col.x < 0.94999999);
+if(s1)
+{
+    s1 = (_col.y < 0.94999999);
+}
+}
+s0 = s1;
+if(s0)
+{
+    s0 = (_col.z < 0.94999999);
+}
+}
+if(s0)
+{
+{
+(_light = ((_col.x * _col.y) * _col.z));
+}
+;
+}
+;
+if((_light < 1.0))
+{
+{
+(_col.x = (((_col.x * (1.0 - _darkness)) * (1.0 - _light)) + (_col.x * _light)));
+(_col.y = (((_col.y * (1.0 - _darkness)) * (1.0 - _light)) + (_col.y * _light)));
+(_col.z = (((_col.z * (1.0 - (0.75 * _darkness))) * (1.0 - _light)) + (_col.z * _light)));
+}
+;
+}
+;
+(gl_Color[0] = _col);
+}
+}
+;
+struct PS_INPUT
+{
+    float2 v0 : TEXCOORD0;
+};
+
+struct PS_OUTPUT
+{
+    float4 gl_Color0 : COLOR0;
+};
+
+PS_OUTPUT main(PS_INPUT input)
+{
+    _v_vTexcoord = input.v0.xy;
+
+    gl_main();
+
+    PS_OUTPUT output;
+    output.gl_Color0 = gl_Color[0];
+
+    return output;
+}

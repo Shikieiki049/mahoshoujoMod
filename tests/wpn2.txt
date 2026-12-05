@@ -1,0 +1,19 @@
+timeout 150
+load
+wait 60
+unpause
+additem AddItemIDToInventory -77 184 1
+wait 30
+unpause
+wait 30
+drag 1095 333 900 380
+wait 30
+wait 30
+unpause
+wait 300
+shot wpn2.png
+click 400 300
+wait 40
+unpause
+wait 60
+quit

@@ -1,0 +1,14 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+rat 5000
+wait 10
+castq 329
+wait 40
+castq 331
+wait 30
+shot v4_cd.png
+gvar 0
+quit

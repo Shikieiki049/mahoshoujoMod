@@ -1,0 +1,8 @@
+timeout 90
+load
+wait 60
+companion 112 125 303 304 305 0
+callv gml_Script_LearnClass P 125 0
+wait 420
+shot c6d.png
+quit

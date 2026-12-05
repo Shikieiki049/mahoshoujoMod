@@ -1,0 +1,90 @@
+precision mediump float;
+#define LOWPREC lowp
+// Uniforms look like they're shared between vertex and fragment shaders in GLSL, so we have to be careful to avoid name clashes
+
+uniform sampler2D gm_BaseTexture;
+
+uniform bool gm_PS_FogEnabled;
+uniform vec4 gm_FogColour;
+uniform bool gm_AlphaTestEnabled;
+uniform float gm_AlphaRefValue;
+
+void DoAlphaTest(vec4 SrcColour)
+{
+	if (gm_AlphaTestEnabled)
+	{
+		if (SrcColour.a <= gm_AlphaRefValue)
+		{
+			discard;
+		}
+	}
+}
+
+void DoFog(inout vec4 SrcColour, float fogval)
+{
+	if (gm_PS_FogEnabled)
+	{
+		SrcColour = mix(SrcColour, gm_FogColour, clamp(fogval, 0.0, 1.0)); 
+	}
+}
+
+#define _YY_GLSLES_ 1
+//
+// Simple passthrough fragment shader
+//
+varying vec2 v_vTexcoord;
+varying vec4 v_vColour;
+const float blurWidth = 1.0/640.0;
+const float blurHeight = 1.0/360.0;
+const float range = 4.0;
+
+uniform float darkness;
+
+void main()
+{
+   vec4 sum = vec4(0);
+
+   vec4 col = texture2D(gm_BaseTexture, v_vTexcoord);
+   
+   float reduced = 0.5;
+   
+   bool light = true;
+   
+   if(col.r < 0.95 && col.g < 0.95 && col.b < 0.95){
+    light = false;
+   }
+   
+   if(col.r < 0.8 && col.g < 0.8 && col.b < 0.8)reduced = 1.0;
+   
+   for(float i = -range; i <= range; i += 1.0)
+   for(float j = -range; j <= range; j += 1.0) if(i != 0.0 || j != 0.0){ 
+       float intense = sqrt(i*i+j*j);
+       
+       if(intense <= (range+1.0)){
+            col = texture2D(gm_BaseTexture, vec2(v_vTexcoord.x + i*blurWidth, v_vTexcoord.y + j*blurHeight));    
+            
+            float maxN = col.r;
+            if(col.g > maxN)maxN = col.g;
+            if(col.b > maxN)maxN = col.b;
+            
+            if(maxN >= 0.8){
+    
+                maxN = (maxN-0.8)*5.0;
+            
+                sum += col*(1.0-(intense/(range+1.0)))*0.06*reduced*maxN;
+                
+                if(!light)sum = sum*(1.0-darkness);
+           }
+       }
+   }
+
+   col = texture2D(gm_BaseTexture, v_vTexcoord);
+   
+   if(!light){
+       col.r = col.r*(1.0-(darkness));
+       col.g = col.g*(1.0-(darkness));
+       col.b = col.b*(1.0-(0.75*darkness));
+   }
+   
+   gl_FragColor = sum + col;
+}

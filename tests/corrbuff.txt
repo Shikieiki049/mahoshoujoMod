@@ -1,0 +1,24 @@
+timeout 150
+load
+wait 60
+trace 1
+nocd 1
+magic 70
+wait 40
+shot cor1.png
+magic 90
+wait 40
+shot cor2.png
+rat
+wait 20
+castq 194
+wait 30
+ownwitch 1
+magic 100 0
+castq 194
+wait 40
+shot cor3.png
+hurt 99999
+wait 300
+shot cor4.png
+quit

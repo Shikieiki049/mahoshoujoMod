@@ -1,0 +1,14 @@
+# rank-2 bonuses and cast-burst VFX, normal and witch form
+timeout 300
+load autosave
+wait 120
+unpause
+wait 30
+trace 1
+rank 2
+castall 303 313
+shot burst.png
+castall 194 196
+magic 0 1
+castall 303 313
+quit

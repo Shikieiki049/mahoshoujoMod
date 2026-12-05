@@ -1,0 +1,13 @@
+timeout 90
+load autosave
+wait 120
+unpause
+setvar 698 0
+magiclog
+cast 312
+wait 30
+magiclog
+hudvar 1007 1
+wait 30
+shot res_tree.png
+quit

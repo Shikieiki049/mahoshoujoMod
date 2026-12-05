@@ -1,0 +1,17 @@
+timeout 150
+load
+wait 60
+unpause
+wpngive 3
+wait 300
+mouse 1095 333
+wait 10
+rclick 1095 333
+wait 60
+shot wpn9a.png
+mouse 1140 333
+wait 10
+rclick 1140 333
+wait 60
+shot wpn9b.png
+quit

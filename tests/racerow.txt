@@ -1,0 +1,16 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+dumparr 487
+dumparr 486
+ownwitch 1
+magic 100 1
+wait 60
+dumparr 485
+dumparr 486
+dumparr 487
+grow 35 114
+grow 35 1
+quit

@@ -1,0 +1,5 @@
+timeout 120
+wait 300
+menuvar 1165 1 150
+wait 140
+quit

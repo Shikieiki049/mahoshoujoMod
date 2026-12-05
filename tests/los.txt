@@ -1,0 +1,13 @@
+timeout 90
+load
+wait 60
+unpause
+los 1 0 12
+los -1 0 12
+los 0 1 12
+los 0 -1 12
+los 0.7 0.7 12
+los -0.7 -0.7 12
+los 0 0 1
+shot los.png
+quit

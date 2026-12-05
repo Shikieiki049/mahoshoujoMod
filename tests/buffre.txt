@@ -1,0 +1,8 @@
+timeout 60
+load autosave
+wait 100
+buffrow 98
+buffrow 23
+buffrow 17
+buffrow 71
+quit

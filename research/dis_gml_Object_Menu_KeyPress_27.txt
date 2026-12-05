@@ -1,0 +1,45 @@
+00c54240 push   ebp
+00c54241 mov    ebp, esp
+00c54243 push   edi
+00c54244 push   esi
+00c54245 and    esp, 0xfffffff8
+00c5424b sub    esp, 0x20
+00c5424e mov    edi, dword ptr [ebp + 0xc]
+00c54251 mov    esi, dword ptr [ebp + 8]
+00c54254 mov    dword ptr [esp + 0x14], 0x11b10c1   ; 'gml_Object_Menu_KeyPress_27'
+00c5425c mov    eax, dword ptr [0x19ebaf8]
+00c54261 mov    dword ptr [esp + 0x10], eax
+00c54265 lea    eax, [esp + 0x10]
+00c54269 mov    dword ptr [0x19ebaf8], eax
+00c5426e mov    dword ptr [esp + 0x18], 2
+00c54276 mov    dword ptr [esp + 4], edi
+00c5427a mov    dword ptr [esp], esi
+00c5427d mov    dword ptr [esp + 8], 0xa
+00c54285 call   0xf54930
+00c5428a test   al, al
+00c5428c je     0xc542b2
+00c5428e mov    dword ptr [esp + 0x18], 2
+00c54296 mov    dword ptr [esp + 4], edi
+00c5429a mov    dword ptr [esp], esi
+00c5429d mov    dword ptr [esp + 0xc], 0
+00c542a5 mov    dword ptr [esp + 8], 0
+00c542ad call   0xf550b0
+00c542b2 mov    eax, dword ptr [esp + 0x10]
+00c542b6 mov    dword ptr [0x19ebaf8], eax
+00c542bb lea    esp, [ebp - 8]
+00c542be pop    esi
+00c542bf pop    edi
+00c542c0 pop    ebp
+00c542c1 ret    
+00c542c2 nop    word ptr cs:[eax + eax]
+00c542d0 push   ebp
+00c542d1 mov    ebp, esp
+00c542d3 push   eax
+00c542d4 mov    dword ptr [0x19e8b14], 5
+00c542de mov    dword ptr [0x19e8b08], 0
+00c542e8 mov    dword ptr [esp], 0xc54210
+00c542ef call   0x116b973
+00c542f4 add    esp, 4
+00c542f7 pop    ebp
+00c542f8 ret    
+00c542f9 int3   

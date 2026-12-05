@@ -1,0 +1,9 @@
+timeout 90
+load
+wait 60
+unpause
+setvar 1411 5
+wait 330
+shot comp1.png
+dumparr 485
+quit

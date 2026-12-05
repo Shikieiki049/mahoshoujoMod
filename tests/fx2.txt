@@ -1,0 +1,13 @@
+timeout 100
+load autosave
+wait 120
+unpause
+wait 30
+fx 303
+wait 14
+shot s1.png
+wait 30
+fx 312
+wait 14
+shot s2.png
+quit

@@ -1,0 +1,10 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 20
+castq 303
+wait 60
+save dredmodtest
+wait 30
+quit

@@ -1,0 +1,11 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+ownwitch 1
+magic 100 1
+wait 30
+save dredmodtest
+wait 30
+quit

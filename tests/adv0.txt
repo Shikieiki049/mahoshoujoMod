@@ -1,0 +1,12 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+dumparr 485
+classslot 114 1
+wait 20
+shot adv0a.png
+wait 60
+shot adv0b.png
+quit

@@ -1,0 +1,19 @@
+timeout 90
+load
+wait 60
+magic 60 9
+setvar 698 60
+expend 16.88 -1
+setvar 698 0
+expend 16.88 -1
+magiclog
+magic 60 2
+wait 30
+shot tg1.png
+castq 338
+castq 341
+castq 320
+wait 30
+shot tg2.png
+magiclog
+quit

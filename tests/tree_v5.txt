@@ -1,0 +1,17 @@
+timeout 150
+load autosave
+wait 120
+unpause
+wait 30
+stats
+shot hud.png
+exp
+wait 60
+stats
+click 1060 227
+wait 30
+hudvar 1007 1
+wait 30
+wait 300
+shot tree_v5.png
+quit

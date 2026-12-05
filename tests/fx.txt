@@ -1,0 +1,64 @@
+timeout 200
+load autosave
+wait 120
+unpause
+wait 30
+rank 2
+castq 303
+wait 14
+shot fx_303.png
+wait 60
+castq 304
+wait 14
+shot fx_304.png
+wait 60
+castq 194
+wait 14
+shot fx_194.png
+wait 60
+castq 195
+wait 14
+shot fx_195.png
+wait 60
+castq 306
+wait 14
+shot fx_306.png
+wait 60
+castq 308
+wait 14
+shot fx_308.png
+wait 60
+castq 309
+wait 14
+shot fx_309.png
+wait 60
+castq 311
+wait 14
+shot fx_311.png
+wait 60
+castq 312
+wait 14
+shot fx_312.png
+wait 60
+castq 313
+wait 14
+shot fx_313.png
+wait 60
+magic 60 1
+wait 5
+castq 306
+wait 14
+shot fx_w306.png
+wait 60
+magic 60 2
+wait 5
+castq 312
+wait 14
+shot fx_h312.png
+wait 60
+magic 0 0
+castq 315
+wait 16
+shot fx_315.png
+wait 60
+quit

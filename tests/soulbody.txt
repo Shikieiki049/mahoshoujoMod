@@ -1,0 +1,15 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+setvar 698 5
+hurt 20
+setrank 63 2 1
+wait 5
+hurt 20
+setrank 63 2 2
+wait 5
+hurt 20
+dumparr 486
+quit

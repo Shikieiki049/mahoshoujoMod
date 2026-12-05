@@ -1,0 +1,201 @@
+00822c10 push   ebp
+00822c11 mov    ebp, esp
+00822c13 push   ebx
+00822c14 push   edi
+00822c15 push   esi
+00822c16 and    esp, 0xfffffff8
+00822c1c sub    esp, 0x50
+00822c1f mov    edi, dword ptr [ebp + 0x18]
+00822c22 mov    esi, dword ptr [ebp + 0x10]
+00822c25 mov    eax, dword ptr [ebp + 8]
+00822c28 mov    ecx, dword ptr [ebp + 0xc]
+00822c2b mov    dword ptr [esp + 0x48], ecx
+00822c2f mov    dword ptr [esp + 0x44], eax
+00822c33 mov    dword ptr [esp + 0x3c], 0x11a9e38   ; 'gml_Script_CheckedSTAT'
+00822c3b mov    dword ptr [esp + 0x40], 0
+00822c43 mov    eax, dword ptr [0x19ebaf8]
+00822c48 mov    dword ptr [esp + 0x38], eax
+00822c4c lea    eax, [esp + 0x38]
+00822c50 mov    dword ptr [0x19ebaf8], eax
+00822c55 mov    eax, 0xffffff
+00822c5a add    eax, dword ptr [esi + 0xc]
+00822c5d test   eax, 0xfffffc
+00822c62 jne    0x822c6c
+00822c64 mov    dword ptr [esp], esi
+00822c67 call   0x403e10
+00822c6c mov    dword ptr [esi + 0xc], 0
+00822c73 mov    dword ptr [esi + 4], 0
+00822c7a mov    dword ptr [esi], 0
+00822c80 mov    dword ptr [esp + 0x40], 2
+00822c88 mov    eax, dword ptr [edi + 4]
+00822c8b test   dword ptr [eax + 0xc], 0xffffff
+00822c92 je     0x822ca8
+00822c94 mov    dword ptr [esp], eax
+00822c97 call   0xf1bbe0
+00822c9c fstp   qword ptr [esp + 0x20]
+00822ca0 movsd  xmm0, qword ptr [esp + 0x20]
+00822ca6 jmp    0x822cac
+00822ca8 movsd  xmm0, qword ptr [eax]
+00822cac cvttsd2si eax, xmm0
+00822cb0 mov    dword ptr [esp + 0xc], eax
+00822cb4 lea    esi, [esp + 0x48]
+00822cb8 mov    dword ptr [esp + 8], esi
+00822cbc mov    ebx, esi
+00822cbe lea    edi, [esp + 0x44]
+00822cc2 mov    dword ptr [esp + 4], edi
+00822cc6 lea    esi, [esp + 0x28]
+00822cca mov    dword ptr [esp], esi
+00822ccd call   0xf2af50
+00822cd2 test   eax, eax
+00822cd4 jle    0x822d31
+00822cd6 nop    word ptr cs:[eax + eax]
+00822ce0 mov    dword ptr [esp + 0x40], 3
+00822ce8 mov    eax, dword ptr [ebp + 0x18]
+00822ceb mov    eax, dword ptr [eax]
+00822ced test   dword ptr [eax + 0xc], 0xffffff
+00822cf4 je     0x822d10
+00822cf6 mov    dword ptr [esp], eax
+00822cf9 call   0xf1bbe0
+00822cfe fstp   qword ptr [esp + 0x18]
+00822d02 movsd  xmm0, qword ptr [esp + 0x18]
+00822d08 jmp    0x822d14
+00822d0a nop    word ptr [eax + eax]
+00822d10 movsd  xmm0, qword ptr [eax]
+00822d14 cvttsd2si eax, xmm0
+00822d18 cmp    eax, 7
+00822d1b jbe    0x822d7c
+00822d1d mov    dword ptr [esp + 8], ebx
+00822d21 mov    dword ptr [esp + 4], edi
+00822d25 mov    dword ptr [esp], esi
+00822d28 call   0xf1d4a0
+00822d2d test   al, al
+00822d2f jne    0x822ce0
+00822d31 mov    dword ptr [esp + 8], ebx
+00822d35 mov    dword ptr [esp + 4], edi
+00822d39 mov    dword ptr [esp], esi
+00822d3c call   0xf1d4d0
+00822d41 mov    dword ptr [esp + 0x40], 0xe
+00822d49 mov    eax, 0xffffff
+00822d4e mov    esi, dword ptr [ebp + 0x10]
+00822d51 add    eax, dword ptr [esi + 0xc]
+00822d54 test   eax, 0xfffffc
+00822d59 jne    0x822d63
+00822d5b mov    dword ptr [esp], esi
+00822d5e call   0x403e10
+00822d63 mov    dword ptr [esi + 0xc], 0
+00822d6a mov    dword ptr [esi + 4], 0
+00822d71 mov    dword ptr [esi], 0
+00822d77 jmp    0x822ee5
+00822d7c jmp    dword ptr [eax*4 + 0x11a9e18]
+00822d83 mov    dword ptr [esp + 0x40], 4
+00822d8b mov    ecx, dword ptr [esp + 0x44]
+00822d8f mov    eax, dword ptr [ecx + 4]
+00822d92 test   eax, eax
+00822d94 je     0x822e79
+00822d9a add    eax, 0x1d30   ; var:CheckedCON
+00822d9f jmp    0x822ed5
+00822da4 mov    dword ptr [esp + 0x40], 5
+00822dac mov    ecx, dword ptr [esp + 0x44]
+00822db0 mov    eax, dword ptr [ecx + 4]
+00822db3 test   eax, eax
+00822db5 je     0x822e84
+00822dbb add    eax, 0x1d40   ; var:CheckedDEF
+00822dc0 jmp    0x822ed5
+00822dc5 mov    dword ptr [esp + 0x40], 6
+00822dcd mov    ecx, dword ptr [esp + 0x44]
+00822dd1 mov    eax, dword ptr [ecx + 4]
+00822dd4 test   eax, eax
+00822dd6 je     0x822e8f
+00822ddc add    eax, 0x1d60   ; var:CheckedENG
+00822de1 jmp    0x822ed5
+00822de6 mov    dword ptr [esp + 0x40], 7
+00822dee mov    ecx, dword ptr [esp + 0x44]
+00822df2 mov    eax, dword ptr [ecx + 4]
+00822df5 test   eax, eax
+00822df7 je     0x822e9a
+00822dfd add    eax, 0x1d90   ; var:CheckedSTR
+00822e02 jmp    0x822ed5
+00822e07 mov    dword ptr [esp + 0x40], 8
+00822e0f mov    ecx, dword ptr [esp + 0x44]
+00822e13 mov    eax, dword ptr [ecx + 4]
+00822e16 test   eax, eax
+00822e18 je     0x822ea5
+00822e1e add    eax, 0x1d50   ; var:CheckedDEX
+00822e23 jmp    0x822ed5
+00822e28 mov    dword ptr [esp + 0x40], 9
+00822e30 mov    ecx, dword ptr [esp + 0x44]
+00822e34 mov    eax, dword ptr [ecx + 4]
+00822e37 test   eax, eax
+00822e39 je     0x822eb0
+00822e3b add    eax, 0x1d80   ; var:CheckedSPD
+00822e40 jmp    0x822ed5
+00822e45 mov    dword ptr [esp + 0x40], 0xa
+00822e4d mov    ecx, dword ptr [esp + 0x44]
+00822e51 mov    eax, dword ptr [ecx + 4]
+00822e54 test   eax, eax
+00822e56 je     0x822ebb
+00822e58 add    eax, 0x1d70   ; var:CheckedINT
+00822e5d jmp    0x822ed5
+00822e5f mov    dword ptr [esp + 0x40], 0xb
+00822e67 mov    ecx, dword ptr [esp + 0x44]
+00822e6b mov    eax, dword ptr [ecx + 4]
+00822e6e test   eax, eax
+00822e70 je     0x822ec6
+00822e72 add    eax, 0x1d20   ; var:CheckedCHM
+00822e77 jmp    0x822ed5
+00822e79 mov    eax, dword ptr [ecx]
+00822e7b mov    dword ptr [esp], 0x1d3   ; var:CheckedCON
+00822e82 jmp    0x822ecf
+00822e84 mov    eax, dword ptr [ecx]
+00822e86 mov    dword ptr [esp], 0x1d4   ; var:CheckedDEF
+00822e8d jmp    0x822ecf
+00822e8f mov    eax, dword ptr [ecx]
+00822e91 mov    dword ptr [esp], 0x1d6   ; var:CheckedENG
+00822e98 jmp    0x822ecf
+00822e9a mov    eax, dword ptr [ecx]
+00822e9c mov    dword ptr [esp], 0x1d9   ; var:CheckedSTR
+00822ea3 jmp    0x822ecf
+00822ea5 mov    eax, dword ptr [ecx]
+00822ea7 mov    dword ptr [esp], 0x1d5   ; var:CheckedDEX
+00822eae jmp    0x822ecf
+00822eb0 mov    eax, dword ptr [ecx]
+00822eb2 mov    dword ptr [esp], 0x1d8   ; var:CheckedSPD
+00822eb9 jmp    0x822ecf
+00822ebb mov    eax, dword ptr [ecx]
+00822ebd mov    dword ptr [esp], 0x1d7   ; var:CheckedINT
+00822ec4 jmp    0x822ecf
+00822ec6 mov    eax, dword ptr [ecx]
+00822ec8 mov    dword ptr [esp], 0x1d2   ; var:CheckedCHM
+00822ecf call   dword ptr [eax + 4]
+00822ed2 sub    esp, 4
+00822ed5 mov    esi, dword ptr [ebp + 0x10]
+00822ed8 mov    dword ptr [esp], eax
+00822edb mov    ecx, esi
+00822edd call   0x403850
+00822ee2 sub    esp, 4
+00822ee5 mov    eax, dword ptr [esp + 0x30]
+00822ee9 test   eax, eax
+00822eeb je     0x822efd
+00822eed mov    dword ptr [esp], eax
+00822ef0 call   0xf19990
+00822ef5 mov    dword ptr [esp + 0x30], 0
+00822efd mov    eax, dword ptr [esp + 0x38]
+00822f01 mov    dword ptr [0x19ebaf8], eax
+00822f06 mov    eax, esi
+00822f08 lea    esp, [ebp - 0xc]
+00822f0b pop    esi
+00822f0c pop    edi
+00822f0d pop    ebx
+00822f0e pop    ebp
+00822f0f ret    
+00822f10 push   ebp
+00822f11 mov    ebp, esp
+00822f13 push   eax
+00822f14 mov    dword ptr [0x19e6b0c], 5
+00822f1e mov    dword ptr [0x19e6b00], 0
+00822f28 mov    dword ptr [esp], 0x822be0
+00822f2f call   0x116b973
+00822f34 add    esp, 4
+00822f37 pop    ebp
+00822f38 ret    
+00822f39 int3   

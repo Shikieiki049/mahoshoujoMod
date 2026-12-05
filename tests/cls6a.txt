@@ -1,0 +1,8 @@
+timeout 60
+load
+wait 60
+dumparr 485
+dumparr 486
+dumparr 487
+dumparr 488
+quit

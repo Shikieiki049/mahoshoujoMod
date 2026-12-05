@@ -1,0 +1,17 @@
+timeout 200
+load
+wait 60
+unpause
+setheld 309
+wait 60
+unpause
+shot bd0.png
+wpncycle
+wait 90
+unpause
+shot bd1.png
+wpncycle
+wait 90
+unpause
+shot bd2.png
+quit

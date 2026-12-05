@@ -1,0 +1,6 @@
+timeout 150
+wait 300
+hold 1212 278 240
+wait 60
+shot cr1.png
+quit

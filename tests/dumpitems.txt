@@ -1,0 +1,8 @@
+timeout 120
+load
+wait 60
+unpause
+wait 30
+dumpglobals items
+dumparr 1017
+quit

@@ -1,0 +1,8 @@
+timeout 60
+load autosave
+wait 60
+grow 35 33
+grow 35 45
+grow 35 55
+grow 35 56
+quit

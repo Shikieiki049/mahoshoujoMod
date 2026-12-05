@@ -1,0 +1,41 @@
+timeout 300
+load
+wait 60
+unpause
+ratspot 2
+aimrat 1
+rat 3000
+wait 10
+unpause
+mark RH bolt
+setheld 306
+wait 10
+unpause
+ratlog before
+click 470 330
+wait 40
+unpause
+ratlog after RH bolt
+mark pistol
+setheld 308
+wait 10
+unpause
+click 470 330
+wait 30
+unpause
+ratlog after pistol
+mark bow
+setheld 307
+wait 10
+unpause
+wpnlog
+mark bardiche
+setheld 309
+wait 10
+unpause
+click 470 330
+wait 60
+unpause
+ratlog after bardiche click
+wpnlog
+quit

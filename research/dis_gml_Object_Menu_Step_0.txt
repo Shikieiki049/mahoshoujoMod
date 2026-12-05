@@ -1,0 +1,2877 @@
+00becfd0 push   ebp
+00becfd1 mov    ebp, esp
+00becfd3 push   ebx
+00becfd4 push   edi
+00becfd5 push   esi
+00becfd6 and    esp, 0xfffffff8
+00becfdc sub    esp, 0x5b8
+00becfe2 mov    ebx, dword ptr [ebp + 0xc]
+00becfe5 mov    esi, dword ptr [ebp + 8]
+00becfe8 mov    dword ptr [esp + 0x5ac], 0x11b0d76   ; 'gml_Object_Menu_Step_0'
+00becff3 mov    eax, dword ptr [0x19ebaf8]
+00becff8 mov    dword ptr [esp + 0x5a8], eax
+00becfff lea    eax, [esp + 0x5a8]
+00bed006 mov    dword ptr [0x19ebaf8], eax
+00bed00b mov    dword ptr [esp + 0x5a4], 5
+00bed016 mov    dword ptr [esp + 0x598], 0
+00bed021 mov    dword ptr [esp + 0x594], 5
+00bed02c mov    dword ptr [esp + 0x588], 0
+00bed037 mov    dword ptr [esp + 0x584], 5
+00bed042 mov    dword ptr [esp + 0x578], 0
+00bed04d mov    dword ptr [esp + 0x574], 5
+00bed058 mov    dword ptr [esp + 0x568], 0
+00bed063 mov    dword ptr [esp + 0x564], 5
+00bed06e mov    dword ptr [esp + 0x558], 0
+00bed079 mov    dword ptr [esp + 0x554], 5
+00bed084 mov    dword ptr [esp + 0x548], 0
+00bed08f mov    dword ptr [esp + 0x538], 0
+00bed09a mov    dword ptr [esp + 0x53c], 0
+00bed0a5 lea    eax, [esp + 0x540]
+00bed0ac mov    dword ptr [esp + 0x7c], eax
+00bed0b0 mov    dword ptr [esp + 0x540], 0
+00bed0bb mov    dword ptr [esp + 0x534], 0
+00bed0c6 mov    dword ptr [esp + 0x52c], 0
+00bed0d1 mov    dword ptr [esp + 0x528], 0
+00bed0dc mov    dword ptr [esp + 0x524], 0
+00bed0e7 mov    dword ptr [esp + 0x51c], 0
+00bed0f2 mov    dword ptr [esp + 0x518], 0
+00bed0fd mov    dword ptr [esp + 0x514], 0
+00bed108 mov    dword ptr [esp + 0x50c], 0
+00bed113 mov    dword ptr [esp + 0x508], 0
+00bed11e mov    dword ptr [esp + 0x5b0], 5
+00bed129 mov    dword ptr [esp + 4], ebx
+00bed12d mov    dword ptr [esp], esi
+00bed130 mov    dword ptr [esp + 8], 0xa
+00bed138 call   0xf54930
+00bed13d test   al, al
+00bed13f jne    0xbeea13
+00bed145 mov    dword ptr [esp + 0x5b0], 6
+00bed150 mov    eax, dword ptr [esi + 4]
+00bed153 test   eax, eax
+00bed155 je     0xbed15e
+00bed157 add    eax, 0x2e00
+00bed15c jmp    0xbed16f
+00bed15e mov    eax, dword ptr [esi]
+00bed160 mov    dword ptr [esp], 0x2e0
+00bed167 mov    ecx, esi
+00bed169 call   dword ptr [eax + 4]
+00bed16c sub    esp, 4
+00bed16f test   dword ptr [eax + 0xc], 0xffffff
+00bed176 je     0xbed192
+00bed178 mov    dword ptr [esp], eax
+00bed17b call   0xf1bbe0
+00bed180 fstp   qword ptr [esp + 0xf8]
+00bed187 movsd  xmm0, qword ptr [esp + 0xf8]
+00bed190 jmp    0xbed196
+00bed192 movsd  xmm0, qword ptr [eax]
+00bed196 addsd  xmm0, qword ptr [0x119c3a0]
+00bed19e movsd  xmm1, qword ptr [0x1998a50]
+00bed1a6 ucomisd xmm1, xmm0
+00bed1aa jb     0xbee73d
+00bed1b0 mov    dword ptr [esp + 0x5b0], 7
+00bed1bb mov    eax, dword ptr [esi + 4]
+00bed1be test   eax, eax
+00bed1c0 je     0xbed1c9
+00bed1c2 add    eax, 0x6950
+00bed1c7 jmp    0xbed1da
+00bed1c9 mov    eax, dword ptr [esi]
+00bed1cb mov    dword ptr [esp], 0x695
+00bed1d2 mov    ecx, esi
+00bed1d4 call   dword ptr [eax + 4]
+00bed1d7 sub    esp, 4
+00bed1da mov    dword ptr [esp + 0x500], eax
+00bed1e1 mov    dword ptr [esp + 0x504], 0x12cecc0
+00bed1ec mov    eax, dword ptr [0x12d992c]
+00bed1f1 lea    ecx, [esp + 0x500]
+00bed1f8 mov    dword ptr [esp + 0x14], ecx
+00bed1fc mov    dword ptr [esp + 0x10], eax
+00bed200 lea    eax, [esp + 0x528]
+00bed207 mov    dword ptr [esp + 8], eax
+00bed20b mov    dword ptr [esp + 4], ebx
+00bed20f mov    dword ptr [esp], esi
+00bed212 mov    dword ptr [esp + 0xc], 2
+00bed21a call   0xf2a8f0
+00bed21f test   dword ptr [eax + 0xc], 0xffffff
+00bed226 je     0xbed242
+00bed228 mov    dword ptr [esp], eax
+00bed22b call   0xf1bbe0
+00bed230 fstp   qword ptr [esp + 0xf0]
+00bed237 movsd  xmm0, qword ptr [esp + 0xf0]
+00bed240 jmp    0xbed246
+00bed242 movsd  xmm0, qword ptr [eax]
+00bed246 ucomisd xmm0, qword ptr [0x119c380]
+00bed24e ja     0xbed2de
+00bed254 mov    eax, dword ptr [esi + 4]
+00bed257 test   eax, eax
+00bed259 je     0xbed262
+00bed25b add    eax, 0x6960
+00bed260 jmp    0xbed273
+00bed262 mov    eax, dword ptr [esi]
+00bed264 mov    dword ptr [esp], 0x696
+00bed26b mov    ecx, esi
+00bed26d call   dword ptr [eax + 4]
+00bed270 sub    esp, 4
+00bed273 mov    ecx, dword ptr [eax + 0xc]
+00bed276 cmp    ecx, 0xd
+00bed279 ja     0xbee5d8
+00bed27f mov    edx, 0x2481
+00bed284 bt     edx, ecx
+00bed287 jae    0xbee5d8
+00bed28d test   ecx, 0xffffff
+00bed293 je     0xbed2af
+00bed295 mov    dword ptr [esp], eax
+00bed298 call   0xf1bbe0
+00bed29d fstp   qword ptr [esp + 0xe8]
+00bed2a4 movsd  xmm0, qword ptr [esp + 0xe8]
+00bed2ad jmp    0xbed2b3
+00bed2af movsd  xmm0, qword ptr [eax]
+00bed2b3 addsd  xmm0, qword ptr [0x119c3a0]
+00bed2bb xorps  xmm1, xmm1
+00bed2be ucomisd xmm1, xmm0
+00bed2c2 jbe    0xbed2cc
+00bed2c4 xorpd  xmm0, xmmword ptr [0x119c390]
+00bed2cc movsd  xmm1, qword ptr [0x1998a50]
+00bed2d4 ucomisd xmm1, xmm0
+00bed2d8 jb     0xbee5d8
+00bed2de mov    dword ptr [esp + 0x5b0], 8
+00bed2e9 mov    eax, dword ptr [esi + 4]
+00bed2ec test   eax, eax
+00bed2ee je     0xbed2f7
+00bed2f0 add    eax, 0x6960
+00bed2f5 jmp    0xbed308
+00bed2f7 mov    eax, dword ptr [esi]
+00bed2f9 mov    dword ptr [esp], 0x696
+00bed300 mov    ecx, esi
+00bed302 call   dword ptr [eax + 4]
+00bed305 sub    esp, 4
+00bed308 test   dword ptr [eax + 0xc], 0xffffff
+00bed30f je     0xbed32b
+00bed311 mov    dword ptr [esp], eax
+00bed314 call   0xf1bbe0
+00bed319 fstp   qword ptr [esp + 0xe0]
+00bed320 movsd  xmm0, qword ptr [esp + 0xe0]
+00bed329 jmp    0xbed32f
+00bed32b movsd  xmm0, qword ptr [eax]
+00bed32f ucomisd xmm0, qword ptr [0x1998a50]
+00bed337 jbe    0xbee5d8
+00bed33d mov    dword ptr [esp + 0x5b0], 0xa
+00bed348 mov    eax, dword ptr [esi + 4]
+00bed34b test   eax, eax
+00bed34d je     0xbed356
+00bed34f add    eax, 0x6950
+00bed354 jmp    0xbed367
+00bed356 mov    eax, dword ptr [esi]
+00bed358 mov    dword ptr [esp], 0x695
+00bed35f mov    ecx, esi
+00bed361 call   dword ptr [eax + 4]
+00bed364 sub    esp, 4
+00bed367 mov    dword ptr [esp + 0x4f8], eax
+00bed36e mov    dword ptr [esp + 0x4fc], 0x12cecc0
+00bed379 mov    eax, dword ptr [0x12d992c]
+00bed37e lea    ecx, [esp + 0x4f8]
+00bed385 mov    dword ptr [esp + 0x14], ecx
+00bed389 mov    dword ptr [esp + 0x10], eax
+00bed38d lea    eax, [esp + 0x518]
+00bed394 mov    dword ptr [esp + 8], eax
+00bed398 mov    dword ptr [esp + 4], ebx
+00bed39c mov    dword ptr [esp], esi
+00bed39f mov    dword ptr [esp + 0xc], 2
+00bed3a7 call   0xf2a8f0
+00bed3ac test   dword ptr [eax + 0xc], 0xffffff
+00bed3b3 je     0xbed3cf
+00bed3b5 mov    dword ptr [esp], eax
+00bed3b8 call   0xf1bbe0
+00bed3bd fstp   qword ptr [esp + 0xd8]
+00bed3c4 movsd  xmm0, qword ptr [esp + 0xd8]
+00bed3cd jmp    0xbed3d3
+00bed3cf movsd  xmm0, qword ptr [eax]
+00bed3d3 ucomisd xmm0, qword ptr [0x119c380]
+00bed3db jbe    0xbed5fe
+00bed3e1 mov    dword ptr [esp + 0x5b0], 0xb
+00bed3ec mov    ebx, dword ptr [esi + 4]
+00bed3ef test   ebx, ebx
+00bed3f1 je     0xbed405
+00bed3f3 lea    eax, [ebx + 0x6950]
+00bed3f9 mov    dword ptr [esp + 0x70], eax
+00bed3fd add    ebx, 0x6ac0
+00bed403 jmp    0xbed43c
+00bed405 mov    eax, dword ptr [esi]
+00bed407 mov    dword ptr [esp], 0x695
+00bed40e mov    ecx, esi
+00bed410 call   dword ptr [eax + 4]
+00bed413 sub    esp, 4
+00bed416 mov    dword ptr [esp + 0x70], eax
+00bed41a mov    ebx, dword ptr [esi + 4]
+00bed41d test   ebx, ebx
+00bed41f je     0xbed429
+00bed421 add    ebx, 0x6ac0
+00bed427 jmp    0xbed43c
+00bed429 mov    eax, dword ptr [esi]
+00bed42b mov    dword ptr [esp], 0x6ac
+00bed432 mov    ecx, esi
+00bed434 call   dword ptr [eax + 4]
+00bed437 sub    esp, 4
+00bed43a mov    ebx, eax
+00bed43c lea    edi, [esp + 0x4e8]
+00bed443 mov    dword ptr [esp], edi
+00bed446 mov    dword ptr [esp + 4], 0x12ceb88   ; 'BuildNumber'
+00bed44e call   0xf2dda0
+00bed453 mov    eax, dword ptr [esp + 0x70]
+00bed457 mov    dword ptr [esp + 0x4e0], eax
+00bed45e mov    dword ptr [esp + 0x4e4], edi
+00bed465 mov    eax, dword ptr [0x12d9884]
+00bed46a lea    ecx, [esp + 0x4e0]
+00bed471 mov    dword ptr [esp + 0x14], ecx
+00bed475 mov    dword ptr [esp + 0x10], eax
+00bed479 lea    edi, [esp + 0x508]
+00bed480 mov    dword ptr [esp + 8], edi
+00bed484 mov    eax, dword ptr [ebp + 0xc]
+00bed487 mov    dword ptr [esp + 4], eax
+00bed48b mov    dword ptr [esp], esi
+00bed48e mov    dword ptr [esp + 0xc], 2
+00bed496 call   0xf2a8f0
+00bed49b mov    dword ptr [esp], eax
+00bed49e mov    ecx, ebx
+00bed4a0 call   0x403850
+00bed4a5 sub    esp, 4
+00bed4a8 mov    eax, 0xffffff
+00bed4ad add    eax, dword ptr [esp + 0x514]
+00bed4b4 test   eax, 0xfffffc
+00bed4b9 jne    0xbed4c3
+00bed4bb mov    dword ptr [esp], edi
+00bed4be call   0x403e10
+00bed4c3 mov    dword ptr [esp + 0x510], 0
+00bed4ce mov    dword ptr [esp + 0x514], 5
+00bed4d9 mov    dword ptr [esp + 0x508], 0
+00bed4e4 mov    dword ptr [esp + 0x5b0], 0xc
+00bed4ef mov    ebx, dword ptr [esi + 4]
+00bed4f2 test   ebx, ebx
+00bed4f4 je     0xbed4fe
+00bed4f6 add    ebx, 0x26c0
+00bed4fc jmp    0xbed511
+00bed4fe mov    eax, dword ptr [esi]
+00bed500 mov    dword ptr [esp], 0x26c
+00bed507 mov    ecx, esi
+00bed509 call   dword ptr [eax + 4]
+00bed50c sub    esp, 4
+00bed50f mov    ebx, eax
+00bed511 lea    edi, [esp + 0x4d0]
+00bed518 mov    dword ptr [esp], edi
+00bed51b mov    dword ptr [esp + 4], 0x12ceb94   ; 'Description'
+00bed523 call   0xf2dda0
+00bed528 mov    eax, dword ptr [esp + 0x70]
+00bed52c mov    dword ptr [esp + 0x4c8], eax
+00bed533 mov    dword ptr [esp + 0x4cc], edi
+00bed53a mov    eax, dword ptr [0x12d9884]
+00bed53f lea    ecx, [esp + 0x4c8]
+00bed546 mov    dword ptr [esp + 0x14], ecx
+00bed54a mov    dword ptr [esp + 0x10], eax
+00bed54e mov    eax, dword ptr [ebp + 0xc]
+00bed551 mov    dword ptr [esp + 4], eax
+00bed555 mov    dword ptr [esp], esi
+00bed558 mov    dword ptr [esp + 0xc], 2
+00bed560 mov    dword ptr [esp + 8], 0x19e8a88
+00bed568 call   0xf2a8f0
+00bed56d mov    edi, esi
+00bed56f mov    dword ptr [esp], eax
+00bed572 mov    ecx, ebx
+00bed574 call   0x403850
+00bed579 sub    esp, 4
+00bed57c mov    esi, 0xffffff
+00bed581 mov    eax, dword ptr [0x19e8a94]
+00bed586 add    eax, esi
+00bed588 test   eax, 0xfffffc
+00bed58d mov    ebx, dword ptr [ebp + 0xc]
+00bed590 jne    0xbed59e
+00bed592 mov    dword ptr [esp], 0x19e8a88
+00bed599 call   0x403e10
+00bed59e mov    dword ptr [0x19e8a90], 0
+00bed5a8 mov    dword ptr [0x19e8a94], 5
+00bed5b2 mov    dword ptr [0x19e8a88], 0
+00bed5bc add    esi, dword ptr [esp + 0x4dc]
+00bed5c3 test   esi, 0xfffffc
+00bed5c9 jne    0xbed5da
+00bed5cb lea    eax, [esp + 0x4d0]
+00bed5d2 mov    dword ptr [esp], eax
+00bed5d5 call   0x403e10
+00bed5da mov    eax, 0xffffff
+00bed5df add    eax, dword ptr [esp + 0x4f4]
+00bed5e6 test   eax, 0xfffffc
+00bed5eb mov    esi, edi
+00bed5ed jne    0xbed5fe
+00bed5ef lea    eax, [esp + 0x4e8]
+00bed5f6 mov    dword ptr [esp], eax
+00bed5f9 call   0x403e10
+00bed5fe mov    eax, 0xffffff
+00bed603 add    eax, dword ptr [esp + 0x524]
+00bed60a test   eax, 0xfffffc
+00bed60f jne    0xbed620
+00bed611 lea    eax, [esp + 0x518]
+00bed618 mov    dword ptr [esp], eax
+00bed61b call   0x403e10
+00bed620 mov    dword ptr [esp + 0x520], 0
+00bed62b mov    dword ptr [esp + 0x524], 5
+00bed636 mov    dword ptr [esp + 0x518], 0
+00bed641 mov    dword ptr [esp + 0x5b0], 0xf
+00bed64c mov    eax, dword ptr [esi + 4]
+00bed64f test   eax, eax
+00bed651 je     0xbed65a
+00bed653 add    eax, 0x6ac0
+00bed658 jmp    0xbed66b
+00bed65a mov    eax, dword ptr [esi]
+00bed65c mov    dword ptr [esp], 0x6ac
+00bed663 mov    ecx, esi
+00bed665 call   dword ptr [eax + 4]
+00bed668 sub    esp, 4
+00bed66b mov    dword ptr [esp + 0x4c4], eax
+00bed672 mov    eax, dword ptr [0x12d9b7c]
+00bed677 lea    ecx, [esp + 0x4c4]
+00bed67e mov    dword ptr [esp + 0x14], ecx
+00bed682 mov    dword ptr [esp + 0x10], eax
+00bed686 mov    dword ptr [esp + 4], ebx
+00bed68a mov    dword ptr [esp], esi
+00bed68d mov    dword ptr [esp + 0xc], 1
+00bed695 mov    dword ptr [esp + 8], 0x19e8a88
+00bed69d call   0xf2a8f0
+00bed6a2 test   dword ptr [eax + 0xc], 0xffffff
+00bed6a9 je     0xbed6c5
+00bed6ab mov    dword ptr [esp], eax
+00bed6ae call   0xf1bbe0
+00bed6b3 fstp   qword ptr [esp + 0xd0]
+00bed6ba movsd  xmm0, qword ptr [esp + 0xd0]
+00bed6c3 jmp    0xbed6c9
+00bed6c5 movsd  xmm0, qword ptr [eax]
+00bed6c9 ucomisd xmm0, qword ptr [0x119c380]
+00bed6d1 ja     0xbee544
+00bed6d7 mov    dword ptr [esp + 0x5b0], 0x10
+00bed6e2 mov    ebx, dword ptr [esi + 4]
+00bed6e5 test   ebx, ebx
+00bed6e7 je     0xbed6f7
+00bed6e9 lea    edi, [ebx + 0x6940]
+00bed6ef add    ebx, 0x6ac0
+00bed6f5 jmp    0xbed72c
+00bed6f7 mov    eax, dword ptr [esi]
+00bed6f9 mov    dword ptr [esp], 0x694
+00bed700 mov    ecx, esi
+00bed702 call   dword ptr [eax + 4]
+00bed705 sub    esp, 4
+00bed708 mov    edi, eax
+00bed70a mov    ebx, dword ptr [esi + 4]
+00bed70d test   ebx, ebx
+00bed70f je     0xbed719
+00bed711 add    ebx, 0x6ac0
+00bed717 jmp    0xbed72c
+00bed719 mov    eax, dword ptr [esi]
+00bed71b mov    dword ptr [esp], 0x6ac
+00bed722 mov    ecx, esi
+00bed724 call   dword ptr [eax + 4]
+00bed727 sub    esp, 4
+00bed72a mov    ebx, eax
+00bed72c movsd  xmm0, qword ptr [0x1998a50]
+00bed734 movsd  qword ptr [esp + 8], xmm0
+00bed73a mov    dword ptr [esp + 4], ebx
+00bed73e mov    dword ptr [esp], edi
+00bed741 call   0xf35cd0
+00bed746 test   eax, eax
+00bed748 jle    0xbed90e
+00bed74e mov    dword ptr [esp + 0x70], edi
+00bed752 mov    dword ptr [esp + 0x5b0], 0x11
+00bed75d mov    edi, dword ptr [esi + 4]
+00bed760 test   edi, edi
+00bed762 je     0xbed76c
+00bed764 add    edi, 0x6ac0
+00bed76a jmp    0xbed77f
+00bed76c mov    eax, dword ptr [esi]
+00bed76e mov    dword ptr [esp], 0x6ac
+00bed775 mov    ecx, esi
+00bed777 call   dword ptr [eax + 4]
+00bed77a sub    esp, 4
+00bed77d mov    edi, eax
+00bed77f lea    eax, [esp + 0x4b0]
+00bed786 mov    dword ptr [esp], eax
+00bed789 mov    dword ptr [esp + 4], 0x12ceba0   ; 'online_version'
+00bed791 call   0xf2dda0
+00bed796 mov    dword ptr [esp + 4], edi
+00bed79a lea    edi, [esp + 0x4a0]
+00bed7a1 mov    dword ptr [esp], edi
+00bed7a4 mov    dword ptr [esp + 0xc], 0x40240000
+00bed7ac mov    dword ptr [esp + 8], 0
+00bed7b4 call   0x403bf0
+00bed7b9 mov    dword ptr [esp + 0x49c], edi
+00bed7c0 lea    eax, [esp + 0x4b0]
+00bed7c7 mov    dword ptr [esp + 0x490], eax
+00bed7ce mov    dword ptr [esp + 0x494], 0x19e8a78
+00bed7d9 mov    eax, dword ptr [0x12d9844]
+00bed7de lea    ecx, [esp + 0x49c]
+00bed7e5 mov    dword ptr [esp + 0x14], ecx
+00bed7e9 mov    dword ptr [esp + 0x10], eax
+00bed7ed lea    eax, [esp + 0x518]
+00bed7f4 mov    dword ptr [esp + 8], eax
+00bed7f8 mov    edi, dword ptr [ebp + 0xc]
+00bed7fb mov    dword ptr [esp + 4], edi
+00bed7ff mov    dword ptr [esp], esi
+00bed802 mov    dword ptr [esp + 0xc], 1
+00bed80a call   0xf2a8f0
+00bed80f mov    dword ptr [esp + 0x498], eax
+00bed816 lea    eax, [esp + 0x490]
+00bed81d mov    dword ptr [esp + 0x10], eax
+00bed821 lea    eax, [esp + 0x528]
+00bed828 mov    dword ptr [esp + 8], eax
+00bed82c mov    dword ptr [esp + 4], edi
+00bed830 mov    dword ptr [esp], esi
+00bed833 mov    edi, esi
+00bed835 mov    dword ptr [esp + 0xc], 3
+00bed83d call   0x9376d0   ; gml_Script_CreateAnouncement
+00bed842 mov    esi, 0xffffff
+00bed847 mov    eax, dword ptr [esp + 0x534]
+00bed84e add    eax, esi
+00bed850 test   eax, 0xfffffc
+00bed855 jne    0xbed866
+00bed857 lea    eax, [esp + 0x528]
+00bed85e mov    dword ptr [esp], eax
+00bed861 call   0x403e10
+00bed866 mov    dword ptr [esp + 0x530], 0
+00bed871 mov    dword ptr [esp + 0x534], 5
+00bed87c mov    dword ptr [esp + 0x528], 0
+00bed887 add    esi, dword ptr [esp + 0x524]
+00bed88e test   esi, 0xfffffc
+00bed894 jne    0xbed8a5
+00bed896 lea    eax, [esp + 0x518]
+00bed89d mov    dword ptr [esp], eax
+00bed8a0 call   0x403e10
+00bed8a5 mov    dword ptr [esp + 0x520], 0
+00bed8b0 mov    dword ptr [esp + 0x524], 5
+00bed8bb mov    dword ptr [esp + 0x518], 0
+00bed8c6 mov    esi, 0xffffff
+00bed8cb mov    eax, dword ptr [esp + 0x4ac]
+00bed8d2 add    eax, esi
+00bed8d4 test   eax, 0xfffffc
+00bed8d9 jne    0xbed8ea
+00bed8db lea    eax, [esp + 0x4a0]
+00bed8e2 mov    dword ptr [esp], eax
+00bed8e5 call   0x403e10
+00bed8ea add    esi, dword ptr [esp + 0x4bc]
+00bed8f1 test   esi, 0xfffffc
+00bed8f7 mov    esi, edi
+00bed8f9 mov    edi, dword ptr [esp + 0x70]
+00bed8fd jne    0xbed90e
+00bed8ff lea    eax, [esp + 0x4b0]
+00bed906 mov    dword ptr [esp], eax
+00bed909 call   0x403e10
+00bed90e mov    dword ptr [esp + 0x5b0], 0x13
+00bed919 movsd  xmm0, qword ptr [0x1998a50]
+00bed921 movsd  qword ptr [esp + 8], xmm0
+00bed927 mov    dword ptr [esp + 4], ebx
+00bed92b mov    dword ptr [esp], edi
+00bed92e call   0xf35cd0
+00bed933 test   eax, eax
+00bed935 jns    0xbedafb
+00bed93b mov    dword ptr [esp + 0x70], edi
+00bed93f mov    dword ptr [esp + 0x5b0], 0x14
+00bed94a mov    edi, dword ptr [esi + 4]
+00bed94d test   edi, edi
+00bed94f je     0xbed959
+00bed951 add    edi, 0x6ac0
+00bed957 jmp    0xbed96c
+00bed959 mov    eax, dword ptr [esi]
+00bed95b mov    dword ptr [esp], 0x6ac
+00bed962 mov    ecx, esi
+00bed964 call   dword ptr [eax + 4]
+00bed967 sub    esp, 4
+00bed96a mov    edi, eax
+00bed96c lea    eax, [esp + 0x480]
+00bed973 mov    dword ptr [esp], eax
+00bed976 mov    dword ptr [esp + 4], 0x12cebaf   ; 'new_online_version'
+00bed97e call   0xf2dda0
+00bed983 mov    dword ptr [esp + 4], edi
+00bed987 lea    edi, [esp + 0x470]
+00bed98e mov    dword ptr [esp], edi
+00bed991 mov    dword ptr [esp + 0xc], 0x40240000
+00bed999 mov    dword ptr [esp + 8], 0
+00bed9a1 call   0x403bf0
+00bed9a6 mov    dword ptr [esp + 0x46c], edi
+00bed9ad lea    eax, [esp + 0x480]
+00bed9b4 mov    dword ptr [esp + 0x460], eax
+00bed9bb mov    dword ptr [esp + 0x464], 0x19e8a78
+00bed9c6 mov    eax, dword ptr [0x12d9844]
+00bed9cb lea    ecx, [esp + 0x46c]
+00bed9d2 mov    dword ptr [esp + 0x14], ecx
+00bed9d6 mov    dword ptr [esp + 0x10], eax
+00bed9da lea    eax, [esp + 0x518]
+00bed9e1 mov    dword ptr [esp + 8], eax
+00bed9e5 mov    edi, dword ptr [ebp + 0xc]
+00bed9e8 mov    dword ptr [esp + 4], edi
+00bed9ec mov    dword ptr [esp], esi
+00bed9ef mov    dword ptr [esp + 0xc], 1
+00bed9f7 call   0xf2a8f0
+00bed9fc mov    dword ptr [esp + 0x468], eax
+00beda03 lea    eax, [esp + 0x460]
+00beda0a mov    dword ptr [esp + 0x10], eax
+00beda0e lea    eax, [esp + 0x528]
+00beda15 mov    dword ptr [esp + 8], eax
+00beda19 mov    dword ptr [esp + 4], edi
+00beda1d mov    dword ptr [esp], esi
+00beda20 mov    edi, esi
+00beda22 mov    dword ptr [esp + 0xc], 3
+00beda2a call   0x9376d0   ; gml_Script_CreateAnouncement
+00beda2f mov    esi, 0xffffff
+00beda34 mov    eax, dword ptr [esp + 0x534]
+00beda3b add    eax, esi
+00beda3d test   eax, 0xfffffc
+00beda42 jne    0xbeda53
+00beda44 lea    eax, [esp + 0x528]
+00beda4b mov    dword ptr [esp], eax
+00beda4e call   0x403e10
+00beda53 mov    dword ptr [esp + 0x530], 0
+00beda5e mov    dword ptr [esp + 0x534], 5
+00beda69 mov    dword ptr [esp + 0x528], 0
+00beda74 add    esi, dword ptr [esp + 0x524]
+00beda7b test   esi, 0xfffffc
+00beda81 jne    0xbeda92
+00beda83 lea    eax, [esp + 0x518]
+00beda8a mov    dword ptr [esp], eax
+00beda8d call   0x403e10
+00beda92 mov    dword ptr [esp + 0x520], 0
+00beda9d mov    dword ptr [esp + 0x524], 5
+00bedaa8 mov    dword ptr [esp + 0x518], 0
+00bedab3 mov    esi, 0xffffff
+00bedab8 mov    eax, dword ptr [esp + 0x47c]
+00bedabf add    eax, esi
+00bedac1 test   eax, 0xfffffc
+00bedac6 jne    0xbedad7
+00bedac8 lea    eax, [esp + 0x470]
+00bedacf mov    dword ptr [esp], eax
+00bedad2 call   0x403e10
+00bedad7 add    esi, dword ptr [esp + 0x48c]
+00bedade test   esi, 0xfffffc
+00bedae4 mov    esi, edi
+00bedae6 mov    edi, dword ptr [esp + 0x70]
+00bedaea jne    0xbedafb
+00bedaec lea    eax, [esp + 0x480]
+00bedaf3 mov    dword ptr [esp], eax
+00bedaf6 call   0x403e10
+00bedafb mov    dword ptr [esp + 0x5b0], 0x17
+00bedb06 movsd  xmm0, qword ptr [0x1998a50]
+00bedb0e movsd  qword ptr [esp + 8], xmm0
+00bedb14 mov    dword ptr [esp + 4], ebx
+00bedb18 mov    dword ptr [esp], edi
+00bedb1b call   0xf35cd0
+00bedb20 test   eax, eax
+00bedb22 mov    ebx, dword ptr [ebp + 0xc]
+00bedb25 jne    0xbee544
+00bedb2b mov    dword ptr [esp + 0x5b0], 0x18
+00bedb36 mov    eax, dword ptr [esi + 4]
+00bedb39 test   eax, eax
+00bedb3b je     0xbedb44
+00bedb3d add    eax, 0x26c0
+00bedb42 jmp    0xbedb55
+00bedb44 mov    eax, dword ptr [esi]
+00bedb46 mov    dword ptr [esp], 0x26c
+00bedb4d mov    ecx, esi
+00bedb4f call   dword ptr [eax + 4]
+00bedb52 sub    esp, 4
+00bedb55 mov    dword ptr [esp + 0x45c], eax
+00bedb5c mov    eax, dword ptr [0x12d9b7c]
+00bedb61 lea    ecx, [esp + 0x45c]
+00bedb68 mov    dword ptr [esp + 0x14], ecx
+00bedb6c mov    dword ptr [esp + 0x10], eax
+00bedb70 lea    eax, [esp + 0x528]
+00bedb77 mov    dword ptr [esp + 8], eax
+00bedb7b mov    dword ptr [esp + 4], ebx
+00bedb7f mov    dword ptr [esp], esi
+00bedb82 mov    dword ptr [esp + 0xc], 1
+00bedb8a call   0xf2a8f0
+00bedb8f test   dword ptr [eax + 0xc], 0xffffff
+00bedb96 je     0xbedbb2
+00bedb98 mov    dword ptr [esp], eax
+00bedb9b call   0xf1bbe0
+00bedba0 fstp   qword ptr [esp + 0xc8]
+00bedba7 movsd  xmm0, qword ptr [esp + 0xc8]
+00bedbb0 jmp    0xbedbb6
+00bedbb2 movsd  xmm0, qword ptr [eax]
+00bedbb6 ucomisd xmm0, qword ptr [0x119c380]
+00bedbbe ja     0xbee501
+00bedbc4 mov    dword ptr [esp + 0x5b0], 0x19
+00bedbcf mov    eax, dword ptr [esi + 4]
+00bedbd2 test   eax, eax
+00bedbd4 je     0xbedbdd
+00bedbd6 add    eax, 0x26c0
+00bedbdb jmp    0xbedbee
+00bedbdd mov    eax, dword ptr [esi]
+00bedbdf mov    dword ptr [esp], 0x26c
+00bedbe6 mov    ecx, esi
+00bedbe8 call   dword ptr [eax + 4]
+00bedbeb sub    esp, 4
+00bedbee mov    dword ptr [esp + 0x70], eax
+00bedbf2 mov    dword ptr [esp], 0x12cebc2   ; 'Online description:'
+00bedbf9 call   0x116b9c0
+00bedbfe mov    edi, eax
+00bedc00 lea    ecx, [edi + 1]
+00bedc03 mov    edx, dword ptr [esp + 0x53c]
+00bedc0a mov    eax, dword ptr [esp + 0x540]
+00bedc11 lea    esi, [edx - 1]
+00bedc14 sub    esi, eax
+00bedc16 cmp    esi, ecx
+00bedc18 jge    0xbedc80
+00bedc1a test   edx, edx
+00bedc1c cmove  edx, ecx
+00bedc1f lea    edx, [edx + edx*2]
+00bedc22 mov    ebx, edx
+00bedc24 shr    ebx, 0x1f
+00bedc27 add    ebx, edx
+00bedc29 sar    ebx, 1
+00bedc2b add    eax, ecx
+00bedc2d cmp    ebx, eax
+00bedc2f jge    0xbedc3d
+00bedc31 lea    eax, [eax + eax*2]
+00bedc34 mov    ebx, eax
+00bedc36 shr    ebx, 0x1f
+00bedc39 add    ebx, eax
+00bedc3b sar    ebx, 1
+00bedc3d mov    esi, dword ptr [esp + 0x538]
+00bedc44 mov    dword ptr [esp], ebx
+00bedc47 call   0xf19950
+00bedc4c mov    dword ptr [esp + 0x538], eax
+00bedc53 mov    ecx, dword ptr [esp + 0x53c]
+00bedc5a mov    dword ptr [esp + 8], ecx
+00bedc5e mov    dword ptr [esp + 4], esi
+00bedc62 mov    dword ptr [esp], eax
+00bedc65 call   0x116b100
+00bedc6a mov    dword ptr [esp + 0x53c], ebx
+00bedc71 test   esi, esi
+00bedc73 mov    ebx, dword ptr [ebp + 0xc]
+00bedc76 je     0xbedc80
+00bedc78 mov    dword ptr [esp], esi
+00bedc7b call   0xf19990
+00bedc80 mov    eax, dword ptr [esp + 0x538]
+00bedc87 add    eax, dword ptr [esp + 0x540]
+00bedc8e mov    dword ptr [esp], eax
+00bedc91 mov    dword ptr [esp + 4], 0x12cebc2   ; 'Online description:'
+00bedc99 call   0x116b750
+00bedc9e add    edi, dword ptr [esp + 0x540]
+00bedca5 mov    dword ptr [esp + 0x540], edi
+00bedcac mov    eax, 0xffffff
+00bedcb1 mov    ecx, dword ptr [esp + 0x70]
+00bedcb5 and    eax, dword ptr [ecx + 0xc]
+00bedcb8 mov    edx, 0x119c92f
+00bedcbd cmp    eax, 1
+00bedcc0 jne    0xbedcd2
+00bedcc2 mov    eax, dword ptr [ecx]
+00bedcc4 test   eax, eax
+00bedcc6 je     0xbedcd2
+00bedcc8 mov    edx, dword ptr [eax]
+00bedcca test   edx, edx
+00bedccc je     0xbedd8d
+00bedcd2 mov    dword ptr [esp + 0x70], edx
+00bedcd6 mov    dword ptr [esp], edx
+00bedcd9 call   0x116b9c0
+00bedcde mov    dword ptr [esp + 0x6c], eax
+00bedce2 lea    eax, [eax + 1]
+00bedce5 mov    ecx, dword ptr [esp + 0x53c]
+00bedcec lea    edx, [ecx - 1]
+00bedcef sub    edx, edi
+00bedcf1 cmp    edx, eax
+00bedcf3 jge    0xbedd5b
+00bedcf5 test   ecx, ecx
+00bedcf7 cmove  ecx, eax
+00bedcfa lea    ecx, [ecx + ecx*2]
+00bedcfd mov    ebx, ecx
+00bedcff shr    ebx, 0x1f
+00bedd02 add    ebx, ecx
+00bedd04 sar    ebx, 1
+00bedd06 add    edi, eax
+00bedd08 cmp    ebx, edi
+00bedd0a jge    0xbedd18
+00bedd0c lea    eax, [edi + edi*2]
+00bedd0f mov    ebx, eax
+00bedd11 shr    ebx, 0x1f
+00bedd14 add    ebx, eax
+00bedd16 sar    ebx, 1
+00bedd18 mov    esi, dword ptr [esp + 0x538]
+00bedd1f mov    dword ptr [esp], ebx
+00bedd22 call   0xf19950
+00bedd27 mov    dword ptr [esp + 0x538], eax
+00bedd2e mov    ecx, dword ptr [esp + 0x53c]
+00bedd35 mov    dword ptr [esp + 8], ecx
+00bedd39 mov    dword ptr [esp + 4], esi
+00bedd3d mov    dword ptr [esp], eax
+00bedd40 call   0x116b100
+00bedd45 mov    dword ptr [esp + 0x53c], ebx
+00bedd4c test   esi, esi
+00bedd4e mov    ebx, dword ptr [ebp + 0xc]
+00bedd51 je     0xbedd5b
+00bedd53 mov    dword ptr [esp], esi
+00bedd56 call   0xf19990
+00bedd5b mov    eax, dword ptr [esp + 0x538]
+00bedd62 add    eax, dword ptr [esp + 0x540]
+00bedd69 mov    ecx, dword ptr [esp + 0x70]
+00bedd6d mov    dword ptr [esp + 4], ecx
+00bedd71 mov    dword ptr [esp], eax
+00bedd74 call   0x116b750
+00bedd79 mov    eax, dword ptr [esp + 0x6c]
+00bedd7d add    eax, dword ptr [esp + 0x540]
+00bedd84 mov    dword ptr [esp + 0x540], eax
+00bedd8b mov    edi, eax
+00bedd8d test   edi, edi
+00bedd8f mov    eax, dword ptr [esp + 0x538]
+00bedd96 lea    ecx, [esp + 0x540]
+00bedd9d cmove  eax, ecx
+00bedda0 mov    dword ptr [esp + 0x540], 0
+00beddab mov    dword ptr [esp + 4], eax
+00beddaf lea    esi, [esp + 0x448]
+00beddb6 mov    dword ptr [esp], esi
+00beddb9 call   0xf2dda0
+00beddbe mov    dword ptr [esp], esi
+00beddc1 call   0xf6b0e0
+00beddc6 mov    edi, 0xffffff
+00beddcb mov    eax, dword ptr [esp + 0x454]
+00beddd2 add    eax, edi
+00beddd4 test   eax, 0xfffffc
+00beddd9 jne    0xbedde3
+00bedddb mov    dword ptr [esp], esi
+00beddde call   0x403e10
+00bedde3 mov    dword ptr [esp + 0x5b0], 0x1a
+00beddee add    edi, dword ptr [esp + 0x5a4]
+00beddf5 test   edi, 0xfffffc
+00beddfb jne    0xbede0c
+00beddfd lea    eax, [esp + 0x598]
+00bede04 mov    dword ptr [esp], eax
+00bede07 call   0x403e10
+00bede0c lea    eax, [esp + 0x598]
+00bede13 mov    dword ptr [esp], eax
+00bede16 mov    dword ptr [esp + 4], 0x19e8a70
+00bede1e call   0xf2db80
+00bede23 mov    esi, dword ptr [ebp + 8]
+00bede26 mov    dword ptr [esp + 0x5b0], 0x1b
+00bede31 mov    ecx, 0xffffff
+00bede36 mov    eax, dword ptr [esp + 0x594]
+00bede3d add    eax, ecx
+00bede3f test   eax, 0xfffffc
+00bede44 jne    0xbede55
+00bede46 lea    eax, [esp + 0x588]
+00bede4d mov    dword ptr [esp], eax
+00bede50 call   0x403e10
+00bede55 mov    dword ptr [esp + 0x594], 0
+00bede60 mov    dword ptr [esp + 0x58c], 0
+00bede6b mov    dword ptr [esp + 0x588], 0
+00bede76 jmp    0xbede92
+00bede78 movsd  xmm0, qword ptr [esp + 0x588]
+00bede81 addsd  xmm0, qword ptr [0x119c3b8]
+00bede89 movsd  qword ptr [esp + 0x588], xmm0
+00bede92 mov    eax, dword ptr [esi + 4]
+00bede95 test   eax, eax
+00bede97 je     0xbedea0
+00bede99 add    eax, 0x26c0
+00bede9e jmp    0xbedeb1
+00bedea0 mov    eax, dword ptr [esi]
+00bedea2 mov    dword ptr [esp], 0x26c
+00bedea9 mov    ecx, esi
+00bedeab call   dword ptr [eax + 4]
+00bedeae sub    esp, 4
+00bedeb1 mov    dword ptr [esp + 0x444], eax
+00bedeb8 mov    eax, dword ptr [0x12d99c4]
+00bedebd lea    ecx, [esp + 0x444]
+00bedec4 mov    dword ptr [esp + 0x14], ecx
+00bedec8 mov    dword ptr [esp + 0x10], eax
+00bedecc lea    eax, [esp + 0x528]
+00beded3 mov    dword ptr [esp + 8], eax
+00beded7 mov    dword ptr [esp + 4], ebx
+00bededb mov    dword ptr [esp], esi
+00bedede mov    dword ptr [esp + 0xc], 1
+00bedee6 call   0xf2a8f0
+00bedeeb movsd  xmm0, qword ptr [0x1998a50]
+00bedef3 movsd  qword ptr [esp + 8], xmm0
+00bedef9 mov    dword ptr [esp + 4], eax
+00bedefd lea    eax, [esp + 0x588]
+00bedf04 mov    dword ptr [esp], eax
+00bedf07 call   0xf35cd0
+00bedf0c test   eax, eax
+00bedf0e jg     0xbee501
+00bedf14 mov    dword ptr [esp + 0x5b0], 0x1d
+00bedf1f mov    ebx, dword ptr [esi + 4]
+00bedf22 test   ebx, ebx
+00bedf24 je     0xbedf2e
+00bedf26 add    ebx, 0x26c0
+00bedf2c jmp    0xbedf41
+00bedf2e mov    eax, dword ptr [esi]
+00bedf30 mov    dword ptr [esp], 0x26c
+00bedf37 mov    ecx, esi
+00bedf39 call   dword ptr [eax + 4]
+00bedf3c sub    esp, 4
+00bedf3f mov    ebx, eax
+00bedf41 lea    eax, [esp + 0x588]
+00bedf48 mov    dword ptr [esp + 4], eax
+00bedf4c lea    edi, [esp + 0x430]
+00bedf53 mov    dword ptr [esp], edi
+00bedf56 mov    dword ptr [esp + 8], 1
+00bedf5e call   0x403c90
+00bedf63 mov    dword ptr [esp + 0x424], ebx
+00bedf6a mov    dword ptr [esp + 0x428], edi
+00bedf71 mov    dword ptr [esp + 0x42c], 0x12cecc0
+00bedf7c mov    eax, dword ptr [0x12d99bc]
+00bedf81 lea    ecx, [esp + 0x424]
+00bedf88 mov    dword ptr [esp + 0x14], ecx
+00bedf8c mov    dword ptr [esp + 0x10], eax
+00bedf90 lea    eax, [esp + 0x518]
+00bedf97 mov    dword ptr [esp + 8], eax
+00bedf9b mov    eax, dword ptr [ebp + 0xc]
+00bedf9e mov    dword ptr [esp + 4], eax
+00bedfa2 mov    dword ptr [esp], esi
+00bedfa5 mov    dword ptr [esp + 0xc], 3
+00bedfad call   0xf2a8f0
+00bedfb2 mov    dword ptr [esp], eax
+00bedfb5 lea    ecx, [esp + 0x578]
+00bedfbc call   0x403850
+00bedfc1 sub    esp, 4
+00bedfc4 mov    ecx, 0xffffff
+00bedfc9 mov    eax, dword ptr [esp + 0x524]
+00bedfd0 add    eax, ecx
+00bedfd2 test   eax, 0xfffffc
+00bedfd7 mov    ebx, 0xffffff
+00bedfdc jne    0xbedfed
+00bedfde lea    eax, [esp + 0x518]
+00bedfe5 mov    dword ptr [esp], eax
+00bedfe8 call   0x403e10
+00bedfed mov    dword ptr [esp + 0x520], 0
+00bedff8 mov    dword ptr [esp + 0x524], 5
+00bee003 mov    dword ptr [esp + 0x518], 0
+00bee00e mov    dword ptr [esp + 0x5b0], 0x1e
+00bee019 mov    edi, dword ptr [esp + 0x584]
+00bee020 and    edi, ebx
+00bee022 cmp    edi, 1
+00bee025 jne    0xbee0f6
+00bee02b mov    ebx, dword ptr [esp + 0x578]
+00bee032 test   ebx, ebx
+00bee034 je     0xbee03b
+00bee036 cmp    dword ptr [ebx], 0
+00bee039 jne    0xbee04c
+00bee03b cmp    byte ptr [0x12cebd6], 0   ; '.'
+00bee042 je     0xbee200
+00bee048 test   ebx, ebx
+00bee04a je     0xbee06a
+00bee04c mov    eax, dword ptr [ebx]
+00bee04e test   eax, eax
+00bee050 je     0xbee06a
+00bee052 mov    dword ptr [esp], eax
+00bee055 mov    dword ptr [esp + 4], 0x12cebd6   ; '.'
+00bee05d call   0x116ba50
+00bee062 test   eax, eax
+00bee064 je     0xbee200
+00bee06a cmp    edi, 1
+00bee06d jne    0xbee0f6
+00bee073 mov    ebx, dword ptr [esp + 0x578]
+00bee07a test   ebx, ebx
+00bee07c je     0xbee083
+00bee07e cmp    dword ptr [ebx], 0
+00bee081 jne    0xbee094
+00bee083 cmp    byte ptr [0x12cebd8], 0   ; '!'
+00bee08a je     0xbee200
+00bee090 test   ebx, ebx
+00bee092 je     0xbee0b2
+00bee094 mov    eax, dword ptr [ebx]
+00bee096 test   eax, eax
+00bee098 je     0xbee0b2
+00bee09a mov    dword ptr [esp], eax
+00bee09d mov    dword ptr [esp + 4], 0x12cebd8   ; '!'
+00bee0a5 call   0x116ba50
+00bee0aa test   eax, eax
+00bee0ac je     0xbee200
+00bee0b2 cmp    edi, 1
+00bee0b5 jne    0xbee0f6
+00bee0b7 mov    ebx, dword ptr [esp + 0x578]
+00bee0be test   ebx, ebx
+00bee0c0 je     0xbee0c7
+00bee0c2 cmp    dword ptr [ebx], 0
+00bee0c5 jne    0xbee0d8
+00bee0c7 cmp    byte ptr [0x12cebda], 0   ; '#'
+00bee0ce je     0xbee200
+00bee0d4 test   ebx, ebx
+00bee0d6 je     0xbee0f6
+00bee0d8 mov    eax, dword ptr [ebx]
+00bee0da test   eax, eax
+00bee0dc je     0xbee0f6
+00bee0de mov    dword ptr [esp], eax
+00bee0e1 mov    dword ptr [esp + 4], 0x12cebda   ; '#'
+00bee0e9 call   0x116ba50
+00bee0ee test   eax, eax
+00bee0f0 je     0xbee200
+00bee0f6 mov    dword ptr [esp + 0x5b0], 0x23
+00bee101 mov    ebx, dword ptr [esi + 4]
+00bee104 test   ebx, ebx
+00bee106 je     0xbee110
+00bee108 add    ebx, 0x26c0
+00bee10e jmp    0xbee123
+00bee110 mov    eax, dword ptr [esi]
+00bee112 mov    dword ptr [esp], 0x26c
+00bee119 mov    ecx, esi
+00bee11b call   dword ptr [eax + 4]
+00bee11e sub    esp, 4
+00bee121 mov    ebx, eax
+00bee123 lea    eax, [esp + 0x588]
+00bee12a mov    dword ptr [esp + 4], eax
+00bee12e lea    edi, [esp + 0x3d0]
+00bee135 mov    dword ptr [esp], edi
+00bee138 mov    dword ptr [esp + 8], 1
+00bee140 call   0x403c90
+00bee145 mov    dword ptr [esp + 0x3c4], ebx
+00bee14c mov    dword ptr [esp + 0x3c8], edi
+00bee153 mov    dword ptr [esp + 0x3cc], 0x12cecc0
+00bee15e mov    eax, dword ptr [0x12d99bc]
+00bee163 lea    ecx, [esp + 0x3c4]
+00bee16a mov    dword ptr [esp + 0x14], ecx
+00bee16e mov    dword ptr [esp + 0x10], eax
+00bee172 mov    ebx, dword ptr [ebp + 0xc]
+00bee175 mov    dword ptr [esp + 4], ebx
+00bee179 mov    dword ptr [esp], esi
+00bee17c mov    dword ptr [esp + 0xc], 3
+00bee184 mov    dword ptr [esp + 8], 0x19e8a88
+00bee18c call   0xf2a8f0
+00bee191 mov    dword ptr [esp], eax
+00bee194 lea    ecx, [esp + 0x598]
+00bee19b call   0x4067e0
+00bee1a0 sub    esp, 4
+00bee1a3 mov    edi, 0xffffff
+00bee1a8 mov    eax, dword ptr [0x19e8a94]
+00bee1ad add    eax, edi
+00bee1af test   eax, 0xfffffc
+00bee1b4 jne    0xbee1c2
+00bee1b6 mov    dword ptr [esp], 0x19e8a88
+00bee1bd call   0x403e10
+00bee1c2 mov    dword ptr [0x19e8a90], 0
+00bee1cc mov    dword ptr [0x19e8a94], 5
+00bee1d6 mov    dword ptr [0x19e8a88], 0
+00bee1e0 mov    eax, dword ptr [esp + 0x3dc]
+00bee1e7 add    eax, edi
+00bee1e9 test   eax, 0xfffffc
+00bee1ee jne    0xbee467
+00bee1f4 lea    eax, [esp + 0x3d0]
+00bee1fb jmp    0xbee45f
+00bee200 mov    dword ptr [esp + 0x5b0], 0x1f
+00bee20b cmp    edi, 1
+00bee20e jne    0xbee248
+00bee210 test   ebx, ebx
+00bee212 je     0xbee219
+00bee214 cmp    dword ptr [ebx], 0
+00bee217 jne    0xbee22a
+00bee219 cmp    byte ptr [0x12cebda], 0   ; '#'
+00bee220 je     0xbee35e
+00bee226 test   ebx, ebx
+00bee228 je     0xbee248
+00bee22a mov    eax, dword ptr [ebx]
+00bee22c test   eax, eax
+00bee22e je     0xbee248
+00bee230 mov    dword ptr [esp], eax
+00bee233 mov    dword ptr [esp + 4], 0x12cebda   ; '#'
+00bee23b call   0x116ba50
+00bee240 test   eax, eax
+00bee242 je     0xbee35e
+00bee248 mov    dword ptr [esp + 0x5b0], 0x1f
+00bee253 mov    ebx, dword ptr [esi + 4]
+00bee256 test   ebx, ebx
+00bee258 je     0xbee262
+00bee25a add    ebx, 0x26c0
+00bee260 jmp    0xbee275
+00bee262 mov    eax, dword ptr [esi]
+00bee264 mov    dword ptr [esp], 0x26c
+00bee26b mov    ecx, esi
+00bee26d call   dword ptr [eax + 4]
+00bee270 sub    esp, 4
+00bee273 mov    ebx, eax
+00bee275 lea    ecx, [esp + 0x410]
+00bee27c lea    eax, [esp + 0x588]
+00bee283 mov    dword ptr [esp + 4], eax
+00bee287 mov    dword ptr [esp], ecx
+00bee28a mov    dword ptr [esp + 8], 1
+00bee292 mov    edi, ecx
+00bee294 call   0x403c90
+00bee299 mov    dword ptr [esp + 0x404], ebx
+00bee2a0 mov    dword ptr [esp + 0x408], edi
+00bee2a7 mov    dword ptr [esp + 0x40c], 0x12cecc0
+00bee2b2 mov    eax, dword ptr [0x12d99bc]
+00bee2b7 lea    ecx, [esp + 0x404]
+00bee2be mov    dword ptr [esp + 0x14], ecx
+00bee2c2 mov    dword ptr [esp + 0x10], eax
+00bee2c6 lea    eax, [esp + 0x528]
+00bee2cd mov    dword ptr [esp + 8], eax
+00bee2d1 mov    eax, dword ptr [ebp + 0xc]
+00bee2d4 mov    dword ptr [esp + 4], eax
+00bee2d8 mov    dword ptr [esp], esi
+00bee2db mov    dword ptr [esp + 0xc], 3
+00bee2e3 call   0xf2a8f0
+00bee2e8 mov    dword ptr [esp], eax
+00bee2eb lea    ecx, [esp + 0x598]
+00bee2f2 call   0x4067e0
+00bee2f7 sub    esp, 4
+00bee2fa mov    edi, 0xffffff
+00bee2ff mov    eax, dword ptr [esp + 0x534]
+00bee306 add    eax, edi
+00bee308 test   eax, 0xfffffc
+00bee30d jne    0xbee31e
+00bee30f lea    eax, [esp + 0x528]
+00bee316 mov    dword ptr [esp], eax
+00bee319 call   0x403e10
+00bee31e mov    dword ptr [esp + 0x530], 0
+00bee329 mov    dword ptr [esp + 0x534], 5
+00bee334 mov    dword ptr [esp + 0x528], 0
+00bee33f mov    eax, dword ptr [esp + 0x41c]
+00bee346 add    eax, edi
+00bee348 test   eax, 0xfffffc
+00bee34d jne    0xbee35e
+00bee34f lea    eax, [esp + 0x410]
+00bee356 mov    dword ptr [esp], eax
+00bee359 call   0x403e10
+00bee35e mov    dword ptr [esp + 0x5b0], 0x20
+00bee369 lea    edi, [esp + 0x3f0]
+00bee370 mov    dword ptr [esp], edi
+00bee373 mov    dword ptr [esp + 4], 0x12cebdc   ; 'empty'
+00bee37b call   0xf2dda0
+00bee380 mov    dword ptr [esp + 0x3e4], edi
+00bee387 mov    dword ptr [esp + 0x3e8], 0x19e8a78
+00bee392 lea    eax, [esp + 0x598]
+00bee399 mov    dword ptr [esp + 0x3ec], eax
+00bee3a0 lea    eax, [esp + 0x3e4]
+00bee3a7 mov    dword ptr [esp + 0x10], eax
+00bee3ab mov    ebx, dword ptr [ebp + 0xc]
+00bee3ae mov    dword ptr [esp + 4], ebx
+00bee3b2 mov    dword ptr [esp], esi
+00bee3b5 mov    dword ptr [esp + 0xc], 3
+00bee3bd mov    dword ptr [esp + 8], 0x19e8a88
+00bee3c5 call   0x9376d0   ; gml_Script_CreateAnouncement
+00bee3ca mov    edi, 0xffffff
+00bee3cf mov    eax, dword ptr [0x19e8a94]
+00bee3d4 add    eax, edi
+00bee3d6 test   eax, 0xfffffc
+00bee3db jne    0xbee3e9
+00bee3dd mov    dword ptr [esp], 0x19e8a88
+00bee3e4 call   0x403e10
+00bee3e9 mov    dword ptr [0x19e8a90], 0
+00bee3f3 mov    dword ptr [0x19e8a94], 5
+00bee3fd mov    dword ptr [0x19e8a88], 0
+00bee407 mov    dword ptr [esp + 0x5b0], 0x21
+00bee412 mov    eax, dword ptr [esp + 0x5a4]
+00bee419 add    eax, edi
+00bee41b test   eax, 0xfffffc
+00bee420 jne    0xbee431
+00bee422 lea    eax, [esp + 0x598]
+00bee429 mov    dword ptr [esp], eax
+00bee42c call   0x403e10
+00bee431 lea    eax, [esp + 0x598]
+00bee438 mov    dword ptr [esp], eax
+00bee43b mov    dword ptr [esp + 4], 0x19e8a70
+00bee443 call   0xf2db80
+00bee448 mov    eax, dword ptr [esp + 0x3fc]
+00bee44f add    eax, edi
+00bee451 test   eax, 0xfffffc
+00bee456 jne    0xbee467
+00bee458 lea    eax, [esp + 0x3f0]
+00bee45f mov    dword ptr [esp], eax
+00bee462 call   0x403e10
+00bee467 mov    eax, dword ptr [esp + 0x43c]
+00bee46e add    eax, edi
+00bee470 test   eax, 0xfffffc
+00bee475 jne    0xbee486
+00bee477 lea    eax, [esp + 0x430]
+00bee47e mov    dword ptr [esp], eax
+00bee481 call   0x403e10
+00bee486 mov    dword ptr [esp + 0x5b0], 0x1b
+00bee491 mov    eax, dword ptr [esp + 0x594]
+00bee498 cmp    eax, 6
+00bee49b jg     0xbee4bf
+00bee49d test   eax, eax
+00bee49f je     0xbede78
+00bee4a5 cmp    eax, 1
+00bee4a8 jne    0xbede92
+00bee4ae mov    dword ptr [esp], 0x119c47a   ; 'unable to add a number to string'
+00bee4b5 call   0xf1cb00
+00bee4ba jmp    0xbede92
+00bee4bf cmp    eax, 7
+00bee4c2 je     0xbee4e7
+00bee4c4 cmp    eax, 0xa
+00bee4c7 jne    0xbee4f3
+00bee4c9 mov    eax, dword ptr [esp + 0x588]
+00bee4d0 add    eax, 1
+00bee4d3 adc    dword ptr [esp + 0x58c], 0
+00bee4db mov    dword ptr [esp + 0x588], eax
+00bee4e2 jmp    0xbede92
+00bee4e7 inc    dword ptr [esp + 0x588]
+00bee4ee jmp    0xbede92
+00bee4f3 cmp    eax, 0xd
+00bee4f6 jne    0xbede92
+00bee4fc jmp    0xbede78
+00bee501 mov    eax, 0xffffff
+00bee506 add    eax, dword ptr [esp + 0x534]
+00bee50d test   eax, 0xfffffc
+00bee512 jne    0xbee523
+00bee514 lea    eax, [esp + 0x528]
+00bee51b mov    dword ptr [esp], eax
+00bee51e call   0x403e10
+00bee523 mov    dword ptr [esp + 0x530], 0
+00bee52e mov    dword ptr [esp + 0x534], 5
+00bee539 mov    dword ptr [esp + 0x528], 0
+00bee544 mov    eax, 0xffffff
+00bee549 add    eax, dword ptr [0x19e8a94]
+00bee54f test   eax, 0xfffffc
+00bee554 jne    0xbee562
+00bee556 mov    dword ptr [esp], 0x19e8a88
+00bee55d call   0x403e10
+00bee562 mov    dword ptr [0x19e8a90], 0
+00bee56c mov    dword ptr [0x19e8a94], 5
+00bee576 mov    dword ptr [0x19e8a88], 0
+00bee580 mov    dword ptr [esp + 0x5b0], 0x29
+00bee58b mov    edi, dword ptr [esi + 4]
+00bee58e test   edi, edi
+00bee590 je     0xbee59a
+00bee592 add    edi, 0x6960
+00bee598 jmp    0xbee5ad
+00bee59a mov    eax, dword ptr [esi]
+00bee59c mov    dword ptr [esp], 0x696
+00bee5a3 mov    ecx, esi
+00bee5a5 call   dword ptr [eax + 4]
+00bee5a8 sub    esp, 4
+00bee5ab mov    edi, eax
+00bee5ad mov    eax, 0xffffff
+00bee5b2 add    eax, dword ptr [edi + 0xc]
+00bee5b5 test   eax, 0xfffffc
+00bee5ba jne    0xbee5c4
+00bee5bc mov    dword ptr [esp], edi
+00bee5bf call   0x403e10
+00bee5c4 mov    dword ptr [edi + 0xc], 0
+00bee5cb mov    dword ptr [edi + 4], 0
+00bee5d2 mov    dword ptr [edi], 0
+00bee5d8 mov    eax, 0xffffff
+00bee5dd add    eax, dword ptr [esp + 0x534]
+00bee5e4 test   eax, 0xfffffc
+00bee5e9 jne    0xbee5fa
+00bee5eb lea    eax, [esp + 0x528]
+00bee5f2 mov    dword ptr [esp], eax
+00bee5f5 call   0x403e10
+00bee5fa mov    dword ptr [esp + 0x530], 0
+00bee605 mov    dword ptr [esp + 0x534], 5
+00bee610 mov    dword ptr [esp + 0x528], 0
+00bee61b mov    dword ptr [esp + 0x5b0], 0x2b
+00bee626 mov    eax, dword ptr [esi + 4]
+00bee629 test   eax, eax
+00bee62b je     0xbee634
+00bee62d add    eax, 0x6960
+00bee632 jmp    0xbee645
+00bee634 mov    eax, dword ptr [esi]
+00bee636 mov    dword ptr [esp], 0x696
+00bee63d mov    ecx, esi
+00bee63f call   dword ptr [eax + 4]
+00bee642 sub    esp, 4
+00bee645 test   dword ptr [eax + 0xc], 0xffffff
+00bee64c je     0xbee668
+00bee64e mov    dword ptr [esp], eax
+00bee651 call   0xf1bbe0
+00bee656 fstp   qword ptr [esp + 0xc0]
+00bee65d movsd  xmm0, qword ptr [esp + 0xc0]
+00bee666 jmp    0xbee66c
+00bee668 movsd  xmm0, qword ptr [eax]
+00bee66c ucomisd xmm0, qword ptr [0x1998a50]
+00bee674 jbe    0xbee73d
+00bee67a mov    edi, ebx
+00bee67c mov    dword ptr [esp + 0x5b0], 0x2b
+00bee687 mov    ebx, dword ptr [esi + 4]
+00bee68a test   ebx, ebx
+00bee68c je     0xbee696
+00bee68e add    ebx, 0x6960
+00bee694 jmp    0xbee6a9
+00bee696 mov    eax, dword ptr [esi]
+00bee698 mov    dword ptr [esp], 0x696
+00bee69f mov    ecx, esi
+00bee6a1 call   dword ptr [eax + 4]
+00bee6a4 sub    esp, 4
+00bee6a7 mov    ebx, eax
+00bee6a9 mov    dword ptr [esp], ebx
+00bee6ac lea    ecx, [esp + 0x3b0]
+00bee6b3 call   0x404080
+00bee6b8 sub    esp, 4
+00bee6bb mov    eax, 0xffffff
+00bee6c0 and    eax, dword ptr [ebx + 0xc]
+00bee6c3 cmp    eax, 6
+00bee6c6 jg     0xbee6ce
+00bee6c8 test   eax, eax
+00bee6ca je     0xbee6f3
+00bee6cc jmp    0xbee705
+00bee6ce cmp    eax, 7
+00bee6d1 je     0xbee6ea
+00bee6d3 cmp    eax, 0xa
+00bee6d6 jne    0xbee6ee
+00bee6d8 mov    eax, dword ptr [ebx]
+00bee6da mov    ecx, dword ptr [ebx + 4]
+00bee6dd add    eax, -1
+00bee6e0 adc    ecx, -1
+00bee6e3 mov    dword ptr [ebx], eax
+00bee6e5 mov    dword ptr [ebx + 4], ecx
+00bee6e8 jmp    0xbee719
+00bee6ea dec    dword ptr [ebx]
+00bee6ec jmp    0xbee719
+00bee6ee cmp    eax, 0xd
+00bee6f1 jne    0xbee705
+00bee6f3 movsd  xmm0, qword ptr [ebx]
+00bee6f7 addsd  xmm0, qword ptr [0x119c3a0]
+00bee6ff movsd  qword ptr [ebx], xmm0
+00bee703 jmp    0xbee719
+00bee705 mov    dword ptr [esp + 8], ebx
+00bee709 mov    dword ptr [esp + 4], ebx
+00bee70d mov    dword ptr [esp], 0x119df27   ; '--'
+00bee714 call   0x4042d0
+00bee719 mov    ebx, edi
+00bee71b mov    eax, 0xffffff
+00bee720 add    eax, dword ptr [esp + 0x3bc]
+00bee727 test   eax, 0xfffffc
+00bee72c jne    0xbee73d
+00bee72e lea    eax, [esp + 0x3b0]
+00bee735 mov    dword ptr [esp], eax
+00bee738 call   0x403e10
+00bee73d mov    dword ptr [esp + 0x5b0], 0x2e
+00bee748 mov    eax, dword ptr [esi + 4]
+00bee74b test   eax, eax
+00bee74d je     0xbee756
+00bee74f add    eax, 0x57c0
+00bee754 jmp    0xbee767
+00bee756 mov    eax, dword ptr [esi]
+00bee758 mov    dword ptr [esp], 0x57c
+00bee75f mov    ecx, esi
+00bee761 call   dword ptr [eax + 4]
+00bee764 sub    esp, 4
+00bee767 test   dword ptr [eax + 0xc], 0xffffff
+00bee76e je     0xbee78a
+00bee770 mov    dword ptr [esp], eax
+00bee773 call   0xf1bbe0
+00bee778 fstp   qword ptr [esp + 0xb8]
+00bee77f movsd  xmm0, qword ptr [esp + 0xb8]
+00bee788 jmp    0xbee78e
+00bee78a movsd  xmm0, qword ptr [eax]
+00bee78e ucomisd xmm0, qword ptr [0x119c380]
+00bee796 ja     0xbeea13
+00bee79c mov    eax, dword ptr [esi + 4]
+00bee79f test   eax, eax
+00bee7a1 je     0xbee7aa
+00bee7a3 add    eax, 0x2e00
+00bee7a8 jmp    0xbee7bb
+00bee7aa mov    eax, dword ptr [esi]
+00bee7ac mov    dword ptr [esp], 0x2e0
+00bee7b3 mov    ecx, esi
+00bee7b5 call   dword ptr [eax + 4]
+00bee7b8 sub    esp, 4
+00bee7bb test   dword ptr [eax + 0xc], 0xffffff
+00bee7c2 je     0xbee7de
+00bee7c4 mov    dword ptr [esp], eax
+00bee7c7 call   0xf1bbe0
+00bee7cc fstp   qword ptr [esp + 0xb0]
+00bee7d3 movsd  xmm0, qword ptr [esp + 0xb0]
+00bee7dc jmp    0xbee7e2
+00bee7de movsd  xmm0, qword ptr [eax]
+00bee7e2 addsd  xmm0, qword ptr [0x119c3a0]
+00bee7ea movsd  xmm1, qword ptr [0x1998a50]
+00bee7f2 xorpd  xmm1, xmmword ptr [0x119c390]
+00bee7fa ucomisd xmm1, xmm0
+00bee7fe jbe    0xbeea13
+00bee804 mov    dword ptr [esp + 0x5b0], 0x2f
+00bee80f mov    edi, dword ptr [esi + 4]
+00bee812 test   edi, edi
+00bee814 je     0xbee81e
+00bee816 add    edi, 0x6940
+00bee81c jmp    0xbee831
+00bee81e mov    eax, dword ptr [esi]
+00bee820 mov    dword ptr [esp], 0x694
+00bee827 mov    ecx, esi
+00bee829 call   dword ptr [eax + 4]
+00bee82c sub    esp, 4
+00bee82f mov    edi, eax
+00bee831 lea    eax, [esp + 0x3a0]
+00bee838 mov    dword ptr [esp], eax
+00bee83b mov    dword ptr [esp + 4], 0x12cebe2   ; 'version'
+00bee843 call   0xf2dda0
+00bee848 mov    dword ptr [esp + 4], edi
+00bee84c lea    edi, [esp + 0x390]
+00bee853 mov    dword ptr [esp], edi
+00bee856 mov    dword ptr [esp + 0xc], 0x40240000
+00bee85e mov    dword ptr [esp + 8], 0
+00bee866 call   0x403bf0
+00bee86b mov    dword ptr [esp + 0x38c], edi
+00bee872 lea    eax, [esp + 0x3a0]
+00bee879 mov    dword ptr [esp + 0x380], eax
+00bee880 mov    dword ptr [esp + 0x384], 0x19e8a78
+00bee88b mov    eax, dword ptr [0x12d9844]
+00bee890 lea    ecx, [esp + 0x38c]
+00bee897 mov    dword ptr [esp + 0x14], ecx
+00bee89b mov    dword ptr [esp + 0x10], eax
+00bee89f lea    eax, [esp + 0x518]
+00bee8a6 mov    dword ptr [esp + 8], eax
+00bee8aa mov    dword ptr [esp + 4], ebx
+00bee8ae mov    dword ptr [esp], esi
+00bee8b1 mov    dword ptr [esp + 0xc], 1
+00bee8b9 call   0xf2a8f0
+00bee8be mov    ecx, ebx
+00bee8c0 mov    dword ptr [esp + 0x388], eax
+00bee8c7 lea    eax, [esp + 0x380]
+00bee8ce mov    dword ptr [esp + 0x10], eax
+00bee8d2 lea    ebx, [esp + 0x528]
+00bee8d9 mov    dword ptr [esp + 8], ebx
+00bee8dd mov    dword ptr [esp + 4], ecx
+00bee8e1 mov    dword ptr [esp], esi
+00bee8e4 mov    edi, esi
+00bee8e6 mov    dword ptr [esp + 0xc], 3
+00bee8ee call   0x9376d0   ; gml_Script_CreateAnouncement
+00bee8f3 mov    esi, 0xffffff
+00bee8f8 mov    eax, dword ptr [esp + 0x534]
+00bee8ff add    eax, esi
+00bee901 test   eax, 0xfffffc
+00bee906 jne    0xbee910
+00bee908 mov    dword ptr [esp], ebx
+00bee90b call   0x403e10
+00bee910 mov    dword ptr [esp + 0x530], 0
+00bee91b mov    dword ptr [esp + 0x534], 5
+00bee926 mov    dword ptr [esp + 0x528], 0
+00bee931 add    esi, dword ptr [esp + 0x524]
+00bee938 test   esi, 0xfffffc
+00bee93e jne    0xbee94f
+00bee940 lea    eax, [esp + 0x518]
+00bee947 mov    dword ptr [esp], eax
+00bee94a call   0x403e10
+00bee94f mov    dword ptr [esp + 0x520], 0
+00bee95a mov    dword ptr [esp + 0x524], 5
+00bee965 mov    dword ptr [esp + 0x518], 0
+00bee970 mov    dword ptr [esp + 0x5b0], 0x30
+00bee97b mov    ecx, edi
+00bee97d mov    edi, dword ptr [ecx + 4]
+00bee980 test   edi, edi
+00bee982 je     0xbee98e
+00bee984 mov    ebx, ecx
+00bee986 add    edi, 0x57c0
+00bee98c jmp    0xbee9a1
+00bee98e mov    eax, dword ptr [ecx]
+00bee990 mov    dword ptr [esp], 0x57c
+00bee997 mov    ebx, ecx
+00bee999 call   dword ptr [eax + 4]
+00bee99c sub    esp, 4
+00bee99f mov    edi, eax
+00bee9a1 mov    esi, 0xffffff
+00bee9a6 mov    eax, dword ptr [edi + 0xc]
+00bee9a9 add    eax, esi
+00bee9ab test   eax, 0xfffffc
+00bee9b0 jne    0xbee9ba
+00bee9b2 mov    dword ptr [esp], edi
+00bee9b5 call   0x403e10
+00bee9ba mov    dword ptr [edi + 0xc], 0
+00bee9c1 mov    dword ptr [edi + 4], 0x3ff00000
+00bee9c8 mov    dword ptr [edi], 0
+00bee9ce add    esi, dword ptr [esp + 0x39c]
+00bee9d5 test   esi, 0xfffffc
+00bee9db jne    0xbee9ec
+00bee9dd lea    eax, [esp + 0x390]
+00bee9e4 mov    dword ptr [esp], eax
+00bee9e7 call   0x403e10
+00bee9ec mov    eax, 0xffffff
+00bee9f1 add    eax, dword ptr [esp + 0x3ac]
+00bee9f8 test   eax, 0xfffffc
+00bee9fd mov    esi, ebx
+00bee9ff mov    ebx, dword ptr [ebp + 0xc]
+00beea02 jne    0xbeea13
+00beea04 lea    eax, [esp + 0x3a0]
+00beea0b mov    dword ptr [esp], eax
+00beea0e call   0x403e10
+00beea13 mov    dword ptr [esp + 0x5b0], 0x38
+00beea1e mov    eax, dword ptr [0x12d7a5c]
+00beea23 lea    ecx, [esp + 0x568]
+00beea2a mov    dword ptr [esp + 0xc], ecx
+00beea2e mov    dword ptr [esp + 4], eax
+00beea32 mov    dword ptr [esp], esi
+00beea35 mov    dword ptr [esp + 8], 0x80000000
+00beea3d call   0xf42a40
+00beea42 test   dword ptr [esp + 0x574], 0xffffff
+00beea4d je     0xbeea70
+00beea4f lea    eax, [esp + 0x568]
+00beea56 mov    dword ptr [esp], eax
+00beea59 call   0xf1bbe0
+00beea5e fstp   qword ptr [esp + 0xa8]
+00beea65 movsd  xmm0, qword ptr [esp + 0xa8]
+00beea6e jmp    0xbeea79
+00beea70 movsd  xmm0, qword ptr [esp + 0x568]
+00beea79 movsd  xmm1, qword ptr [0x119c528]
+00beea81 subsd  xmm1, xmm0
+00beea85 mov    eax, 0xffffff
+00beea8a add    eax, dword ptr [esp + 0x564]
+00beea91 test   eax, 0xfffffc
+00beea96 jne    0xbeeab3
+00beea98 lea    eax, [esp + 0x558]
+00beea9f mov    dword ptr [esp], eax
+00beeaa2 movsd  qword ptr [esp + 0x70], xmm1
+00beeaa8 call   0x403e10
+00beeaad movsd  xmm1, qword ptr [esp + 0x70]
+00beeab3 mov    dword ptr [esp + 0x564], 0
+00beeabe movsd  qword ptr [esp + 0x558], xmm1
+00beeac7 mov    eax, dword ptr [0x12d7a64]
+00beeacc lea    ecx, [esp + 0x558]
+00beead3 mov    dword ptr [esp + 0xc], ecx
+00beead7 mov    dword ptr [esp + 4], eax
+00beeadb mov    dword ptr [esp], esi
+00beeade mov    dword ptr [esp + 8], 0x80000000
+00beeae6 call   0xf42aa0
+00beeaeb mov    dword ptr [esp + 0x5b0], 0x3e
+00beeaf6 mov    eax, dword ptr [esi + 4]
+00beeaf9 test   eax, eax
+00beeafb je     0xbeeb0a
+00beeafd lea    edi, [eax + 0x48e0]
+00beeb03 add    eax, 0x4910
+00beeb08 jmp    0xbeeb3c
+00beeb0a mov    eax, dword ptr [esi]
+00beeb0c mov    dword ptr [esp], 0x48e
+00beeb13 mov    ecx, esi
+00beeb15 call   dword ptr [eax + 4]
+00beeb18 sub    esp, 4
+00beeb1b mov    edi, eax
+00beeb1d mov    eax, dword ptr [esi + 4]
+00beeb20 test   eax, eax
+00beeb22 je     0xbeeb2b
+00beeb24 add    eax, 0x4910
+00beeb29 jmp    0xbeeb3c
+00beeb2b mov    eax, dword ptr [esi]
+00beeb2d mov    dword ptr [esp], 0x491
+00beeb34 mov    ecx, esi
+00beeb36 call   dword ptr [eax + 4]
+00beeb39 sub    esp, 4
+00beeb3c movsd  xmm0, qword ptr [0x1998a50]
+00beeb44 movsd  qword ptr [esp + 8], xmm0
+00beeb4a mov    dword ptr [esp + 4], eax
+00beeb4e mov    dword ptr [esp], edi
+00beeb51 call   0xf35cd0
+00beeb56 test   eax, eax
+00beeb58 je     0xbeeb73
+00beeb5a mov    dword ptr [esp + 0x5b0], 0x3f
+00beeb65 mov    eax, dword ptr [esi + 4]
+00beeb68 test   eax, eax
+00beeb6a je     0xbeeb93
+00beeb6c add    eax, 0x48f0
+00beeb71 jmp    0xbeeba4
+00beeb73 mov    dword ptr [esp + 0x5b0], 0x45
+00beeb7e mov    eax, dword ptr [esi + 4]
+00beeb81 test   eax, eax
+00beeb83 je     0xbeec1d
+00beeb89 add    eax, 0x48f0
+00beeb8e jmp    0xbeec2e
+00beeb93 mov    eax, dword ptr [esi]
+00beeb95 mov    dword ptr [esp], 0x48f
+00beeb9c mov    ecx, esi
+00beeb9e call   dword ptr [eax + 4]
+00beeba1 sub    esp, 4
+00beeba4 test   dword ptr [eax + 0xc], 0xffffff
+00beebab je     0xbeebc7
+00beebad mov    dword ptr [esp], eax
+00beebb0 call   0xf1bbe0
+00beebb5 fstp   qword ptr [esp + 0xa0]
+00beebbc movsd  xmm0, qword ptr [esp + 0xa0]
+00beebc5 jmp    0xbeebcb
+00beebc7 movsd  xmm0, qword ptr [eax]
+00beebcb ucomisd xmm0, qword ptr [0x1998a50]
+00beebd3 jbe    0xbeebf6
+00beebd5 mov    dword ptr [esp + 0x5b0], 0x40
+00beebe0 mov    edi, dword ptr [esi + 4]
+00beebe3 test   edi, edi
+00beebe5 je     0xbeecb4
+00beebeb add    edi, 0x48f0
+00beebf1 jmp    0xbeecc7
+00beebf6 mov    dword ptr [esp + 0x5b0], 0x42
+00beec01 mov    ecx, dword ptr [esi + 4]
+00beec04 test   ecx, ecx
+00beec06 je     0xbeed3d
+00beec0c lea    edi, [ecx + 0x4910]
+00beec12 add    ecx, 0x48e0
+00beec18 jmp    0xbeee71
+00beec1d mov    eax, dword ptr [esi]
+00beec1f mov    dword ptr [esp], 0x48f
+00beec26 mov    ecx, esi
+00beec28 call   dword ptr [eax + 4]
+00beec2b sub    esp, 4
+00beec2e test   dword ptr [eax + 0xc], 0xffffff
+00beec35 je     0xbeec51
+00beec37 mov    dword ptr [esp], eax
+00beec3a call   0xf1bbe0
+00beec3f fstp   qword ptr [esp + 0x98]
+00beec46 movsd  xmm0, qword ptr [esp + 0x98]
+00beec4f jmp    0xbeec55
+00beec51 movsd  xmm0, qword ptr [eax]
+00beec55 addsd  xmm0, qword ptr [0x119c3a0]
+00beec5d movsd  xmm1, qword ptr [0x1998a50]
+00beec65 xorpd  xmm1, xmmword ptr [0x119c390]
+00beec6d ucomisd xmm1, xmm0
+00beec71 jbe    0xbeec93
+00beec73 mov    dword ptr [esp + 0x5b0], 0x45
+00beec7e mov    eax, dword ptr [esi + 4]
+00beec81 test   eax, eax
+00beec83 je     0xbeed66
+00beec89 add    eax, 0x48f0
+00beec8e jmp    0xbeed77
+00beec93 mov    dword ptr [esp + 0x5b0], 0x46
+00beec9e mov    edi, dword ptr [esi + 4]
+00beeca1 test   edi, edi
+00beeca3 je     0xbeed94
+00beeca9 add    edi, 0x48f0
+00beecaf jmp    0xbeeda7
+00beecb4 mov    eax, dword ptr [esi]
+00beecb6 mov    dword ptr [esp], 0x48f
+00beecbd mov    ecx, esi
+00beecbf call   dword ptr [eax + 4]
+00beecc2 sub    esp, 4
+00beecc5 mov    edi, eax
+00beecc7 mov    dword ptr [esp + 0x37c], 0
+00beecd2 mov    dword ptr [esp + 0x374], 0x3fc99999
+00beecdd mov    dword ptr [esp + 0x370], 0x9999999a
+00beece8 mov    eax, 0xffffff
+00beeced and    eax, dword ptr [edi + 0xc]
+00beecf0 cmp    eax, 6
+00beecf3 jg     0xbeed02
+00beecf5 test   eax, eax
+00beecf7 je     0xbeee0d
+00beecfd jmp    0xbeee1f
+00beed02 cmp    eax, 7
+00beed05 je     0xbeedf5
+00beed0b cmp    eax, 0xa
+00beed0e jne    0xbeee08
+00beed14 mov    ebx, esi
+00beed16 lea    eax, [esp + 0x370]
+00beed1d mov    dword ptr [esp], eax
+00beed20 call   0xf1bdd0
+00beed25 mov    ecx, dword ptr [edi]
+00beed27 mov    esi, dword ptr [edi + 4]
+00beed2a sub    ecx, eax
+00beed2c sbb    esi, edx
+00beed2e mov    dword ptr [edi], ecx
+00beed30 mov    dword ptr [edi + 4], esi
+00beed33 mov    esi, ebx
+00beed35 mov    ebx, dword ptr [ebp + 0xc]
+00beed38 jmp    0xbeee3a
+00beed3d mov    eax, dword ptr [esi]
+00beed3f mov    dword ptr [esp], 0x491
+00beed46 mov    ecx, esi
+00beed48 call   dword ptr [eax + 4]
+00beed4b sub    esp, 4
+00beed4e mov    edi, eax
+00beed50 mov    ecx, dword ptr [esi + 4]
+00beed53 test   ecx, ecx
+00beed55 je     0xbeee5e
+00beed5b add    ecx, 0x48e0
+00beed61 jmp    0xbeee71
+00beed66 mov    eax, dword ptr [esi]
+00beed68 mov    dword ptr [esp], 0x48f
+00beed6f mov    ecx, esi
+00beed71 call   dword ptr [eax + 4]
+00beed74 sub    esp, 4
+00beed77 mov    ecx, dword ptr [eax + 0xc]
+00beed7a test   ecx, ecx
+00beed7c je     0xbeede0
+00beed7e cmp    ecx, 1
+00beed81 jne    0xbeedd7
+00beed83 mov    dword ptr [esp], 0x119c47a   ; 'unable to add a number to string'
+00beed8a call   0xf1cb00
+00beed8f jmp    0xbeee7c
+00beed94 mov    eax, dword ptr [esi]
+00beed96 mov    dword ptr [esp], 0x48f
+00beed9d mov    ecx, esi
+00beed9f call   dword ptr [eax + 4]
+00beeda2 sub    esp, 4
+00beeda5 mov    edi, eax
+00beeda7 mov    eax, 0xffffff
+00beedac add    eax, dword ptr [edi + 0xc]
+00beedaf test   eax, 0xfffffc
+00beedb4 jne    0xbeedbe
+00beedb6 mov    dword ptr [esp], edi
+00beedb9 call   0x403e10
+00beedbe mov    dword ptr [edi + 0xc], 0
+00beedc5 mov    dword ptr [edi + 4], 0x3ff00000
+00beedcc mov    dword ptr [edi], 0
+00beedd2 jmp    0xbeee7c
+00beedd7 cmp    ecx, 0xd
+00beedda jne    0xbeee7c
+00beede0 movsd  xmm0, qword ptr [eax]
+00beede4 addsd  xmm0, qword ptr [0x11afa30]
+00beedec movsd  qword ptr [eax], xmm0
+00beedf0 jmp    0xbeee7c
+00beedf5 lea    eax, [esp + 0x370]
+00beedfc mov    dword ptr [esp], eax
+00beedff call   0xf1bed0
+00beee04 sub    dword ptr [edi], eax
+00beee06 jmp    0xbeee3a
+00beee08 cmp    eax, 0xd
+00beee0b jne    0xbeee1f
+00beee0d movsd  xmm0, qword ptr [edi]
+00beee11 addsd  xmm0, qword ptr [0x11aafa8]
+00beee19 movsd  qword ptr [edi], xmm0
+00beee1d jmp    0xbeee3a
+00beee1f lea    eax, [esp + 0x370]
+00beee26 mov    dword ptr [esp + 8], eax
+00beee2a mov    dword ptr [esp + 4], edi
+00beee2e mov    dword ptr [esp], 0x119c4d5   ; '-='
+00beee35 call   0x4042d0
+00beee3a mov    eax, 0xffffff
+00beee3f add    eax, dword ptr [esp + 0x37c]
+00beee46 test   eax, 0xfffffc
+00beee4b jne    0xbeee7c
+00beee4d lea    eax, [esp + 0x370]
+00beee54 mov    dword ptr [esp], eax
+00beee57 call   0x403e10
+00beee5c jmp    0xbeee7c
+00beee5e mov    eax, dword ptr [esi]
+00beee60 mov    dword ptr [esp], 0x48e
+00beee67 mov    ecx, esi
+00beee69 call   dword ptr [eax + 4]
+00beee6c sub    esp, 4
+00beee6f mov    ecx, eax
+00beee71 mov    dword ptr [esp], edi
+00beee74 call   0x403850
+00beee79 sub    esp, 4
+00beee7c mov    dword ptr [esp + 0x5b0], 0x49
+00beee87 mov    edi, dword ptr [esi + 4]
+00beee8a test   edi, edi
+00beee8c je     0xbeee96
+00beee8e add    edi, 0x4930
+00beee94 jmp    0xbeeea9
+00beee96 mov    eax, dword ptr [esi]
+00beee98 mov    dword ptr [esp], 0x493
+00beee9f mov    ecx, esi
+00beeea1 call   dword ptr [eax + 4]
+00beeea4 sub    esp, 4
+00beeea7 mov    edi, eax
+00beeea9 mov    esi, ebx
+00beeeab lea    eax, [esp + 0x360]
+00beeeb2 mov    dword ptr [esp], eax
+00beeeb5 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00beeebd call   0xf2dda0
+00beeec2 lea    ebx, [esp + 0x350]
+00beeec9 mov    dword ptr [esp], ebx
+00beeecc mov    dword ptr [esp + 4], 0x12cebf2   ; 'category_game'
+00beeed4 call   0xf2dda0
+00beeed9 mov    dword ptr [esp + 0x344], 0x19e8a78
+00beeee4 lea    eax, [esp + 0x360]
+00beeeeb mov    dword ptr [esp + 0x348], eax
+00beeef2 mov    dword ptr [esp + 0x34c], ebx
+00beeef9 mov    dword ptr [esp], edi
+00beeefc mov    dword ptr [esp + 4], 0
+00beef04 call   0xf1b950
+00beef09 mov    edi, eax
+00beef0b lea    eax, [esp + 0x344]
+00beef12 mov    dword ptr [esp + 0x10], eax
+00beef16 mov    dword ptr [esp + 4], esi
+00beef1a mov    esi, dword ptr [ebp + 8]
+00beef1d mov    dword ptr [esp], esi
+00beef20 mov    dword ptr [esp + 0xc], 3
+00beef28 mov    dword ptr [esp + 8], 0x19e8a88
+00beef30 call   0x68c9a0   ; gml_Script_GetString
+00beef35 mov    dword ptr [esp], eax
+00beef38 mov    ecx, edi
+00beef3a call   0x403850
+00beef3f sub    esp, 4
+00beef42 mov    eax, 0xffffff
+00beef47 add    eax, dword ptr [0x19e8a94]
+00beef4d test   eax, 0xfffffc
+00beef52 jne    0xbeef60
+00beef54 mov    dword ptr [esp], 0x19e8a88
+00beef5b call   0x403e10
+00beef60 mov    dword ptr [0x19e8a90], 0
+00beef6a mov    dword ptr [0x19e8a94], 5
+00beef74 mov    dword ptr [0x19e8a88], 0
+00beef7e mov    dword ptr [esp + 0x5b0], 0x4a
+00beef89 mov    edi, dword ptr [esi + 4]
+00beef8c test   edi, edi
+00beef8e je     0xbeef98
+00beef90 add    edi, 0x4930
+00beef96 jmp    0xbeefab
+00beef98 mov    eax, dword ptr [esi]
+00beef9a mov    dword ptr [esp], 0x493
+00beefa1 mov    ecx, esi
+00beefa3 call   dword ptr [eax + 4]
+00beefa6 sub    esp, 4
+00beefa9 mov    edi, eax
+00beefab lea    eax, [esp + 0x330]
+00beefb2 mov    dword ptr [esp], eax
+00beefb5 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00beefbd call   0xf2dda0
+00beefc2 lea    ebx, [esp + 0x320]
+00beefc9 mov    dword ptr [esp], ebx
+00beefcc mov    dword ptr [esp + 4], 0x12cec00   ; 'category_controls'
+00beefd4 call   0xf2dda0
+00beefd9 mov    dword ptr [esp + 0x314], 0x19e8a78
+00beefe4 lea    eax, [esp + 0x330]
+00beefeb mov    dword ptr [esp + 0x318], eax
+00beeff2 mov    dword ptr [esp + 0x31c], ebx
+00beeff9 mov    dword ptr [esp], edi
+00beeffc mov    dword ptr [esp + 4], 1
+00bef004 call   0xf1b950
+00bef009 mov    edi, eax
+00bef00b lea    eax, [esp + 0x314]
+00bef012 mov    dword ptr [esp + 0x10], eax
+00bef016 mov    eax, dword ptr [ebp + 0xc]
+00bef019 mov    dword ptr [esp + 4], eax
+00bef01d mov    dword ptr [esp], esi
+00bef020 mov    dword ptr [esp + 0xc], 3
+00bef028 mov    dword ptr [esp + 8], 0x19e8a88
+00bef030 call   0x68c9a0   ; gml_Script_GetString
+00bef035 mov    dword ptr [esp], eax
+00bef038 mov    ecx, edi
+00bef03a call   0x403850
+00bef03f sub    esp, 4
+00bef042 mov    eax, 0xffffff
+00bef047 add    eax, dword ptr [0x19e8a94]
+00bef04d test   eax, 0xfffffc
+00bef052 jne    0xbef060
+00bef054 mov    dword ptr [esp], 0x19e8a88
+00bef05b call   0x403e10
+00bef060 mov    dword ptr [0x19e8a90], 0
+00bef06a mov    dword ptr [0x19e8a94], 5
+00bef074 mov    dword ptr [0x19e8a88], 0
+00bef07e mov    dword ptr [esp + 0x5b0], 0x4b
+00bef089 mov    edi, dword ptr [esi + 4]
+00bef08c test   edi, edi
+00bef08e je     0xbef098
+00bef090 add    edi, 0x4930
+00bef096 jmp    0xbef0ab
+00bef098 mov    eax, dword ptr [esi]
+00bef09a mov    dword ptr [esp], 0x493
+00bef0a1 mov    ecx, esi
+00bef0a3 call   dword ptr [eax + 4]
+00bef0a6 sub    esp, 4
+00bef0a9 mov    edi, eax
+00bef0ab lea    esi, [esp + 0x300]
+00bef0b2 mov    dword ptr [esp], esi
+00bef0b5 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef0bd call   0xf2dda0
+00bef0c2 lea    ebx, [esp + 0x2f0]
+00bef0c9 mov    dword ptr [esp], ebx
+00bef0cc mov    dword ptr [esp + 4], 0x12cec12   ; 'category_gui'
+00bef0d4 call   0xf2dda0
+00bef0d9 mov    dword ptr [esp + 0x2e4], 0x19e8a78
+00bef0e4 mov    dword ptr [esp + 0x2e8], esi
+00bef0eb mov    dword ptr [esp + 0x2ec], ebx
+00bef0f2 mov    dword ptr [esp], edi
+00bef0f5 mov    dword ptr [esp + 4], 2
+00bef0fd call   0xf1b950
+00bef102 mov    edi, eax
+00bef104 lea    eax, [esp + 0x2e4]
+00bef10b mov    dword ptr [esp + 0x10], eax
+00bef10f mov    eax, dword ptr [ebp + 0xc]
+00bef112 mov    dword ptr [esp + 4], eax
+00bef116 mov    esi, dword ptr [ebp + 8]
+00bef119 mov    dword ptr [esp], esi
+00bef11c mov    dword ptr [esp + 0xc], 3
+00bef124 mov    dword ptr [esp + 8], 0x19e8a88
+00bef12c call   0x68c9a0   ; gml_Script_GetString
+00bef131 mov    dword ptr [esp], eax
+00bef134 mov    ecx, edi
+00bef136 call   0x403850
+00bef13b sub    esp, 4
+00bef13e mov    eax, 0xffffff
+00bef143 add    eax, dword ptr [0x19e8a94]
+00bef149 test   eax, 0xfffffc
+00bef14e jne    0xbef15c
+00bef150 mov    dword ptr [esp], 0x19e8a88
+00bef157 call   0x403e10
+00bef15c mov    dword ptr [0x19e8a90], 0
+00bef166 mov    dword ptr [0x19e8a94], 5
+00bef170 mov    dword ptr [0x19e8a88], 0
+00bef17a mov    dword ptr [esp + 0x5b0], 0x4c
+00bef185 mov    edi, dword ptr [esi + 4]
+00bef188 test   edi, edi
+00bef18a je     0xbef194
+00bef18c add    edi, 0x4930
+00bef192 jmp    0xbef1a7
+00bef194 mov    eax, dword ptr [esi]
+00bef196 mov    dword ptr [esp], 0x493
+00bef19d mov    ecx, esi
+00bef19f call   dword ptr [eax + 4]
+00bef1a2 sub    esp, 4
+00bef1a5 mov    edi, eax
+00bef1a7 lea    esi, [esp + 0x2d0]
+00bef1ae mov    dword ptr [esp], esi
+00bef1b1 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef1b9 call   0xf2dda0
+00bef1be lea    ebx, [esp + 0x2c0]
+00bef1c5 mov    dword ptr [esp], ebx
+00bef1c8 mov    dword ptr [esp + 4], 0x12cec1f   ; 'category_graphics'
+00bef1d0 call   0xf2dda0
+00bef1d5 mov    dword ptr [esp + 0x2b4], 0x19e8a78
+00bef1e0 mov    dword ptr [esp + 0x2b8], esi
+00bef1e7 mov    dword ptr [esp + 0x2bc], ebx
+00bef1ee mov    dword ptr [esp], edi
+00bef1f1 mov    dword ptr [esp + 4], 3
+00bef1f9 call   0xf1b950
+00bef1fe mov    edi, eax
+00bef200 lea    eax, [esp + 0x2b4]
+00bef207 mov    dword ptr [esp + 0x10], eax
+00bef20b mov    eax, dword ptr [ebp + 0xc]
+00bef20e mov    dword ptr [esp + 4], eax
+00bef212 mov    esi, dword ptr [ebp + 8]
+00bef215 mov    dword ptr [esp], esi
+00bef218 mov    dword ptr [esp + 0xc], 3
+00bef220 mov    dword ptr [esp + 8], 0x19e8a88
+00bef228 call   0x68c9a0   ; gml_Script_GetString
+00bef22d mov    dword ptr [esp], eax
+00bef230 mov    ecx, edi
+00bef232 call   0x403850
+00bef237 sub    esp, 4
+00bef23a mov    eax, 0xffffff
+00bef23f add    eax, dword ptr [0x19e8a94]
+00bef245 test   eax, 0xfffffc
+00bef24a jne    0xbef258
+00bef24c mov    dword ptr [esp], 0x19e8a88
+00bef253 call   0x403e10
+00bef258 mov    dword ptr [0x19e8a90], 0
+00bef262 mov    dword ptr [0x19e8a94], 5
+00bef26c mov    dword ptr [0x19e8a88], 0
+00bef276 mov    dword ptr [esp + 0x5b0], 0x4d
+00bef281 mov    edi, dword ptr [esi + 4]
+00bef284 test   edi, edi
+00bef286 je     0xbef290
+00bef288 add    edi, 0x4930
+00bef28e jmp    0xbef2a3
+00bef290 mov    eax, dword ptr [esi]
+00bef292 mov    dword ptr [esp], 0x493
+00bef299 mov    ecx, esi
+00bef29b call   dword ptr [eax + 4]
+00bef29e sub    esp, 4
+00bef2a1 mov    edi, eax
+00bef2a3 lea    esi, [esp + 0x2a0]
+00bef2aa mov    dword ptr [esp], esi
+00bef2ad mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef2b5 call   0xf2dda0
+00bef2ba lea    ebx, [esp + 0x290]
+00bef2c1 mov    dword ptr [esp], ebx
+00bef2c4 mov    dword ptr [esp + 4], 0x12cec31   ; 'category_audio'
+00bef2cc call   0xf2dda0
+00bef2d1 mov    dword ptr [esp + 0x284], 0x19e8a78
+00bef2dc mov    dword ptr [esp + 0x288], esi
+00bef2e3 mov    dword ptr [esp + 0x28c], ebx
+00bef2ea mov    dword ptr [esp], edi
+00bef2ed mov    dword ptr [esp + 4], 4
+00bef2f5 call   0xf1b950
+00bef2fa mov    edi, eax
+00bef2fc lea    eax, [esp + 0x284]
+00bef303 mov    dword ptr [esp + 0x10], eax
+00bef307 mov    eax, dword ptr [ebp + 0xc]
+00bef30a mov    dword ptr [esp + 4], eax
+00bef30e mov    esi, dword ptr [ebp + 8]
+00bef311 mov    dword ptr [esp], esi
+00bef314 mov    dword ptr [esp + 0xc], 3
+00bef31c mov    dword ptr [esp + 8], 0x19e8a88
+00bef324 call   0x68c9a0   ; gml_Script_GetString
+00bef329 mov    dword ptr [esp], eax
+00bef32c mov    ecx, edi
+00bef32e call   0x403850
+00bef333 sub    esp, 4
+00bef336 mov    eax, 0xffffff
+00bef33b add    eax, dword ptr [0x19e8a94]
+00bef341 test   eax, 0xfffffc
+00bef346 jne    0xbef354
+00bef348 mov    dword ptr [esp], 0x19e8a88
+00bef34f call   0x403e10
+00bef354 mov    dword ptr [0x19e8a90], 0
+00bef35e mov    dword ptr [0x19e8a94], 5
+00bef368 mov    dword ptr [0x19e8a88], 0
+00bef372 mov    dword ptr [esp + 0x5b0], 0x4e
+00bef37d mov    edi, dword ptr [esi + 4]
+00bef380 test   edi, edi
+00bef382 je     0xbef38c
+00bef384 add    edi, 0x4930
+00bef38a jmp    0xbef39f
+00bef38c mov    eax, dword ptr [esi]
+00bef38e mov    dword ptr [esp], 0x493
+00bef395 mov    ecx, esi
+00bef397 call   dword ptr [eax + 4]
+00bef39a sub    esp, 4
+00bef39d mov    edi, eax
+00bef39f lea    esi, [esp + 0x270]
+00bef3a6 mov    dword ptr [esp], esi
+00bef3a9 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef3b1 call   0xf2dda0
+00bef3b6 lea    ebx, [esp + 0x260]
+00bef3bd mov    dword ptr [esp], ebx
+00bef3c0 mov    dword ptr [esp + 4], 0x12cec40   ; 'category_language'
+00bef3c8 call   0xf2dda0
+00bef3cd mov    dword ptr [esp + 0x254], 0x19e8a78
+00bef3d8 mov    dword ptr [esp + 0x258], esi
+00bef3df mov    dword ptr [esp + 0x25c], ebx
+00bef3e6 mov    dword ptr [esp], edi
+00bef3e9 mov    dword ptr [esp + 4], 5
+00bef3f1 call   0xf1b950
+00bef3f6 mov    edi, eax
+00bef3f8 lea    eax, [esp + 0x254]
+00bef3ff mov    dword ptr [esp + 0x10], eax
+00bef403 mov    eax, dword ptr [ebp + 0xc]
+00bef406 mov    dword ptr [esp + 4], eax
+00bef40a mov    esi, dword ptr [ebp + 8]
+00bef40d mov    dword ptr [esp], esi
+00bef410 mov    dword ptr [esp + 0xc], 3
+00bef418 mov    dword ptr [esp + 8], 0x19e8a88
+00bef420 call   0x68c9a0   ; gml_Script_GetString
+00bef425 mov    dword ptr [esp], eax
+00bef428 mov    ecx, edi
+00bef42a call   0x403850
+00bef42f sub    esp, 4
+00bef432 mov    eax, 0xffffff
+00bef437 add    eax, dword ptr [0x19e8a94]
+00bef43d test   eax, 0xfffffc
+00bef442 jne    0xbef450
+00bef444 mov    dword ptr [esp], 0x19e8a88
+00bef44b call   0x403e10
+00bef450 mov    dword ptr [0x19e8a90], 0
+00bef45a mov    dword ptr [0x19e8a94], 5
+00bef464 mov    dword ptr [0x19e8a88], 0
+00bef46e mov    dword ptr [esp + 0x5b0], 0x50
+00bef479 mov    edi, dword ptr [esi + 4]
+00bef47c test   edi, edi
+00bef47e je     0xbef488
+00bef480 add    edi, 0x4900
+00bef486 jmp    0xbef49b
+00bef488 mov    eax, dword ptr [esi]
+00bef48a mov    dword ptr [esp], 0x490
+00bef491 mov    ecx, esi
+00bef493 call   dword ptr [eax + 4]
+00bef496 sub    esp, 4
+00bef499 mov    edi, eax
+00bef49b lea    esi, [esp + 0x240]
+00bef4a2 mov    dword ptr [esp], esi
+00bef4a5 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef4ad call   0xf2dda0
+00bef4b2 lea    ebx, [esp + 0x230]
+00bef4b9 mov    dword ptr [esp], ebx
+00bef4bc mov    dword ptr [esp + 4], 0x12cec52   ; 'tooltip_game'
+00bef4c4 call   0xf2dda0
+00bef4c9 mov    dword ptr [esp + 0x224], 0x19e8a78
+00bef4d4 mov    dword ptr [esp + 0x228], esi
+00bef4db mov    dword ptr [esp + 0x22c], ebx
+00bef4e2 mov    dword ptr [esp], edi
+00bef4e5 mov    dword ptr [esp + 4], 0
+00bef4ed call   0xf1b950
+00bef4f2 mov    edi, eax
+00bef4f4 lea    eax, [esp + 0x224]
+00bef4fb mov    dword ptr [esp + 0x10], eax
+00bef4ff mov    eax, dword ptr [ebp + 0xc]
+00bef502 mov    dword ptr [esp + 4], eax
+00bef506 mov    esi, dword ptr [ebp + 8]
+00bef509 mov    dword ptr [esp], esi
+00bef50c mov    dword ptr [esp + 0xc], 3
+00bef514 mov    dword ptr [esp + 8], 0x19e8a88
+00bef51c call   0x68c9a0   ; gml_Script_GetString
+00bef521 mov    dword ptr [esp], eax
+00bef524 mov    ecx, edi
+00bef526 call   0x403850
+00bef52b sub    esp, 4
+00bef52e mov    eax, 0xffffff
+00bef533 add    eax, dword ptr [0x19e8a94]
+00bef539 test   eax, 0xfffffc
+00bef53e jne    0xbef54c
+00bef540 mov    dword ptr [esp], 0x19e8a88
+00bef547 call   0x403e10
+00bef54c mov    dword ptr [0x19e8a90], 0
+00bef556 mov    dword ptr [0x19e8a94], 5
+00bef560 mov    dword ptr [0x19e8a88], 0
+00bef56a mov    dword ptr [esp + 0x5b0], 0x51
+00bef575 mov    edi, dword ptr [esi + 4]
+00bef578 test   edi, edi
+00bef57a je     0xbef584
+00bef57c add    edi, 0x4900
+00bef582 jmp    0xbef597
+00bef584 mov    eax, dword ptr [esi]
+00bef586 mov    dword ptr [esp], 0x490
+00bef58d mov    ecx, esi
+00bef58f call   dword ptr [eax + 4]
+00bef592 sub    esp, 4
+00bef595 mov    edi, eax
+00bef597 lea    esi, [esp + 0x210]
+00bef59e mov    dword ptr [esp], esi
+00bef5a1 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef5a9 call   0xf2dda0
+00bef5ae lea    ebx, [esp + 0x200]
+00bef5b5 mov    dword ptr [esp], ebx
+00bef5b8 mov    dword ptr [esp + 4], 0x12cec5f   ; 'tooltip_controls'
+00bef5c0 call   0xf2dda0
+00bef5c5 mov    dword ptr [esp + 0x1f4], 0x19e8a78
+00bef5d0 mov    dword ptr [esp + 0x1f8], esi
+00bef5d7 mov    dword ptr [esp + 0x1fc], ebx
+00bef5de mov    dword ptr [esp], edi
+00bef5e1 mov    dword ptr [esp + 4], 1
+00bef5e9 call   0xf1b950
+00bef5ee mov    edi, eax
+00bef5f0 lea    eax, [esp + 0x1f4]
+00bef5f7 mov    dword ptr [esp + 0x10], eax
+00bef5fb mov    eax, dword ptr [ebp + 0xc]
+00bef5fe mov    dword ptr [esp + 4], eax
+00bef602 mov    esi, dword ptr [ebp + 8]
+00bef605 mov    dword ptr [esp], esi
+00bef608 mov    dword ptr [esp + 0xc], 3
+00bef610 mov    dword ptr [esp + 8], 0x19e8a88
+00bef618 call   0x68c9a0   ; gml_Script_GetString
+00bef61d mov    dword ptr [esp], eax
+00bef620 mov    ecx, edi
+00bef622 call   0x403850
+00bef627 sub    esp, 4
+00bef62a mov    eax, 0xffffff
+00bef62f add    eax, dword ptr [0x19e8a94]
+00bef635 test   eax, 0xfffffc
+00bef63a jne    0xbef648
+00bef63c mov    dword ptr [esp], 0x19e8a88
+00bef643 call   0x403e10
+00bef648 mov    dword ptr [0x19e8a90], 0
+00bef652 mov    dword ptr [0x19e8a94], 5
+00bef65c mov    dword ptr [0x19e8a88], 0
+00bef666 mov    dword ptr [esp + 0x5b0], 0x52
+00bef671 mov    edi, dword ptr [esi + 4]
+00bef674 test   edi, edi
+00bef676 je     0xbef680
+00bef678 add    edi, 0x4900
+00bef67e jmp    0xbef693
+00bef680 mov    eax, dword ptr [esi]
+00bef682 mov    dword ptr [esp], 0x490
+00bef689 mov    ecx, esi
+00bef68b call   dword ptr [eax + 4]
+00bef68e sub    esp, 4
+00bef691 mov    edi, eax
+00bef693 lea    esi, [esp + 0x1e0]
+00bef69a mov    dword ptr [esp], esi
+00bef69d mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef6a5 call   0xf2dda0
+00bef6aa lea    ebx, [esp + 0x1d0]
+00bef6b1 mov    dword ptr [esp], ebx
+00bef6b4 mov    dword ptr [esp + 4], 0x12cec70   ; 'tooltip_gui'
+00bef6bc call   0xf2dda0
+00bef6c1 mov    dword ptr [esp + 0x1c4], 0x19e8a78
+00bef6cc mov    dword ptr [esp + 0x1c8], esi
+00bef6d3 mov    dword ptr [esp + 0x1cc], ebx
+00bef6da mov    dword ptr [esp], edi
+00bef6dd mov    dword ptr [esp + 4], 2
+00bef6e5 call   0xf1b950
+00bef6ea mov    edi, eax
+00bef6ec lea    eax, [esp + 0x1c4]
+00bef6f3 mov    dword ptr [esp + 0x10], eax
+00bef6f7 mov    eax, dword ptr [ebp + 0xc]
+00bef6fa mov    dword ptr [esp + 4], eax
+00bef6fe mov    esi, dword ptr [ebp + 8]
+00bef701 mov    dword ptr [esp], esi
+00bef704 mov    dword ptr [esp + 0xc], 3
+00bef70c mov    dword ptr [esp + 8], 0x19e8a88
+00bef714 call   0x68c9a0   ; gml_Script_GetString
+00bef719 mov    dword ptr [esp], eax
+00bef71c mov    ecx, edi
+00bef71e call   0x403850
+00bef723 sub    esp, 4
+00bef726 mov    eax, 0xffffff
+00bef72b add    eax, dword ptr [0x19e8a94]
+00bef731 test   eax, 0xfffffc
+00bef736 jne    0xbef744
+00bef738 mov    dword ptr [esp], 0x19e8a88
+00bef73f call   0x403e10
+00bef744 mov    dword ptr [0x19e8a90], 0
+00bef74e mov    dword ptr [0x19e8a94], 5
+00bef758 mov    dword ptr [0x19e8a88], 0
+00bef762 mov    dword ptr [esp + 0x5b0], 0x53
+00bef76d mov    edi, dword ptr [esi + 4]
+00bef770 test   edi, edi
+00bef772 je     0xbef77c
+00bef774 add    edi, 0x4900
+00bef77a jmp    0xbef78f
+00bef77c mov    eax, dword ptr [esi]
+00bef77e mov    dword ptr [esp], 0x490
+00bef785 mov    ecx, esi
+00bef787 call   dword ptr [eax + 4]
+00bef78a sub    esp, 4
+00bef78d mov    edi, eax
+00bef78f lea    esi, [esp + 0x1b0]
+00bef796 mov    dword ptr [esp], esi
+00bef799 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef7a1 call   0xf2dda0
+00bef7a6 lea    ebx, [esp + 0x1a0]
+00bef7ad mov    dword ptr [esp], ebx
+00bef7b0 mov    dword ptr [esp + 4], 0x12cec7c   ; 'tooltip_graphics'
+00bef7b8 call   0xf2dda0
+00bef7bd mov    dword ptr [esp + 0x194], 0x19e8a78
+00bef7c8 mov    dword ptr [esp + 0x198], esi
+00bef7cf mov    dword ptr [esp + 0x19c], ebx
+00bef7d6 mov    dword ptr [esp], edi
+00bef7d9 mov    dword ptr [esp + 4], 3
+00bef7e1 call   0xf1b950
+00bef7e6 mov    edi, eax
+00bef7e8 lea    eax, [esp + 0x194]
+00bef7ef mov    dword ptr [esp + 0x10], eax
+00bef7f3 mov    eax, dword ptr [ebp + 0xc]
+00bef7f6 mov    dword ptr [esp + 4], eax
+00bef7fa mov    esi, dword ptr [ebp + 8]
+00bef7fd mov    dword ptr [esp], esi
+00bef800 mov    dword ptr [esp + 0xc], 3
+00bef808 mov    dword ptr [esp + 8], 0x19e8a88
+00bef810 call   0x68c9a0   ; gml_Script_GetString
+00bef815 mov    dword ptr [esp], eax
+00bef818 mov    ecx, edi
+00bef81a call   0x403850
+00bef81f sub    esp, 4
+00bef822 mov    eax, 0xffffff
+00bef827 add    eax, dword ptr [0x19e8a94]
+00bef82d test   eax, 0xfffffc
+00bef832 jne    0xbef840
+00bef834 mov    dword ptr [esp], 0x19e8a88
+00bef83b call   0x403e10
+00bef840 mov    dword ptr [0x19e8a90], 0
+00bef84a mov    dword ptr [0x19e8a94], 5
+00bef854 mov    dword ptr [0x19e8a88], 0
+00bef85e mov    dword ptr [esp + 0x5b0], 0x54
+00bef869 mov    edi, dword ptr [esi + 4]
+00bef86c test   edi, edi
+00bef86e je     0xbef878
+00bef870 add    edi, 0x4900
+00bef876 jmp    0xbef88b
+00bef878 mov    eax, dword ptr [esi]
+00bef87a mov    dword ptr [esp], 0x490
+00bef881 mov    ecx, esi
+00bef883 call   dword ptr [eax + 4]
+00bef886 sub    esp, 4
+00bef889 mov    edi, eax
+00bef88b lea    esi, [esp + 0x180]
+00bef892 mov    dword ptr [esp], esi
+00bef895 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef89d call   0xf2dda0
+00bef8a2 lea    ebx, [esp + 0x170]
+00bef8a9 mov    dword ptr [esp], ebx
+00bef8ac mov    dword ptr [esp + 4], 0x12cec8d   ; 'tooltip_audio'
+00bef8b4 call   0xf2dda0
+00bef8b9 mov    dword ptr [esp + 0x164], 0x19e8a78
+00bef8c4 mov    dword ptr [esp + 0x168], esi
+00bef8cb mov    dword ptr [esp + 0x16c], ebx
+00bef8d2 mov    dword ptr [esp], edi
+00bef8d5 mov    dword ptr [esp + 4], 4
+00bef8dd call   0xf1b950
+00bef8e2 mov    edi, eax
+00bef8e4 lea    eax, [esp + 0x164]
+00bef8eb mov    dword ptr [esp + 0x10], eax
+00bef8ef mov    eax, dword ptr [ebp + 0xc]
+00bef8f2 mov    dword ptr [esp + 4], eax
+00bef8f6 mov    esi, dword ptr [ebp + 8]
+00bef8f9 mov    dword ptr [esp], esi
+00bef8fc mov    dword ptr [esp + 0xc], 3
+00bef904 mov    dword ptr [esp + 8], 0x19e8a88
+00bef90c call   0x68c9a0   ; gml_Script_GetString
+00bef911 mov    dword ptr [esp], eax
+00bef914 mov    ecx, edi
+00bef916 call   0x403850
+00bef91b sub    esp, 4
+00bef91e mov    eax, 0xffffff
+00bef923 add    eax, dword ptr [0x19e8a94]
+00bef929 test   eax, 0xfffffc
+00bef92e jne    0xbef93c
+00bef930 mov    dword ptr [esp], 0x19e8a88
+00bef937 call   0x403e10
+00bef93c mov    dword ptr [0x19e8a90], 0
+00bef946 mov    dword ptr [0x19e8a94], 5
+00bef950 mov    dword ptr [0x19e8a88], 0
+00bef95a mov    dword ptr [esp + 0x5b0], 0x55
+00bef965 mov    edi, dword ptr [esi + 4]
+00bef968 test   edi, edi
+00bef96a je     0xbef974
+00bef96c add    edi, 0x4900
+00bef972 jmp    0xbef987
+00bef974 mov    eax, dword ptr [esi]
+00bef976 mov    dword ptr [esp], 0x490
+00bef97d mov    ecx, esi
+00bef97f call   dword ptr [eax + 4]
+00bef982 sub    esp, 4
+00bef985 mov    edi, eax
+00bef987 lea    esi, [esp + 0x150]
+00bef98e mov    dword ptr [esp], esi
+00bef991 mov    dword ptr [esp + 4], 0x12cebea   ; 'options'
+00bef999 call   0xf2dda0
+00bef99e lea    ebx, [esp + 0x140]
+00bef9a5 mov    dword ptr [esp], ebx
+00bef9a8 mov    dword ptr [esp + 4], 0x12cec9b   ; 'tooltip_language'
+00bef9b0 call   0xf2dda0
+00bef9b5 mov    dword ptr [esp + 0x134], 0x19e8a78
+00bef9c0 mov    dword ptr [esp + 0x138], esi
+00bef9c7 mov    dword ptr [esp + 0x13c], ebx
+00bef9ce mov    dword ptr [esp], edi
+00bef9d1 mov    dword ptr [esp + 4], 5
+00bef9d9 call   0xf1b950
+00bef9de mov    edi, eax
+00bef9e0 lea    eax, [esp + 0x134]
+00bef9e7 mov    dword ptr [esp + 0x10], eax
+00bef9eb mov    eax, dword ptr [ebp + 0xc]
+00bef9ee mov    dword ptr [esp + 4], eax
+00bef9f2 mov    esi, dword ptr [ebp + 8]
+00bef9f5 mov    dword ptr [esp], esi
+00bef9f8 mov    dword ptr [esp + 0xc], 3
+00befa00 mov    dword ptr [esp + 8], 0x19e8a88
+00befa08 call   0x68c9a0   ; gml_Script_GetString
+00befa0d mov    dword ptr [esp], eax
+00befa10 mov    ecx, edi
+00befa12 call   0x403850
+00befa17 sub    esp, 4
+00befa1a mov    eax, 0xffffff
+00befa1f add    eax, dword ptr [0x19e8a94]
+00befa25 test   eax, 0xfffffc
+00befa2a jne    0xbefa38
+00befa2c mov    dword ptr [esp], 0x19e8a88
+00befa33 call   0x403e10
+00befa38 mov    dword ptr [0x19e8a90], 0
+00befa42 mov    dword ptr [0x19e8a94], 5
+00befa4c mov    dword ptr [0x19e8a88], 0
+00befa56 mov    dword ptr [esp + 0x5b0], 0x5b
+00befa61 mov    eax, dword ptr [0x12d7a34]
+00befa66 lea    ecx, [esp + 0x548]
+00befa6d mov    dword ptr [esp + 0xc], ecx
+00befa71 mov    dword ptr [esp + 4], eax
+00befa75 mov    dword ptr [esp], esi
+00befa78 mov    dword ptr [esp + 8], 0x80000000
+00befa80 call   0xf42a40
+00befa85 mov    eax, 0xffffff
+00befa8a and    eax, dword ptr [esp + 0x554]
+00befa91 mov    ecx, 0x119c92f
+00befa96 cmp    eax, 1
+00befa99 jne    0xbefab0
+00befa9b mov    eax, dword ptr [esp + 0x548]
+00befaa2 test   eax, eax
+00befaa4 je     0xbefab0
+00befaa6 mov    ecx, dword ptr [eax]
+00befaa8 test   ecx, ecx
+00befaaa je     0xbefd83
+00befab0 mov    dword ptr [esp + 0x70], ecx
+00befab4 mov    dword ptr [esp], ecx
+00befab7 call   0x116b9c0
+00befabc mov    edi, eax
+00befabe lea    ecx, [edi + 1]
+00befac1 mov    edx, dword ptr [esp + 0x53c]
+00befac8 mov    eax, dword ptr [esp + 0x540]
+00befacf lea    esi, [edx - 1]
+00befad2 sub    esi, eax
+00befad4 cmp    esi, ecx
+00befad6 jge    0xbefb3b
+00befad8 test   edx, edx
+00befada cmove  edx, ecx
+00befadd lea    edx, [edx + edx*2]
+00befae0 mov    esi, edx
+00befae2 shr    esi, 0x1f
+00befae5 add    esi, edx
+00befae7 sar    esi, 1
+00befae9 add    eax, ecx
+00befaeb cmp    esi, eax
+00befaed jge    0xbefafb
+00befaef lea    eax, [eax + eax*2]
+00befaf2 mov    esi, eax
+00befaf4 shr    esi, 0x1f
+00befaf7 add    esi, eax
+00befaf9 sar    esi, 1
+00befafb mov    ebx, dword ptr [esp + 0x538]
+00befb02 mov    dword ptr [esp], esi
+00befb05 call   0xf19950
+00befb0a mov    dword ptr [esp + 0x538], eax
+00befb11 mov    ecx, dword ptr [esp + 0x53c]
+00befb18 mov    dword ptr [esp + 8], ecx
+00befb1c mov    dword ptr [esp + 4], ebx
+00befb20 mov    dword ptr [esp], eax
+00befb23 call   0x116b100
+00befb28 mov    dword ptr [esp + 0x53c], esi
+00befb2f test   ebx, ebx
+00befb31 je     0xbefb3b
+00befb33 mov    dword ptr [esp], ebx
+00befb36 call   0xf19990
+00befb3b mov    eax, dword ptr [esp + 0x538]
+00befb42 add    eax, dword ptr [esp + 0x540]
+00befb49 mov    ecx, dword ptr [esp + 0x70]
+00befb4d mov    dword ptr [esp + 4], ecx
+00befb51 mov    dword ptr [esp], eax
+00befb54 call   0x116b750
+00befb59 add    edi, dword ptr [esp + 0x540]
+00befb60 mov    dword ptr [esp + 0x540], edi
+00befb67 mov    dword ptr [esp], 0x12cecac   ; 'saves\\autosave'
+00befb6e call   0x116b9c0
+00befb73 mov    ebx, eax
+00befb75 lea    eax, [ebx + 1]
+00befb78 mov    ecx, dword ptr [esp + 0x53c]
+00befb7f lea    edx, [ecx - 1]
+00befb82 sub    edx, edi
+00befb84 cmp    edx, eax
+00befb86 jge    0xbefbeb
+00befb88 test   ecx, ecx
+00befb8a cmove  ecx, eax
+00befb8d lea    ecx, [ecx + ecx*2]
+00befb90 mov    esi, ecx
+00befb92 shr    esi, 0x1f
+00befb95 add    esi, ecx
+00befb97 sar    esi, 1
+00befb99 add    edi, eax
+00befb9b cmp    esi, edi
+00befb9d jge    0xbefbab
+00befb9f lea    eax, [edi + edi*2]
+00befba2 mov    esi, eax
+00befba4 shr    esi, 0x1f
+00befba7 add    esi, eax
+00befba9 sar    esi, 1
+00befbab mov    edi, dword ptr [esp + 0x538]
+00befbb2 mov    dword ptr [esp], esi
+00befbb5 call   0xf19950
+00befbba mov    dword ptr [esp + 0x538], eax
+00befbc1 mov    ecx, dword ptr [esp + 0x53c]
+00befbc8 mov    dword ptr [esp + 8], ecx
+00befbcc mov    dword ptr [esp + 4], edi
+00befbd0 mov    dword ptr [esp], eax
+00befbd3 call   0x116b100
+00befbd8 mov    dword ptr [esp + 0x53c], esi
+00befbdf test   edi, edi
+00befbe1 je     0xbefbeb
+00befbe3 mov    dword ptr [esp], edi
+00befbe6 call   0xf19990
+00befbeb mov    eax, dword ptr [esp + 0x538]
+00befbf2 add    eax, dword ptr [esp + 0x540]
+00befbf9 mov    dword ptr [esp], eax
+00befbfc mov    dword ptr [esp + 4], 0x12cecac   ; 'saves\\autosave'
+00befc04 call   0x116b750
+00befc09 add    ebx, dword ptr [esp + 0x540]
+00befc10 lea    eax, [esp + 0x540]
+00befc17 je     0xbefc20
+00befc19 mov    eax, dword ptr [esp + 0x538]
+00befc20 mov    dword ptr [esp + 0x540], 0
+00befc2b mov    dword ptr [esp + 4], eax
+00befc2f lea    esi, [esp + 0x120]
+00befc36 mov    dword ptr [esp], esi
+00befc39 call   0xf2dda0
+00befc3e mov    edi, dword ptr [ebp + 0xc]
+00befc41 lea    ebx, [esp + 0x320]
+00befc48 mov    dword ptr [esp + 0x11c], esi
+00befc4f mov    eax, dword ptr [0x12d98ac]
+00befc54 lea    ecx, [esp + 0x11c]
+00befc5b mov    dword ptr [esp + 0x14], ecx
+00befc5f mov    dword ptr [esp + 0x10], eax
+00befc63 lea    eax, [esp + 0x528]
+00befc6a mov    dword ptr [esp + 8], eax
+00befc6e mov    dword ptr [esp + 4], edi
+00befc72 mov    esi, dword ptr [ebp + 8]
+00befc75 mov    dword ptr [esp], esi
+00befc78 mov    dword ptr [esp + 0xc], 1
+00befc80 call   0xf2a8f0
+00befc85 test   dword ptr [eax + 0xc], 0xffffff
+00befc8c je     0xbefca8
+00befc8e mov    dword ptr [esp], eax
+00befc91 call   0xf1bbe0
+00befc96 fstp   qword ptr [esp + 0x90]
+00befc9d movsd  xmm0, qword ptr [esp + 0x90]
+00befca6 jmp    0xbefcac
+00befca8 movsd  xmm0, qword ptr [eax]
+00befcac ucomisd xmm0, qword ptr [0x119c380]
+00befcb4 jbe    0xbefcd2
+00befcb6 mov    dword ptr [esp + 4], edi
+00befcba mov    dword ptr [esp], esi
+00befcbd mov    dword ptr [esp + 8], 0xa
+00befcc5 call   0xf549a0
+00befcca test   eax, eax
+00befccc jle    0xbefd69
+00befcd2 mov    eax, 0xffffff
+00befcd7 add    eax, dword ptr [esp + 0x534]
+00befcde test   eax, 0xfffffc
+00befce3 jne    0xbefcf4
+00befce5 lea    eax, [esp + 0x528]
+00befcec mov    dword ptr [esp], eax
+00befcef call   0x403e10
+00befcf4 mov    dword ptr [esp + 0x530], 0
+00befcff mov    dword ptr [esp + 0x534], 5
+00befd0a mov    dword ptr [esp + 0x528], 0
+00befd15 mov    dword ptr [esp + 0x5b0], 0x5e
+00befd20 mov    edi, dword ptr [esi + 4]
+00befd23 test   edi, edi
+00befd25 je     0xbefd2f
+00befd27 add    edi, 0x1430
+00befd2d jmp    0xbefd42
+00befd2f mov    eax, dword ptr [esi]
+00befd31 mov    dword ptr [esp], 0x143
+00befd38 mov    ecx, esi
+00befd3a call   dword ptr [eax + 4]
+00befd3d sub    esp, 4
+00befd40 mov    edi, eax
+00befd42 mov    eax, 0xffffff
+00befd47 add    eax, dword ptr [edi + 0xc]
+00befd4a test   eax, 0xfffffc
+00befd4f jne    0xbefd59
+00befd51 mov    dword ptr [esp], edi
+00befd54 call   0x403e10
+00befd59 mov    dword ptr [edi + 0xc], 0
+00befd60 mov    dword ptr [edi + 4], 0
+00befd67 jmp    0xbefdc7
+00befd69 mov    dword ptr [esp + 0x5b0], 0x5c
+00befd74 mov    edi, dword ptr [esi + 4]
+00befd77 test   edi, edi
+00befd79 je     0xbefd8f
+00befd7b add    edi, 0x1430
+00befd81 jmp    0xbefda2
+00befd83 mov    edi, dword ptr [esp + 0x540]
+00befd8a jmp    0xbefb67
+00befd8f mov    eax, dword ptr [esi]
+00befd91 mov    dword ptr [esp], 0x143
+00befd98 mov    ecx, esi
+00befd9a call   dword ptr [eax + 4]
+00befd9d sub    esp, 4
+00befda0 mov    edi, eax
+00befda2 mov    eax, 0xffffff
+00befda7 add    eax, dword ptr [edi + 0xc]
+00befdaa test   eax, 0xfffffc
+00befdaf jne    0xbefdb9
+00befdb1 mov    dword ptr [esp], edi
+00befdb4 call   0x403e10
+00befdb9 mov    dword ptr [edi + 0xc], 0
+00befdc0 mov    dword ptr [edi + 4], 0x3ff00000
+00befdc7 mov    dword ptr [edi], 0
+00befdcd mov    dword ptr [esp + 0x5b0], 0x61
+00befdd8 mov    eax, dword ptr [esi + 4]
+00befddb test   eax, eax
+00befddd je     0xbefde6
+00befddf add    eax, 0x57b0
+00befde4 jmp    0xbefdf7
+00befde6 mov    eax, dword ptr [esi]
+00befde8 mov    dword ptr [esp], 0x57b
+00befdef mov    ecx, esi
+00befdf1 call   dword ptr [eax + 4]
+00befdf4 sub    esp, 4
+00befdf7 test   dword ptr [eax + 0xc], 0xffffff
+00befdfe je     0xbefe1a
+00befe00 mov    dword ptr [esp], eax
+00befe03 call   0xf1bbe0
+00befe08 fstp   qword ptr [esp + 0x88]
+00befe0f movsd  xmm0, qword ptr [esp + 0x88]
+00befe18 jmp    0xbefe1e
+00befe1a movsd  xmm0, qword ptr [eax]
+00befe1e cvttsd2si eax, xmm0
+00befe22 test   eax, eax
+00befe24 jg     0xbefe78
+00befe26 mov    eax, dword ptr [esi + 4]
+00befe29 test   eax, eax
+00befe2b je     0xbefe34
+00befe2d add    eax, 0x57e0
+00befe32 jmp    0xbefe45
+00befe34 mov    eax, dword ptr [esi]
+00befe36 mov    dword ptr [esp], 0x57e
+00befe3d mov    ecx, esi
+00befe3f call   dword ptr [eax + 4]
+00befe42 sub    esp, 4
+00befe45 test   dword ptr [eax + 0xc], 0xffffff
+00befe4c je     0xbefe68
+00befe4e mov    dword ptr [esp], eax
+00befe51 call   0xf1bbe0
+00befe56 fstp   qword ptr [esp + 0x80]
+00befe5d movsd  xmm0, qword ptr [esp + 0x80]
+00befe66 jmp    0xbefe6c
+00befe68 movsd  xmm0, qword ptr [eax]
+00befe6c cvttsd2si eax, xmm0
+00befe70 test   eax, eax
+00befe72 jle    0xbf0107
+00befe78 mov    dword ptr [esp + 0x5b0], 0x62
+00befe83 mov    eax, dword ptr [0x12d7a34]
+00befe88 lea    ecx, [esp + 0x548]
+00befe8f mov    dword ptr [esp + 0xc], ecx
+00befe93 mov    dword ptr [esp + 4], eax
+00befe97 mov    dword ptr [esp], esi
+00befe9a mov    dword ptr [esp + 8], 0x80000000
+00befea2 call   0xf42a40
+00befea7 mov    eax, 0xffffff
+00befeac and    eax, dword ptr [esp + 0x554]
+00befeb3 mov    ecx, 0x119c92f
+00befeb8 cmp    eax, 1
+00befebb jne    0xbefed2
+00befebd mov    eax, dword ptr [esp + 0x548]
+00befec4 test   eax, eax
+00befec6 je     0xbefed2
+00befec8 mov    ecx, dword ptr [eax]
+00befeca test   ecx, ecx
+00befecc je     0xbf05aa
+00befed2 mov    dword ptr [esp + 0x70], ecx
+00befed6 mov    dword ptr [esp], ecx
+00befed9 call   0x116b9c0
+00befede mov    edi, eax
+00befee0 lea    ecx, [edi + 1]
+00befee3 mov    edx, dword ptr [esp + 0x53c]
+00befeea mov    eax, dword ptr [esp + 0x540]
+00befef1 lea    esi, [edx - 1]
+00befef4 sub    esi, eax
+00befef6 cmp    esi, ecx
+00befef8 jge    0xbeff5d
+00befefa test   edx, edx
+00befefc cmove  edx, ecx
+00befeff lea    edx, [edx + edx*2]
+00beff02 mov    esi, edx
+00beff04 shr    esi, 0x1f
+00beff07 add    esi, edx
+00beff09 sar    esi, 1
+00beff0b add    eax, ecx
+00beff0d cmp    esi, eax
+00beff0f jge    0xbeff1d
+00beff11 lea    eax, [eax + eax*2]
+00beff14 mov    esi, eax
+00beff16 shr    esi, 0x1f
+00beff19 add    esi, eax
+00beff1b sar    esi, 1
+00beff1d mov    ebx, dword ptr [esp + 0x538]
+00beff24 mov    dword ptr [esp], esi
+00beff27 call   0xf19950
+00beff2c mov    dword ptr [esp + 0x538], eax
+00beff33 mov    ecx, dword ptr [esp + 0x53c]
+00beff3a mov    dword ptr [esp + 8], ecx
+00beff3e mov    dword ptr [esp + 4], ebx
+00beff42 mov    dword ptr [esp], eax
+00beff45 call   0x116b100
+00beff4a mov    dword ptr [esp + 0x53c], esi
+00beff51 test   ebx, ebx
+00beff53 je     0xbeff5d
+00beff55 mov    dword ptr [esp], ebx
+00beff58 call   0xf19990
+00beff5d mov    eax, dword ptr [esp + 0x538]
+00beff64 add    eax, dword ptr [esp + 0x540]
+00beff6b mov    ecx, dword ptr [esp + 0x70]
+00beff6f mov    dword ptr [esp + 4], ecx
+00beff73 mov    dword ptr [esp], eax
+00beff76 call   0x116b750
+00beff7b add    edi, dword ptr [esp + 0x540]
+00beff82 mov    dword ptr [esp + 0x540], edi
+00beff89 mov    esi, dword ptr [ebp + 8]
+00beff8c mov    dword ptr [esp], 0x12cecac   ; 'saves\\autosave'
+00beff93 call   0x116b9c0
+00beff98 mov    ebx, eax
+00beff9a lea    eax, [ebx + 1]
+00beff9d mov    ecx, dword ptr [esp + 0x53c]
+00beffa4 lea    edx, [ecx - 1]
+00beffa7 sub    edx, edi
+00beffa9 cmp    edx, eax
+00beffab jge    0xbf0013
+00beffad test   ecx, ecx
+00beffaf cmove  ecx, eax
+00beffb2 lea    ecx, [ecx + ecx*2]
+00beffb5 mov    esi, ecx
+00beffb7 shr    esi, 0x1f
+00beffba add    esi, ecx
+00beffbc sar    esi, 1
+00beffbe add    edi, eax
+00beffc0 cmp    esi, edi
+00beffc2 jge    0xbeffd0
+00beffc4 lea    eax, [edi + edi*2]
+00beffc7 mov    esi, eax
+00beffc9 shr    esi, 0x1f
+00beffcc add    esi, eax
+00beffce sar    esi, 1
+00beffd0 mov    edi, dword ptr [esp + 0x538]
+00beffd7 mov    dword ptr [esp], esi
+00beffda call   0xf19950
+00beffdf mov    dword ptr [esp + 0x538], eax
+00beffe6 mov    ecx, dword ptr [esp + 0x53c]
+00beffed mov    dword ptr [esp + 8], ecx
+00befff1 mov    dword ptr [esp + 4], edi
+00befff5 mov    dword ptr [esp], eax
+00befff8 call   0x116b100
+00befffd mov    dword ptr [esp + 0x53c], esi
+00bf0004 test   edi, edi
+00bf0006 mov    esi, dword ptr [ebp + 8]
+00bf0009 je     0xbf0013
+00bf000b mov    dword ptr [esp], edi
+00bf000e call   0xf19990
+00bf0013 mov    eax, dword ptr [esp + 0x538]
+00bf001a add    eax, dword ptr [esp + 0x540]
+00bf0021 mov    dword ptr [esp], eax
+00bf0024 mov    dword ptr [esp + 4], 0x12cecac   ; 'saves\\autosave'
+00bf002c call   0x116b750
+00bf0031 add    ebx, dword ptr [esp + 0x540]
+00bf0038 je     0xbf0045
+00bf003a mov    eax, dword ptr [esp + 0x538]
+00bf0041 mov    dword ptr [esp + 0x7c], eax
+00bf0045 mov    dword ptr [esp + 0x540], 0
+00bf0050 mov    eax, dword ptr [esp + 0x7c]
+00bf0054 mov    dword ptr [esp + 4], eax
+00bf0058 lea    edi, [esp + 0x108]
+00bf005f mov    dword ptr [esp], edi
+00bf0062 call   0xf2dda0
+00bf0067 mov    edx, dword ptr [ebp + 0xc]
+00bf006a lea    ebx, [esp + 0x320]
+00bf0071 mov    dword ptr [esp + 0x104], edi
+00bf0078 mov    eax, dword ptr [0x12d9cb4]
+00bf007d lea    ecx, [esp + 0x104]
+00bf0084 mov    dword ptr [esp + 0x14], ecx
+00bf0088 mov    dword ptr [esp + 0x10], eax
+00bf008c lea    eax, [esp + 0x528]
+00bf0093 mov    dword ptr [esp + 8], eax
+00bf0097 mov    dword ptr [esp + 4], edx
+00bf009b mov    dword ptr [esp], esi
+00bf009e mov    dword ptr [esp + 0xc], 1
+00bf00a6 call   0xf2a8f0
+00bf00ab mov    esi, 0xffffff
+00bf00b0 mov    eax, dword ptr [esp + 0x534]
+00bf00b7 add    eax, esi
+00bf00b9 test   eax, 0xfffffc
+00bf00be jne    0xbf00cf
+00bf00c0 lea    eax, [esp + 0x528]
+00bf00c7 mov    dword ptr [esp], eax
+00bf00ca call   0x403e10
+00bf00cf mov    dword ptr [esp + 0x530], 0
+00bf00da mov    dword ptr [esp + 0x534], 5
+00bf00e5 mov    dword ptr [esp + 0x528], 0
+00bf00f0 add    esi, dword ptr [esp + 0x114]
+00bf00f7 test   esi, 0xfffffc
+00bf00fd jne    0xbf0107
+00bf00ff mov    dword ptr [esp], edi
+00bf0102 call   0x403e10
+00bf0107 mov    esi, 0xffffff
+00bf010c mov    eax, dword ptr [esp + 0x12c]
+00bf0113 add    eax, esi
+00bf0115 test   eax, 0xfffffc
+00bf011a jne    0xbf012b
+00bf011c lea    eax, [esp + 0x120]
+00bf0123 mov    dword ptr [esp], eax
+00bf0126 call   0x403e10
+00bf012b add    esi, dword ptr [esp + 0x14c]
+00bf0132 test   esi, 0xfffffc
+00bf0138 lea    edi, [esp + 0x350]
+00bf013f jne    0xbf0150
+00bf0141 lea    eax, [esp + 0x140]
+00bf0148 mov    dword ptr [esp], eax
+00bf014b call   0x403e10
+00bf0150 mov    esi, 0xffffff
+00bf0155 mov    eax, dword ptr [esp + 0x15c]
+00bf015c add    eax, esi
+00bf015e test   eax, 0xfffffc
+00bf0163 jne    0xbf0174
+00bf0165 lea    eax, [esp + 0x150]
+00bf016c mov    dword ptr [esp], eax
+00bf016f call   0x403e10
+00bf0174 add    esi, dword ptr [esp + 0x17c]
+00bf017b test   esi, 0xfffffc
+00bf0181 jne    0xbf0192
+00bf0183 lea    eax, [esp + 0x170]
+00bf018a mov    dword ptr [esp], eax
+00bf018d call   0x403e10
+00bf0192 mov    esi, 0xffffff
+00bf0197 mov    eax, dword ptr [esp + 0x18c]
+00bf019e add    eax, esi
+00bf01a0 test   eax, 0xfffffc
+00bf01a5 jne    0xbf01b6
+00bf01a7 lea    eax, [esp + 0x180]
+00bf01ae mov    dword ptr [esp], eax
+00bf01b1 call   0x403e10
+00bf01b6 add    esi, dword ptr [esp + 0x1ac]
+00bf01bd test   esi, 0xfffffc
+00bf01c3 jne    0xbf01d4
+00bf01c5 lea    eax, [esp + 0x1a0]
+00bf01cc mov    dword ptr [esp], eax
+00bf01cf call   0x403e10
+00bf01d4 mov    esi, 0xffffff
+00bf01d9 mov    eax, dword ptr [esp + 0x1bc]
+00bf01e0 add    eax, esi
+00bf01e2 test   eax, 0xfffffc
+00bf01e7 jne    0xbf01f8
+00bf01e9 lea    eax, [esp + 0x1b0]
+00bf01f0 mov    dword ptr [esp], eax
+00bf01f3 call   0x403e10
+00bf01f8 add    esi, dword ptr [esp + 0x1dc]
+00bf01ff test   esi, 0xfffffc
+00bf0205 jne    0xbf0216
+00bf0207 lea    eax, [esp + 0x1d0]
+00bf020e mov    dword ptr [esp], eax
+00bf0211 call   0x403e10
+00bf0216 mov    esi, 0xffffff
+00bf021b mov    eax, dword ptr [esp + 0x1ec]
+00bf0222 add    eax, esi
+00bf0224 test   eax, 0xfffffc
+00bf0229 jne    0xbf023a
+00bf022b lea    eax, [esp + 0x1e0]
+00bf0232 mov    dword ptr [esp], eax
+00bf0235 call   0x403e10
+00bf023a add    esi, dword ptr [esp + 0x20c]
+00bf0241 test   esi, 0xfffffc
+00bf0247 jne    0xbf0258
+00bf0249 lea    eax, [esp + 0x200]
+00bf0250 mov    dword ptr [esp], eax
+00bf0253 call   0x403e10
+00bf0258 mov    esi, 0xffffff
+00bf025d mov    eax, dword ptr [esp + 0x21c]
+00bf0264 add    eax, esi
+00bf0266 test   eax, 0xfffffc
+00bf026b jne    0xbf027c
+00bf026d lea    eax, [esp + 0x210]
+00bf0274 mov    dword ptr [esp], eax
+00bf0277 call   0x403e10
+00bf027c add    esi, dword ptr [esp + 0x23c]
+00bf0283 test   esi, 0xfffffc
+00bf0289 jne    0xbf029a
+00bf028b lea    eax, [esp + 0x230]
+00bf0292 mov    dword ptr [esp], eax
+00bf0295 call   0x403e10
+00bf029a mov    esi, 0xffffff
+00bf029f mov    eax, dword ptr [esp + 0x24c]
+00bf02a6 add    eax, esi
+00bf02a8 test   eax, 0xfffffc
+00bf02ad jne    0xbf02be
+00bf02af lea    eax, [esp + 0x240]
+00bf02b6 mov    dword ptr [esp], eax
+00bf02b9 call   0x403e10
+00bf02be add    esi, dword ptr [esp + 0x26c]
+00bf02c5 test   esi, 0xfffffc
+00bf02cb jne    0xbf02dc
+00bf02cd lea    eax, [esp + 0x260]
+00bf02d4 mov    dword ptr [esp], eax
+00bf02d7 call   0x403e10
+00bf02dc mov    esi, 0xffffff
+00bf02e1 mov    eax, dword ptr [esp + 0x27c]
+00bf02e8 add    eax, esi
+00bf02ea test   eax, 0xfffffc
+00bf02ef jne    0xbf0300
+00bf02f1 lea    eax, [esp + 0x270]
+00bf02f8 mov    dword ptr [esp], eax
+00bf02fb call   0x403e10
+00bf0300 add    esi, dword ptr [esp + 0x29c]
+00bf0307 test   esi, 0xfffffc
+00bf030d jne    0xbf031e
+00bf030f lea    eax, [esp + 0x290]
+00bf0316 mov    dword ptr [esp], eax
+00bf0319 call   0x403e10
+00bf031e mov    esi, 0xffffff
+00bf0323 mov    eax, dword ptr [esp + 0x2ac]
+00bf032a add    eax, esi
+00bf032c test   eax, 0xfffffc
+00bf0331 jne    0xbf0342
+00bf0333 lea    eax, [esp + 0x2a0]
+00bf033a mov    dword ptr [esp], eax
+00bf033d call   0x403e10
+00bf0342 add    esi, dword ptr [esp + 0x2cc]
+00bf0349 test   esi, 0xfffffc
+00bf034f jne    0xbf0360
+00bf0351 lea    eax, [esp + 0x2c0]
+00bf0358 mov    dword ptr [esp], eax
+00bf035b call   0x403e10
+00bf0360 mov    esi, 0xffffff
+00bf0365 mov    eax, dword ptr [esp + 0x2dc]
+00bf036c add    eax, esi
+00bf036e test   eax, 0xfffffc
+00bf0373 jne    0xbf0384
+00bf0375 lea    eax, [esp + 0x2d0]
+00bf037c mov    dword ptr [esp], eax
+00bf037f call   0x403e10
+00bf0384 add    esi, dword ptr [esp + 0x2fc]
+00bf038b test   esi, 0xfffffc
+00bf0391 jne    0xbf03a2
+00bf0393 lea    eax, [esp + 0x2f0]
+00bf039a mov    dword ptr [esp], eax
+00bf039d call   0x403e10
+00bf03a2 mov    esi, 0xffffff
+00bf03a7 mov    eax, dword ptr [esp + 0x30c]
+00bf03ae add    eax, esi
+00bf03b0 test   eax, 0xfffffc
+00bf03b5 jne    0xbf03c6
+00bf03b7 lea    eax, [esp + 0x300]
+00bf03be mov    dword ptr [esp], eax
+00bf03c1 call   0x403e10
+00bf03c6 add    esi, dword ptr [esp + 0x32c]
+00bf03cd test   esi, 0xfffffc
+00bf03d3 jne    0xbf03dd
+00bf03d5 mov    dword ptr [esp], ebx
+00bf03d8 call   0x403e10
+00bf03dd mov    esi, 0xffffff
+00bf03e2 mov    eax, dword ptr [esp + 0x33c]
+00bf03e9 add    eax, esi
+00bf03eb test   eax, 0xfffffc
+00bf03f0 jne    0xbf0401
+00bf03f2 lea    eax, [esp + 0x330]
+00bf03f9 mov    dword ptr [esp], eax
+00bf03fc call   0x403e10
+00bf0401 add    esi, dword ptr [esp + 0x35c]
+00bf0408 test   esi, 0xfffffc
+00bf040e jne    0xbf0418
+00bf0410 mov    dword ptr [esp], edi
+00bf0413 call   0x403e10
+00bf0418 mov    esi, 0xffffff
+00bf041d mov    eax, dword ptr [esp + 0x36c]
+00bf0424 add    eax, esi
+00bf0426 test   eax, 0xfffffc
+00bf042b jne    0xbf043c
+00bf042d lea    eax, [esp + 0x360]
+00bf0434 mov    dword ptr [esp], eax
+00bf0437 call   0x403e10
+00bf043c add    esi, dword ptr [esp + 0x514]
+00bf0443 test   esi, 0xfffffc
+00bf0449 jne    0xbf045a
+00bf044b lea    eax, [esp + 0x508]
+00bf0452 mov    dword ptr [esp], eax
+00bf0455 call   0x403e10
+00bf045a mov    esi, 0xffffff
+00bf045f mov    eax, dword ptr [esp + 0x524]
+00bf0466 add    eax, esi
+00bf0468 test   eax, 0xfffffc
+00bf046d jne    0xbf047e
+00bf046f lea    eax, [esp + 0x518]
+00bf0476 mov    dword ptr [esp], eax
+00bf0479 call   0x403e10
+00bf047e add    esi, dword ptr [esp + 0x534]
+00bf0485 test   esi, 0xfffffc
+00bf048b jne    0xbf049c
+00bf048d lea    eax, [esp + 0x528]
+00bf0494 mov    dword ptr [esp], eax
+00bf0497 call   0x403e10
+00bf049c mov    eax, dword ptr [esp + 0x538]
+00bf04a3 test   eax, eax
+00bf04a5 je     0xbf04d0
+00bf04a7 mov    dword ptr [esp], eax
+00bf04aa call   0xf19990
+00bf04af mov    dword ptr [esp + 0x538], 0
+00bf04ba mov    dword ptr [esp + 0x53c], 0
+00bf04c5 mov    dword ptr [esp + 0x540], 0
+00bf04d0 mov    esi, 0xffffff
+00bf04d5 mov    eax, dword ptr [esp + 0x554]
+00bf04dc add    eax, esi
+00bf04de test   eax, 0xfffffc
+00bf04e3 jne    0xbf04f4
+00bf04e5 lea    eax, [esp + 0x548]
+00bf04ec mov    dword ptr [esp], eax
+00bf04ef call   0x403e10
+00bf04f4 add    esi, dword ptr [esp + 0x564]
+00bf04fb test   esi, 0xfffffc
+00bf0501 jne    0xbf0512
+00bf0503 lea    eax, [esp + 0x558]
+00bf050a mov    dword ptr [esp], eax
+00bf050d call   0x403e10
+00bf0512 mov    esi, 0xffffff
+00bf0517 mov    eax, dword ptr [esp + 0x574]
+00bf051e add    eax, esi
+00bf0520 test   eax, 0xfffffc
+00bf0525 jne    0xbf0536
+00bf0527 lea    eax, [esp + 0x568]
+00bf052e mov    dword ptr [esp], eax
+00bf0531 call   0x403e10
+00bf0536 add    esi, dword ptr [esp + 0x584]
+00bf053d test   esi, 0xfffffc
+00bf0543 jne    0xbf0554
+00bf0545 lea    eax, [esp + 0x578]
+00bf054c mov    dword ptr [esp], eax
+00bf054f call   0x403e10
+00bf0554 mov    esi, 0xffffff
+00bf0559 mov    eax, dword ptr [esp + 0x594]
+00bf0560 add    eax, esi
+00bf0562 test   eax, 0xfffffc
+00bf0567 jne    0xbf0578
+00bf0569 lea    eax, [esp + 0x588]
+00bf0570 mov    dword ptr [esp], eax
+00bf0573 call   0x403e10
+00bf0578 add    esi, dword ptr [esp + 0x5a4]
+00bf057f test   esi, 0xfffffc
+00bf0585 jne    0xbf0596
+00bf0587 lea    eax, [esp + 0x598]
+00bf058e mov    dword ptr [esp], eax
+00bf0591 call   0x403e10
+00bf0596 mov    eax, dword ptr [esp + 0x5a8]
+00bf059d mov    dword ptr [0x19ebaf8], eax
+00bf05a2 lea    esp, [ebp - 0xc]
+00bf05a5 pop    esi
+00bf05a6 pop    edi
+00bf05a7 pop    ebx
+00bf05a8 pop    ebp
+00bf05a9 ret    
+00bf05aa mov    edi, dword ptr [esp + 0x540]
+00bf05b1 jmp    0xbeff8c
+00bf05b6 nop    word ptr cs:[eax + eax]
+00bf05c0 push   ebp
+00bf05c1 mov    ebp, esp
+00bf05c3 push   eax
+00bf05c4 mov    dword ptr [0x19e8a94], 5
+00bf05ce mov    dword ptr [0x19e8a88], 0
+00bf05d8 mov    dword ptr [esp], 0xbecfa0
+00bf05df call   0x116b973
+00bf05e4 add    esp, 4
+00bf05e7 pop    ebp
+00bf05e8 ret    
+00bf05e9 int3   

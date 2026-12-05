@@ -1,0 +1,43 @@
+timeout 200
+load autosave
+wait 120
+unpause
+wait 30
+getstr miscast gui x
+getstr 施法失败 announce 施法失败
+getstr miscast announce 施法失败
+magic 70 2
+nocd 1
+rat 50
+rat 50
+rat 50
+rat 50
+castq 196
+wait 20
+castq 312
+wait 20
+castq 312
+wait 40
+castq 312
+wait 60
+castq 196
+castq 312
+wait 30
+castq 336
+castq 196
+wait 40
+castq 312
+castq 314
+wait 60
+castq 196
+castq 322
+castq 329
+castq 331
+castq 310
+wait 90
+castq 196
+castq 196
+castq 196
+wait 200
+shot stress.png
+quit

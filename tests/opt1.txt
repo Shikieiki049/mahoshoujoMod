@@ -1,0 +1,9 @@
+timeout 90
+menulog 399 1162 1165 1166 1169 978
+wait 300
+mouse 1066 404
+wait 20
+click 1066 404
+wait 60
+shot opt1.png
+quit

@@ -1,0 +1,18 @@
+timeout 150
+load
+wait 60
+unpause
+setheld 133
+wait 60
+unpause
+wait 30
+click 400 300
+wait 60
+unpause
+wait 30
+click 400 300
+wait 60
+unpause
+wait 200
+shot wpn3.png
+quit

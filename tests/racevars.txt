@@ -1,0 +1,7 @@
+timeout 40
+wait 200
+gvar 158
+gvar 161
+gvar 163
+garr 163
+quit

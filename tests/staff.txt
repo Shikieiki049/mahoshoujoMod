@@ -1,0 +1,14 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+magic
+setvar 698 40
+expend 10 3
+magiclog
+setvar 698 40
+expend 10 -1
+wait 120
+magiclog
+quit

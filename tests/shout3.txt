@@ -1,0 +1,16 @@
+timeout 90
+load
+wait 60
+unpause
+dumparr 698
+callv gml_Script_ShoutIncantation P -4 194 1
+wait 70
+dumparr 698
+callv gml_Script_ShoutIncantation P -4 194 1
+wait 70
+dumparr 698
+dumparr 1016
+callv gml_Script_ShoutIncantation P -4 194 1
+wait 70
+dumparr 698
+quit

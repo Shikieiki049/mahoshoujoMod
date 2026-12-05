@@ -1,0 +1,11 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+dumparr 485
+shot rs0.png
+setvar 1496 28
+wait 30
+shot rs1.png
+quit

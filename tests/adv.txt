@@ -1,0 +1,46 @@
+timeout 150
+load autosave
+wait 120
+unpause
+wait 30
+desc 196
+classslot 114 3
+setrank 114 0 2
+setrank 114 1 2
+setrank 114 2 1
+wait 30
+dumparr 485
+desc 196
+desc 194
+desc 195
+desc 336
+nocd 1
+rat 5000
+wait 10
+castq 338
+wait 5
+castq 336
+wait 60
+castq 196
+wait 200
+shot adv1.png
+castq 338
+wait 5
+classslot 119 3
+setrank 119 0 2
+setrank 119 1 2
+setrank 119 2 1
+wait 30
+desc 312
+desc 313
+desc 339
+rat 5000
+wait 10
+castq 341
+wait 5
+castq 339
+wait 60
+shot adv2.png
+castq 341
+wait 10
+quit

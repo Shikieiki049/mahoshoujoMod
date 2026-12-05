@@ -1,0 +1,9 @@
+timeout 90
+load autosave
+wait 120
+unpause
+classrank 63 1
+classrank 63 0
+setvar 698 0
+classrank 63 1
+quit

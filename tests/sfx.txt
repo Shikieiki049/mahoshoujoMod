@@ -1,0 +1,21 @@
+timeout 120
+load
+wait 60
+unpause
+gvar 179
+gvar 180
+nocd 1
+rathp 5000
+setvar 705 200
+cast 194
+wait 60
+unpause
+cast 314
+wait 120
+unpause
+cast 310
+wait 90
+muted
+sfx transform
+wait 30
+quit

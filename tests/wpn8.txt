@@ -1,0 +1,40 @@
+timeout 200
+load
+wait 60
+unpause
+ratspot 2
+aimrat 1
+rat 5000
+rat 5000
+wait 10
+unpause
+mark bardiche
+setheld 309
+wait 10
+unpause
+wpnhit 10
+wait 10
+ratlog bardiche
+mark goddess bow
+wpnform 1 1
+setheld 307
+wait 40
+unpause
+wpnhit 10
+wait 20
+ratlog bow goddess
+mark dark bow
+wpnform 1 2
+wait 40
+unpause
+wpnhit 100
+wait 10
+mark rose
+wpnform 1 0
+wait 40
+unpause
+wpnhit 10
+wait 3
+shot wpn8.png
+wpnlog
+quit

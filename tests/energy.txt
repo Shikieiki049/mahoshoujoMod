@@ -1,0 +1,11 @@
+# 多重施放的能量消耗应与单次施放相同（不带目标施法才会走扣能量的分支）
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+notarget 1
+cast 303
+cast 306
+cast 312
+quit

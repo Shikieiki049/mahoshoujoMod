@@ -1,0 +1,23 @@
+timeout 90
+load
+wait 60
+magic 0 9
+var 705
+setvar 698 60
+wait 2
+var 698
+expend 16.88 -1
+var 698
+wait 1
+var 698
+wait 10
+var 698
+wait 60
+var 698
+magiclog
+wait 5
+expend 5 -1
+wait 30
+var 698
+magiclog
+quit

@@ -1,0 +1,22 @@
+timeout 200
+load
+wait 60
+unpause
+nocd 1
+rathp 5000
+rank 1
+aimrat 1
+setvar 705 200
+ratspot 2
+world
+cast 195
+wait 200
+unpause
+ratgone
+setvar 705 200
+ratspot 1
+cast 195
+wait 200
+unpause
+ratgone
+quit

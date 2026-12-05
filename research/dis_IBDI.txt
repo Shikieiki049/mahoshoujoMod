@@ -1,0 +1,188 @@
+008b5700 push   ebp
+008b5701 mov    ebp, esp
+008b5703 push   ebx
+008b5704 push   edi
+008b5705 push   esi
+008b5706 and    esp, 0xfffffff8
+008b570c mov    eax, 0x8038
+008b5711 call   0x116b990
+008b5716 mov    ebx, dword ptr [ebp + 0x18]
+008b5719 mov    edi, dword ptr [ebp + 0x10]
+008b571c mov    dword ptr [esp + 0x802c], 0x11aa59c   ; 'gml_Script_InfoBoxDraw_Item'
+008b5727 mov    dword ptr [esp + 0x8030], 0
+008b5732 mov    eax, dword ptr [0x19ebaf8]
+008b5737 mov    dword ptr [esp + 0x8028], eax
+008b573e lea    eax, [esp + 0x8028]
+008b5745 mov    dword ptr [0x19ebaf8], eax
+008b574a mov    dword ptr [esp + 0x8024], 5
+008b5755 mov    dword ptr [esp + 0x8018], 0
+008b5760 mov    dword ptr [esp + 0x8014], 5
+008b576b mov    dword ptr [esp + 0x8008], 0
+008b5776 mov    dword ptr [esp + 0x8004], 5
+008b5781 mov    dword ptr [esp + 0x7ff8], 0
+008b578c mov    dword ptr [esp + 0x7ff4], 5
+008b5797 mov    dword ptr [esp + 0x7fe8], 0
+008b57a2 mov    dword ptr [esp + 0x7fe4], 5
+008b57ad mov    dword ptr [esp + 0x7fd8], 0
+008b57b8 mov    ecx, dword ptr [0x19ec950]
+008b57be mov    eax, dword ptr [ecx + 4]
+008b57c1 test   eax, eax
+008b57c3 je     0x8b57d3
+008b57c5 add    eax, 0x4e0   ; var:Item_Data
+008b57ca mov    dword ptr [esp + 0xa4], eax
+008b57d1 jmp    0x8b57ef
+008b57d3 mov    eax, dword ptr [ecx]
+008b57d5 mov    dword ptr [esp], 0x4e   ; var:Item_Data
+008b57dc call   dword ptr [eax + 4]
+008b57df sub    esp, 4
+008b57e2 mov    dword ptr [esp + 0xa4], eax
+008b57e9 mov    ecx, dword ptr [0x19ec950]
+008b57ef mov    dword ptr [esp + 0x7fd4], 5
+008b57fa mov    dword ptr [esp + 0x7fc8], 0
+008b5805 mov    dword ptr [esp + 0x7fc4], 5
+008b5810 mov    dword ptr [esp + 0x7fb8], 0
+008b581b mov    dword ptr [esp + 0x7fb4], 5
+008b5826 mov    dword ptr [esp + 0x7fa8], 0
+008b5831 mov    eax, dword ptr [ecx + 4]
+008b5834 test   eax, eax
+008b5836 je     0x8b5846
+008b5838 add    eax, 0x490   ; var:IdentifiedItem
+008b583d mov    dword ptr [esp + 0x98], eax
+008b5844 jmp    0x8b5862
+008b5846 mov    eax, dword ptr [ecx]
+008b5848 mov    dword ptr [esp], 0x49   ; var:IdentifiedItem
+008b584f call   dword ptr [eax + 4]
+008b5852 sub    esp, 4
+008b5855 mov    dword ptr [esp + 0x98], eax
+008b585c mov    ecx, dword ptr [0x19ec950]
+008b5862 mov    dword ptr [esp + 0x7fa4], 5
+008b586d mov    dword ptr [esp + 0x7f98], 0
+008b5878 mov    eax, dword ptr [ecx + 4]
+008b587b test   eax, eax
+008b587d je     0x8b588d
+008b587f add    eax, 0xbc0   ; var:ThickFont
+008b5884 mov    dword ptr [esp + 0x90], eax
+008b588b jmp    0x8b58a9
+008b588d mov    eax, dword ptr [ecx]
+008b588f mov    dword ptr [esp], 0xbc   ; var:ThickFont
+008b5896 call   dword ptr [eax + 4]
+008b5899 sub    esp, 4
+008b589c mov    dword ptr [esp + 0x90], eax
+008b58a3 mov    ecx, dword ptr [0x19ec950]
+008b58a9 mov    dword ptr [esp + 0x7f94], 5
+008b58b4 mov    dword ptr [esp + 0x7f88], 0
+008b58bf mov    dword ptr [esp + 0x7f84], 5
+008b58ca mov    dword ptr [esp + 0x7f78], 0
+008b58d5 mov    dword ptr [esp + 0x7f74], 5
+008b58e0 mov    dword ptr [esp + 0x7f68], 0
+008b58eb mov    dword ptr [esp + 0x7f64], 5
+008b58f6 mov    dword ptr [esp + 0x7f58], 0
+008b5901 mov    dword ptr [esp + 0x7f54], 5
+008b590c mov    dword ptr [esp + 0x7f48], 0
+008b5917 mov    dword ptr [esp + 0x7f44], 5
+008b5922 mov    dword ptr [esp + 0x7f38], 0
+008b592d mov    dword ptr [esp + 0x7f34], 5
+008b5938 mov    dword ptr [esp + 0x7f28], 0
+008b5943 mov    dword ptr [esp + 0x7f24], 5
+008b594e mov    dword ptr [esp + 0x7f18], 0
+008b5959 mov    eax, dword ptr [ecx + 4]
+008b595c test   eax, eax
+008b595e je     0x8b596e
+008b5960 add    eax, 0x9f0   ; var:Prefix_Data
+008b5965 mov    dword ptr [esp + 0xa8], eax
+008b596c jmp    0x8b598a
+008b596e mov    eax, dword ptr [ecx]
+008b5970 mov    dword ptr [esp], 0x9f   ; var:Prefix_Data
+008b5977 call   dword ptr [eax + 4]
+008b597a sub    esp, 4
+008b597d mov    dword ptr [esp + 0xa8], eax
+008b5984 mov    ecx, dword ptr [0x19ec950]
+008b598a mov    dword ptr [esp + 0x7f14], 5
+008b5995 mov    dword ptr [esp + 0x7f08], 0
+008b59a0 mov    dword ptr [esp + 0x7f04], 5
+008b59ab mov    dword ptr [esp + 0x7ef8], 0
+008b59b6 mov    eax, dword ptr [ecx + 4]
+008b59b9 test   eax, eax
+008b59bb je     0x8b59c4
+008b59bd add    eax, 0xbd0   ; var:ThinFont
+008b59c2 jmp    0x8b59d9
+008b59c4 mov    eax, dword ptr [ecx]
+008b59c6 mov    dword ptr [esp], 0xbd   ; var:ThinFont
+008b59cd call   dword ptr [eax + 4]
+008b59d0 sub    esp, 4
+008b59d3 mov    ecx, dword ptr [0x19ec950]
+008b59d9 mov    dword ptr [esp + 0x7ef4], 5
+008b59e4 mov    dword ptr [esp + 0x7ee8], 0
+008b59ef mov    dword ptr [esp + 0x7ee4], 5
+008b59fa mov    dword ptr [esp + 0x7ed8], 0
+008b5a05 mov    dword ptr [esp + 0x7ed4], 5
+008b5a10 mov    dword ptr [esp + 0x7ec8], 0
+008b5a1b mov    dword ptr [esp + 0x7ec4], 5
+008b5a26 mov    dword ptr [esp + 0x7eb8], 0
+008b5a31 mov    esi, dword ptr [ecx + 4]
+008b5a34 test   esi, esi
+008b5a36 je     0x8b5a40
+008b5a38 add    esi, 0xba0   ; var:StatName
+008b5a3e jmp    0x8b5a5d
+008b5a40 mov    esi, eax
+008b5a42 mov    eax, dword ptr [ecx]
+008b5a44 mov    dword ptr [esp], 0xba   ; var:StatName
+008b5a4b call   dword ptr [eax + 4]
+008b5a4e sub    esp, 4
+008b5a51 mov    edx, eax
+008b5a53 mov    ecx, dword ptr [0x19ec950]
+008b5a59 mov    eax, esi
+008b5a5b mov    esi, edx
+008b5a5d mov    dword ptr [esp + 0x7eb4], 5
+008b5a68 mov    dword ptr [esp + 0x7ea8], 0
+008b5a73 mov    dword ptr [esp + 0x7ea4], 5
+008b5a7e mov    dword ptr [esp + 0x7e98], 0
+008b5a89 mov    dword ptr [esp + 0x7e94], 5
+008b5a94 mov    dword ptr [esp + 0x7e88], 0
+008b5a9f mov    dword ptr [esp + 0x7e84], 5
+008b5aaa mov    dword ptr [esp + 0x7e78], 0
+008b5ab5 mov    dword ptr [esp + 0x7e74], 5
+008b5ac0 mov    dword ptr [esp + 0x7e68], 0
+008b5acb mov    dword ptr [esp + 0x7e64], 5
+008b5ad6 mov    dword ptr [esp + 0x7e58], 0
+008b5ae1 mov    dword ptr [esp + 0x7e54], 5
+008b5aec mov    dword ptr [esp + 0x7e48], 0
+008b5af7 mov    dword ptr [esp + 0x7e44], 5
+008b5b02 mov    dword ptr [esp + 0x7e38], 0
+008b5b0d mov    dword ptr [esp + 0x7e34], 5
+008b5b18 mov    dword ptr [esp + 0x7e28], 0
+008b5b23 mov    dword ptr [esp + 0x7e24], 5
+008b5b2e mov    dword ptr [esp + 0x7e18], 0
+008b5b39 mov    dword ptr [esp + 0x7e14], 5
+008b5b44 mov    dword ptr [esp + 0x7e08], 0
+008b5b4f mov    dword ptr [esp + 0x7e04], 5
+008b5b5a mov    dword ptr [esp + 0x7df8], 0
+008b5b65 mov    dword ptr [esp + 0x7df4], 5
+008b5b70 mov    dword ptr [esp + 0x7de8], 0
+008b5b7b mov    dword ptr [esp + 0x7de4], 5
+008b5b86 mov    dword ptr [esp + 0x7dd8], 0
+008b5b91 mov    dword ptr [esp + 0x7dd4], 5
+008b5b9c mov    dword ptr [esp + 0x7dc8], 0
+008b5ba7 mov    dword ptr [esp + 0x7dc4], 5
+008b5bb2 mov    dword ptr [esp + 0x7db8], 0
+008b5bbd mov    dword ptr [esp + 0x7db4], 5
+008b5bc8 mov    dword ptr [esp + 0x7da8], 0
+008b5bd3 mov    dword ptr [esp + 0x7da4], 5
+008b5bde mov    dword ptr [esp + 0x7d98], 0
+008b5be9 mov    dword ptr [esp + 0x7d94], 5
+008b5bf4 mov    dword ptr [esp + 0x7d88], 0
+008b5bff mov    dword ptr [esp + 0x7d84], 5
+008b5c0a mov    dword ptr [esp + 0x7d78], 0
+008b5c15 mov    dword ptr [esp + 0x7d74], 5
+008b5c20 mov    dword ptr [esp + 0x7d68], 0
+008b5c2b mov    edx, dword ptr [ecx + 4]
+008b5c2e test   edx, edx
+008b5c30 je     0x8b5c48
+008b5c32 mov    dword ptr [esp + 0x88], eax
+008b5c39 add    edx, 0x140   ; var:Ability_Data
+008b5c3f mov    dword ptr [esp + 0xac], edx
+Traceback (most recent call last):
+  File "C:\fz\claudemenu\DredgersMod\src\re\yydis.py", line 37, in <module>
+    for l in dis(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 4000): print(l)
+                                                                                ~~~~~^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u01c4' in position 30: illegal multibyte sequence

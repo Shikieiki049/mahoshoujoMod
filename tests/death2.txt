@@ -1,0 +1,15 @@
+timeout 120
+load
+wait 60
+trace 1
+nocd 1
+rat
+wait 20
+castq 194
+wait 20
+castq 195
+wait 15
+hurt 99999
+wait 300
+shot dd1.png
+quit

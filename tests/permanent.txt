@@ -1,0 +1,22 @@
+# Permanent witch: gauge fills while the Witch class is learned -> race changes, healing halves; gauge survives save/load
+timeout 300
+load autosave
+wait 120
+unpause
+wait 30
+ownwitch 1
+setvar 861 60
+cast 307
+magic 100 1
+magiclog
+castall 303 305
+magiclog
+shot perm.png
+mark heal while permanent
+setvar 861 60
+cast 307
+cast 308
+magiclog
+save dredmodtest
+wait 30
+quit

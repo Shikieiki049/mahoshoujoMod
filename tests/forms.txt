@@ -1,0 +1,26 @@
+# Witch / half-witch forms: every magical-girl spell in each form, plus Divine Buster from Divine Shooter spheres
+timeout 400
+load autosave
+wait 120
+unpause
+wait 30
+mark normal
+castall 303 313
+castall 194 196
+mark buster from spheres (rank 2)
+rank 2
+castq 194
+wait 8
+cast 195
+rank 1
+mark witch form
+magic 0 1
+castall 303 313
+castall 194 196
+shot witchform.png
+mark half-witch form
+magic 60 2
+castall 303 313
+castall 194 196
+magiclog
+quit

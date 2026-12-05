@@ -1,0 +1,12 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+gvar 44
+gvar 162
+gvar 44 3
+save dredmodtest
+wait 30
+gvar 44
+quit

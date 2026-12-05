@@ -1,0 +1,6 @@
+timeout 90
+wait 400
+click 1212 278
+wait 60
+shot m1.png
+quit

@@ -1,0 +1,20 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+stats
+setvar 698 40
+expend 10 3
+setvar 698 40
+expend 10 1
+setvar 698 40
+expend 10 0
+setvar 698 40
+expend 15 3
+setvar 698 5
+expend 10 3
+setvar 710 13
+setvar 698 40
+expend 10 3
+quit

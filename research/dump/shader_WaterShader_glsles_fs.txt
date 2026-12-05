@@ -1,0 +1,61 @@
+precision mediump float;
+#define LOWPREC lowp
+// Uniforms look like they're shared between vertex and fragment shaders in GLSL, so we have to be careful to avoid name clashes
+
+uniform sampler2D gm_BaseTexture;
+
+uniform bool gm_PS_FogEnabled;
+uniform vec4 gm_FogColour;
+uniform bool gm_AlphaTestEnabled;
+uniform float gm_AlphaRefValue;
+
+void DoAlphaTest(vec4 SrcColour)
+{
+	if (gm_AlphaTestEnabled)
+	{
+		if (SrcColour.a <= gm_AlphaRefValue)
+		{
+			discard;
+		}
+	}
+}
+
+void DoFog(inout vec4 SrcColour, float fogval)
+{
+	if (gm_PS_FogEnabled)
+	{
+		SrcColour = mix(SrcColour, gm_FogColour, clamp(fogval, 0.0, 1.0)); 
+	}
+}
+
+#define _YY_GLSLES_ 1
+//
+// Simple passthrough fragment shader
+//
+varying vec2 v_vTexcoord;
+varying vec4 v_vColour;
+const float blurWidth = 1.0/16.0;
+const float blurHeight = 1.0/16.0;
+
+uniform float ripple;
+uniform float wave;
+
+void main()
+{
+   float offset = blurHeight*ripple;
+   if(mod(v_vTexcoord.x*16.0+wave,4.0) <= 1.0){
+        offset = offset;
+   } else
+   if(mod(v_vTexcoord.x*16.0+wave,4.0) <= 2.0){
+        offset = 0.0;
+   } else
+   if(mod(v_vTexcoord.x*16.0+wave,4.0) <= 3.0){
+        offset = -offset;
+   } else {
+        offset = 0.0;
+   }
+   
+   vec4 col = texture2D(gm_BaseTexture, vec2(v_vTexcoord.x, v_vTexcoord.y+offset));
+   
+   gl_FragColor = col;
+}

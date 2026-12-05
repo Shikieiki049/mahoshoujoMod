@@ -1,0 +1,18 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 20
+cast 303
+cast 313
+wait 300
+mouse 791 28
+wait 30
+shot bui3.png
+cast 196
+wait 20
+shot bui4.png
+wait 200
+shot bui5.png
+status
+quit

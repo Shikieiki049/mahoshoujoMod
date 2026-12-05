@@ -1,0 +1,6 @@
+timeout 90
+load
+wait 200
+rat
+wait 60
+quit

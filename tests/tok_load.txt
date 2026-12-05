@@ -1,0 +1,8 @@
+timeout 120
+load dredmodtest
+wait 120
+unpause
+wait 30
+gvar 44
+gvar 162
+quit

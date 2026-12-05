@@ -1,0 +1,11 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 20
+castq 303
+rawcast Incantation_EnergyArmour 2
+wait 1560
+shot bui7.png
+status
+quit

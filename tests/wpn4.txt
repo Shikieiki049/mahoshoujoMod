@@ -1,0 +1,36 @@
+timeout 200
+load
+wait 60
+unpause
+wpnlog
+grow 78 306 0 60
+wpngive 0
+wpngive 2
+wait 30
+unpause
+setheld 306
+wait 30
+unpause
+wpnlog
+wait 300
+shot wpn4a.png
+click 400 300
+wait 20
+unpause
+click 300 360
+wait 20
+unpause
+setheld 308
+wait 10
+unpause
+wpnlog
+click 400 300
+wait 30
+unpause
+setheld 309
+wait 10
+unpause
+wpnlog
+wait 30
+shot wpn4b.png
+quit

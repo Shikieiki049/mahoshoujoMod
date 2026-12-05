@@ -1,0 +1,9 @@
+# 冒烟测试：读档 -> 取消暂停 -> 检查职业 -> 施放一次魔力弹 -> 退出
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+probe
+cast 303
+quit

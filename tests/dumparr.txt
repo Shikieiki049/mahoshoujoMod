@@ -1,0 +1,7 @@
+timeout 60
+load autosave
+wait 120
+dumparr 485
+dumparr 486
+dumparr 487
+quit

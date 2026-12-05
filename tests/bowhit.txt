@@ -1,0 +1,36 @@
+timeout 150
+load
+wait 60
+unpause
+ratspot 2
+aimrat 1
+rat 5000
+wait 10
+unpause
+setheld 307
+wpnform 1 0
+wait 40
+unpause
+click 700 360
+wait 20
+unpause
+click 700 360
+wait 30
+unpause
+click 700 360
+wait 20
+unpause
+click 700 360
+wait 30
+unpause
+click 700 360
+wait 20
+unpause
+click 700 360
+wait 4
+shot bow1.png
+wait 30
+unpause
+ratlog bow
+wpnlog
+quit

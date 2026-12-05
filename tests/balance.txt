@@ -1,0 +1,172 @@
+# 平衡表：开局属性（ENG 4 / INT 5，法力参数 = INT），普通形态，1 级与 2 级各施放一次，统计老鼠掉血
+timeout 400
+load autosave
+wait 120
+unpause
+wait 30
+magic 0 0
+nocd 1
+rathp 100000
+setvar 944 5
+setvar 710 4
+power 5
+stats
+classrank 63 1
+rank 1
+mark INT 5 ENG 4 rank 1
+cast 194
+wait 30
+cast 195
+wait 30
+cast 196
+wait 30
+cast 306
+wait 30
+cast 308
+wait 30
+cast 310
+wait 30
+cast 312
+wait 30
+cast 313
+wait 30
+cast 314
+wait 30
+cast 317
+wait 30
+cast 320
+wait 30
+cast 321
+wait 30
+cast 322
+wait 30
+cast 326
+wait 30
+cast 327
+wait 30
+cast 329
+wait 30
+cast 331
+wait 30
+cast 332
+wait 30
+rank 2
+mark INT 5 ENG 4 rank 2
+cast 194
+wait 30
+cast 195
+wait 30
+cast 196
+wait 30
+cast 306
+wait 30
+cast 308
+wait 30
+cast 310
+wait 30
+cast 312
+wait 30
+cast 313
+wait 30
+cast 314
+wait 30
+cast 317
+wait 30
+cast 320
+wait 30
+cast 321
+wait 30
+cast 322
+wait 30
+cast 326
+wait 30
+cast 327
+wait 30
+cast 329
+wait 30
+cast 331
+wait 30
+cast 332
+wait 30
+setvar 944 15
+setvar 710 13
+power 15
+stats
+classrank 63 1
+rank 1
+mark INT 15 ENG 13 rank 1
+cast 194
+wait 30
+cast 195
+wait 30
+cast 196
+wait 30
+cast 306
+wait 30
+cast 308
+wait 30
+cast 310
+wait 30
+cast 312
+wait 30
+cast 313
+wait 30
+cast 314
+wait 30
+cast 317
+wait 30
+cast 320
+wait 30
+cast 321
+wait 30
+cast 322
+wait 30
+cast 326
+wait 30
+cast 327
+wait 30
+cast 329
+wait 30
+cast 331
+wait 30
+cast 332
+wait 30
+rank 2
+mark INT 15 ENG 13 rank 2
+cast 194
+wait 30
+cast 195
+wait 30
+cast 196
+wait 30
+cast 306
+wait 30
+cast 308
+wait 30
+cast 310
+wait 30
+cast 312
+wait 30
+cast 313
+wait 30
+cast 314
+wait 30
+cast 317
+wait 30
+cast 320
+wait 30
+cast 321
+wait 30
+cast 322
+wait 30
+cast 326
+wait 30
+cast 327
+wait 30
+cast 329
+wait 30
+cast 331
+wait 30
+cast 332
+wait 30
+quit

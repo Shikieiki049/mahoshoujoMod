@@ -1,0 +1,8 @@
+timeout 90
+load dredmodtest
+wait 120
+unpause
+wait 30
+shot bui8.png
+status
+quit

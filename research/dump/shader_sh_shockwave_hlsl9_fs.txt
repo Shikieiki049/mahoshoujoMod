@@ -1,0 +1,250 @@
+// GameMaker reserved and common types/inputs
+
+sampler2D gm_BaseTexture : register(S0);
+
+bool 	gm_PS_FogEnabled;
+float4 	gm_FogColour;
+bool 	gm_AlphaTestEnabled;
+float4	gm_AlphaRefValue;
+float2 vec2(float x0, float x1)
+{
+    return float2(x0, x1);
+}
+// Varyings
+static float4 _v_vColour = {0, 0, 0, 0};
+static float2 _v_vTexcoord = {0, 0};
+
+static float4 gl_Color[1] =
+{
+    float4(0, 0, 0, 0)
+};
+
+
+uniform float __br : register(c3);
+uniform float __ctime : register(c4);
+uniform float __epx : register(c5);
+uniform float __epy : register(c6);
+uniform float __pushSpd : register(c7);
+uniform float2 __res : register(c8);
+uniform float __smoothnessE : register(c9);
+uniform float __smoothnessS : register(c10);
+uniform float __spx : register(c11);
+uniform float __spy : register(c12);
+uniform float __strength : register(c13);
+uniform sampler2D __tex : register(s0);
+uniform float __type : register(c14);
+uniform float __width : register(c15);
+uniform float _gm_AlphaRefValue : register(c16);
+uniform bool _gm_AlphaTestEnabled : register(c17);
+uniform float4 _gm_FogColour : register(c18);
+uniform bool _gm_PS_FogEnabled : register(c19);
+
+float4 gl_texture2D(sampler2D s, float2 t)
+{
+    return tex2D(s, t);
+}
+
+#define GL_USES_FRAG_COLOR
+float atanyx(float y, float x)
+{
+    if(x == 0 && y == 0) x = 1;
+    return atan2(y, x);
+}
+;
+;
+;
+;
+;
+void _DoAlphaTest(in float4 _SrcColour)
+{
+{
+if(_gm_AlphaTestEnabled)
+{
+{
+if((_SrcColour.w <= _gm_AlphaRefValue))
+{
+{
+discard;
+;
+}
+;
+}
+;
+}
+;
+}
+;
+}
+}
+;
+void _DoFog(inout float4 _SrcColour, in float _fogval)
+{
+{
+if(_gm_PS_FogEnabled)
+{
+{
+(_SrcColour = lerp(_SrcColour, _gm_FogColour, clamp(_fogval, 0.0, 1.0)));
+}
+;
+}
+;
+}
+}
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+float _DistToLine(in float2 _pt1, in float2 _pt2, in float2 _testPt)
+{
+{
+float2 _lineDir = (_pt2 - _pt1);
+float2 _perpDir = vec2(_lineDir.y, (-_lineDir.x));
+float2 _dirToPt1 = (_pt1 - _testPt);
+return abs(dot(normalize(_perpDir), _dirToPt1));
+;
+}
+}
+;
+void gl_main()
+{
+{
+float _ratio = (__res.y / __res.x), _Diff = 0, _ScaleDiff = 0, _DiffTime = 0;
+float2 _texCoord = _v_vTexcoord, _texCoord2 = vec2(_v_vTexcoord.x, (_v_vTexcoord.y * _ratio)), _DiffTexCoord = {0, 0};
+float2 __ss = {0, 0};
+float _Dist = 0;
+float4 _Bright = {0, 0, 0, 0}, _Color = {0, 0, 0, 0};
+float3 _WaveParams = float3(10.0, 0.80000001, 0.1);
+float _lenSq = 0, __t = 0, _llen = 0, _diff_p = 0;
+float2 _dirr = {0, 0}, _relCoords = {0, 0}, __ext = {0, 0};
+float _alp = 0;
+float2 __ee = {0, 0};
+float _diff_ls = 1.0, _diff_le = 1.0, _diff2m = 0, _ang = 0;
+(_alp = 1.0);
+(__ss = vec2((__spx / __res.x), ((__spy / __res.y) * _ratio)));
+if((__type == 1.0))
+{
+{
+(_ang = atanyx((__epy - __spy), (__epx - __spx)));
+(_diff2m = distance(vec2(__spx, __spy), vec2(__epx, __epy)));
+(__ee = vec2((__epx / __res.x), ((__epy / __res.y) * _ratio)));
+(_llen = __smoothnessS);
+(__ext = vec2((__ee.x + (cos(_ang) * (-_llen))), (__ee.y + (sin(_ang) * (-_llen)))));
+(_dirr = (__ext - __ee));
+(_lenSq = dot(_dirr, _dirr));
+(_relCoords = (_texCoord2 - __ee));
+(__t = (dot(_relCoords, _dirr) / _lenSq));
+(_diff_ls = smoothstep(0.0, 1.0, __t));
+(_llen = __smoothnessE);
+(__ext = vec2((__ss.x + (cos(_ang) * _llen)), (__ss.y + (sin(_ang) * _llen))));
+(_dirr = (__ext - __ss));
+(_lenSq = dot(_dirr, _dirr));
+(_relCoords = (_texCoord2 - __ss));
+(__t = (dot(_relCoords, _dirr) / _lenSq));
+(_diff_le = smoothstep(0.0, 1.0, __t));
+(_diff_p = distance(__ss.xy, _texCoord2.xy));
+if((__width != 0.0))
+{
+(_Dist = ((_DistToLine(__ss, __ee, _texCoord2) / __width) + (__pushSpd * clamp(_diff_p, 0.0, 1.0))));
+}
+;
+}
+;
+}
+else
+{
+{
+if((__width != 0.0))
+{
+(_Dist = (distance(_texCoord2, __ss) / __width));
+}
+;
+}
+;
+}
+;
+bool s0;
+{
+bool s1;
+{
+s1 = (_Dist <= (__ctime + _WaveParams.z));
+if(s1)
+{
+    s1 = (_Dist >= (__ctime - _WaveParams.z));
+}
+}
+s0 = s1;
+if(s0)
+{
+    s0 = (__ctime > 0.001);
+}
+}
+if(s0)
+{
+{
+(_Diff = (_Dist - __ctime));
+(_ScaleDiff = (1.0 - pow(abs((_Diff * _WaveParams.x)), _WaveParams.y)));
+(_DiffTime = (_Diff * _ScaleDiff));
+if((__type == 1.0))
+{
+{
+(_DiffTexCoord = normalize((_texCoord2 - __ee)));
+(_alp = (_diff_ls * _diff_le));
+}
+;
+}
+else
+{
+{
+(_DiffTexCoord = normalize((_texCoord2 - __ss)));
+}
+;
+}
+;
+(_texCoord += ((((_DiffTexCoord * _DiffTime) / (__ctime * _Dist)) * __strength) * _alp));
+(_Bright += (((((gl_texture2D(__tex, _texCoord) * _ScaleDiff) / (__ctime * _Dist)) * (__strength * 2.0)) * __br) * _alp));
+}
+;
+}
+;
+(_Color = (_v_vColour * gl_texture2D(__tex, _texCoord)));
+(_Color += _Bright);
+(gl_Color[0] = _Color);
+}
+}
+;
+struct PS_INPUT
+{
+    float4 v0 : TEXCOORD0;
+    float2 v1 : TEXCOORD1;
+};
+
+struct PS_OUTPUT
+{
+    float4 gl_Color0 : COLOR0;
+};
+
+PS_OUTPUT main(PS_INPUT input)
+{
+    _v_vColour = input.v0;
+    _v_vTexcoord = input.v1.xy;
+
+    gl_main();
+
+    PS_OUTPUT output;
+    output.gl_Color0 = gl_Color[0];
+
+    return output;
+}

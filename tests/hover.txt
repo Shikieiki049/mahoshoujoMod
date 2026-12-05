@@ -1,0 +1,21 @@
+timeout 150
+load
+wait 60
+unpause
+wait 300
+mouse 1082 580
+wait 20
+shot hov1.png
+mouse 1128 580
+wait 20
+shot hov2.png
+mouse 1195 580
+wait 20
+shot hov3.png
+mouse 1240 630
+wait 20
+shot hov4.png
+mouse 1105 530
+wait 20
+shot hov5.png
+quit

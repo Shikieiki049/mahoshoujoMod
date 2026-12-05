@@ -1,0 +1,55 @@
+timeout 300
+load
+wait 60
+unpause
+nocd 1
+kitrank 2
+rathp 5000
+rank 2
+ratspot 2
+aimrat 1
+cast 352
+wait 150
+unpause
+cast 355
+wait 200
+unpause
+rat 5000
+kittog 344
+kittog 347
+kittog 350
+kittog 353
+kittog 356
+kittog 359
+kittog 362
+kittog 365
+kittog 368
+kittog 371
+kittog 374
+kittog 377
+setvar 698 100
+wait 240
+unpause
+kitlog
+status
+wait 330
+shot kits_tog.png
+cast 196
+wait 240
+unpause
+kitlog
+kittog 344
+kittog 347
+kittog 350
+kittog 353
+kittog 356
+kittog 359
+kittog 362
+kittog 365
+kittog 368
+kittog 371
+kittog 374
+kittog 377
+kitlog
+kitrank 0
+quit

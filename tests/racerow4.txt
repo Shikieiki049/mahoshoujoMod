@@ -1,0 +1,18 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+ownwitch 1
+magic 100 1
+wait 30
+gset 35 5 33 119
+classslot 33 0
+wait 30
+shot race_a.png
+gset 35 6 33 33
+gset 35 7 33 33
+classslot 33 0
+wait 30
+shot race_b.png
+quit

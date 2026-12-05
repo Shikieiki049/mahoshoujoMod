@@ -1,0 +1,6 @@
+timeout 90
+wait 300
+call gml_Script_MenuStart
+wait 120
+shot cs1.png
+quit

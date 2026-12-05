@@ -1,0 +1,72 @@
+timeout 500
+load
+wait 60
+unpause
+nocd 1
+kitrank 2
+rathp 5000
+rank 2
+ratspot 2
+aimrat 1
+cast 346
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 349
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 352
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 355
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 364
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 367
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 370
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 373
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 376
+wait 240
+unpause
+status
+kitlog
+ratgone
+cast 379
+wait 240
+unpause
+status
+kitlog
+ratgone
+kitrank 0
+quit

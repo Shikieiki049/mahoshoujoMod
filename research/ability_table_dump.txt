@@ -1,0 +1,303 @@
+ABL   0: 0='None' 1='No Ability' 19=216 20=422 21=1 22='' 10=117 11=1
+ABL   1: 0='GraveShock' 1='Grave Shock' 19=387 20=422 21=1 22='' 10=24 11=0
+ABL   2: 0='GraveDigger' 1='Grave Digger' 19=218 20=431 21=120 22='dash' 10=24 11=1
+ABL   3: 0='GraveHunger' 1='Grave Hunger' 19=241 20=422 21=1 22='' 10=24 11=2
+ABL   4: 0='HalfLiving' 1='Half Living' 19=387 20=422 21=1 22='' 10=24 11=3
+ABL   5: 0='TombRaider' 1='Tomb Raider' 19=241 20=422 21=1 22='' 10=24 11=5
+ABL   6: 0='TombQuake' 1='Tomb Quake' 19=218 20=431 21=120 22='dash' 10=24 11=4
+ABL   7: 0='ColdStare' 1='Cold Stare' 19=380 20=422 21=1 22='' 10=25 11=0
+ABL   8: 0='ColdBones' 1='Cold Bones' 19=216 20=422 21=1 22='' 10=25 11=1
+ABL   9: 0='ColdAura' 1='Cold Aura' 19=370 20=422 21=1 22='' 10=25 11=2
+ABL  10: 0='Boo' 1='Boo' 19=216 20=422 21=300 22='' 10=26 11=0
+ABL  11: 0='FadingMemory' 1='Fading Memory' 19=381 20=422 21=1 22='' 10=26 11=1
+ABL  12: 0='SoulBurn' 1='Soul Burn' 19=405 20=422 21=120 22='soul_orbs' 10=26 11=2
+ABL  13: 0='Phylactery' 1='Phylactery' 19=242 20=425 21=6000 22='phylactery' 10=27 11=0
+ABL  14: 0='UndeadMaster' 1='Master of Undeath' 19=371 20=422 21=1 22='' 10=27 11=1
+ABL  15: 0='UndyingImmortality' 1='Undying Immortality' 19=366 20=422 21=1 22='' 10=27 11=2
+ABL  16: 0='Sprint' 1='Chasing Prey' 19=229 20=422 21=1 22='' 10=4 11=0
+ABL  17: 0='IgniteFire' 1='Ignite Fire' 19=225 20=422 21=1 22='' 10=4 11=1
+ABL  18: 0='IncreasedLearning' 1='Apex Predator' 19=365 20=422 21=1 22='' 10=4 11=2
+ABL  19: 0='ToughAsSteel' 1='Tough As Steel' 19=216 20=422 21=1 22='' 10=14 11=0
+ABL  20: 0='Spelunker' 1='Spelunker' 19=382 20=422 21=1 22='' 10=14 11=1
+ABL  21: 0='DeliberateSteps' 1='Deliberate Steps' 19=383 20=422 21=1 22='' 10=14 11=2
+ABL  22: 0='NightOwl' 1='Night Owl' 19=384 20=422 21=1 22='' 10=21 11=2
+ABL  23: 0='SwiftSteps' 1='Uncanny Grace' 19=216 20=422 21=1 22='' 10=21 11=1
+ABL  24: 0='UncannySpeed' 1='Uncanny Speed' 19=224 20=422 21=3 22='uncanny_speed' 10=21 11=0
+ABL  25: 0='UncannyMastery' 1='Uncanny Mastery' 19=358 20=422 21=1 22='' 10=21 11=2
+ABL  26: 0='SlimeBall' 1='Slime Ball' 19=221 20=436 21=60 22='slime_ball' 10=11 11=1
+ABL  27: 0='SlimeSlam' 1='Slime Slam' 19=218 20=434 21=120 22='dash' 10=11 11=0
+ABL  28: 0='TotalOmnivore' 1='Total Omnivore' 19=367 20=422 21=1 22='' 10=11 11=2
+ABL  29: 0='ImperfectMimic' 1='Imperfect Mimic' 19=368 20=422 21=1 22='' 10=11 11=3
+ABL  30: 0='SlimeMother' 1='Mother of Slime' 19=227 20=422 21=30 22='slime_summon' 10=11 11=4
+ABL  31: 0='VoluptuousCurves' 1='Voluptuous Curves' 19=216 20=422 21=1 22='' 10=11 11=5
+ABL  32: 0='PotSlime' 1='Pot' 19=420 20=422 21=1 22='' 10=215 11=0
+ABL  33: 0='JarSlime' 1='Jar' 19=249 20=425 21=300 22='jar_jump' 10=215 11=1
+ABL  34: 0='VaseSlime' 1='Vase' 19=421 20=422 21=1 22='' 10=215 11=2
+ABL  35: 0='MoltenCore' 1='Molten Core' 19=216 20=422 21=1 22='' 10=16 11=1
+ABL  36: 0='FlameSubmission' 1='Submission to flame' 19=386 20=422 21=60 22='flame_submission' 10=16 11=2
+ABL  37: 0='HeatWave' 1='Heat Wave' 19=228 20=431 21=300 22='heat_wave' 10=16 11=0
+ABL  38: 0='FourStomachs' 1='Four Stomachs' 19=379 20=422 21=1 22='' 10=19 11=2
+ABL  39: 0='BrutishHide' 1='Brutish Hide' 19=216 20=422 21=1 22='' 10=19 11=1
+ABL  40: 0='AgedHorns' 1='Aged Horns' 19=218 20=431 21=120 22='dash' 10=19 11=0
+ABL  41: 0='RockFist' 1='Rock hard fist' 19=231 20=432 21=1 22='' 10=29 11=0
+ABL  42: 0='GemGlow' 1='Gem's glow' 19=353 20=431 21=60 22='incantation' 10=29 11=1
+ABL  43: 0='KnivesAndDaggers' 1='Knives and Daggers' 19=289 20=431 21=60 22='blood' 10=32 11=0
+ABL  44: 0='CuttingBlows' 1='Cutting Blows' 19=216 20=422 21=1 22='' 10=32 11=1
+ABL  45: 0='BloodPact' 1='Blood Pact' 19=388 20=422 21=1 22='' 10=32 11=2
+ABL  46: 0='LivingBlood' 1='Living Blood' 19=389 20=422 21=1 22='' 10=32 11=3
+ABL  47: 0='ShadowTendrils' 1='Shadow Tendrils' 19=404 20=422 21=1 22='' 10=37 11=0
+ABL  48: 0='SkullToss' 1='Skull Toss' 19=223 20=441 21=60 22='skull_toss' 10=37 11=1
+ABL  49: 0='ShadowsInShadows' 1='Shadows Within Shado' 19=216 20=422 21=1 22='' 10=37 11=2
+ABL  50: 0='TallStriders' 1='Tall Strider' 19=216 20=422 21=1 22='' 10=39 11=0
+ABL  51: 0='NaturalStilts' 1='Natural Stilts' 19=216 20=422 21=1 22='' 10=39 11=1
+ABL  52: 0='LeapingSteps' 1='Leaping Steps' 19=385 20=422 21=1 22='' 10=39 11=2
+ABL  53: 0='BioSac' 1='Biohazardous Sac' 19=216 20=422 21=1 22='' 10=41 11=0
+ABL  54: 0='BioSpill' 1='Biohazardous Spill' 19=390 20=422 21=1 22='' 10=41 11=1
+ABL  55: 0='BioSpit' 1='Biohazardous Spit' 19=222 20=431 21=60 22='acid_ball' 10=41 11=2
+ABL  56: 0='TwistingTerror' 1='Twisting Terror' 19=391 20=422 21=1 22='' 10=44 11=0
+ABL  57: 0='TwistingFlesh' 1='Twisting Flesh' 19=216 20=422 21=180 22='twisting_flesh' 10=44 11=1
+ABL  58: 0='TwistedChittering' 1='Twisted Chittering' 19=232 20=422 21=1 22='' 10=44 11=2
+ABL  59: 0='ChasingDeath' 1='Chasing Death' 19=392 20=422 21=1 22='' 10=47 11=0
+ABL  60: 0='IgniteLife' 1='Ignite Life' 19=393 20=422 21=1 22='' 10=47 11=1
+ABL  61: 0='UndyingPredator' 1='Undying Predator' 19=365 20=422 21=1 22='' 10=47 11=2
+ABL  62: 0='CrushingPincers' 1='Crushing Pincers' 19=216 20=422 21=1 22='' 10=49 11=0
+ABL  63: 0='FingerFood' 1='Finger Food' 19=216 20=422 21=1 22='' 10=49 11=1
+ABL  64: 0='UnbreakingCarapace' 1='Unbreaking Carapace' 19=396 20=422 21=1 22='' 10=49 11=2
+ABL  65: 0='BigHeart' 1='Big Heart' 19=216 20=422 21=1 22='' 10=52 11=0
+ABL  66: 0='BigStupid' 1='Big Stupid' 19=216 20=422 21=1 22='' 10=52 11=1
+ABL  67: 0='BigTummy' 1='Big Tummy' 19=216 20=422 21=1 22='' 10=52 11=2
+ABL  68: 0='Kleptomania' 1='Kleptomania' 19=216 20=422 21=1 22='' 10=54 11=0
+ABL  69: 0='InnocentFlee' 1='Innocent Flee' 19=216 20=422 21=1 22='' 10=54 11=1
+ABL  70: 0='KeenEye' 1='Keen Eye' 19=216 20=422 21=1 22='' 10=54 11=2
+ABL  71: 0='MasterCraftsman' 1='Master Craftsman' 19=216 20=422 21=1 22='' 10=58 11=0
+ABL  72: 0='SnailFoot' 1='Snail Foot' 19=403 20=422 21=1 22='' 10=58 11=1
+ABL  73: 0='ValueDissonance' 1='Value Dissonance' 19=216 20=422 21=1 22='' 10=58 11=2
+ABL  74: 0='WisdomTooth' 1='Wisdom Teeth' 19=216 20=422 21=1 22='' 10=62 11=0
+ABL  75: 0='SadisticTooth' 1='Sadistic Teeth' 19=216 20=422 21=1 22='' 10=62 11=1
+ABL  76: 0='SweetTooth' 1='Sweet Teeth' 19=216 20=422 21=1 22='' 10=62 11=2
+ABL  77: 0='TwinBorne' 1='Name' 19=215 20=422 21=1 22='' 10=64 11=0
+ABL  78: 0='GemSpine' 1='Name' 19=216 20=422 21=1 22='' 10=64 11=1
+ABL  79: 0='TwinFlesh' 1='Name' 19=216 20=422 21=1 22='' 10=64 11=2
+ABL  80: 0='OverwhelmingPresence' 1='Overwhelming Presenc' 19=373 20=422 21=1 22='' 10=66 11=1
+ABL  81: 0='OverwhelmingSilence' 1='Overwhelming Silence' 19=374 20=422 21=1 22='' 10=66 11=0
+ABL  82: 0='UselessBody' 1='Useless Body' 19=216 20=422 21=1 22='' 10=66 11=2
+ABL  83: 0='WeakFingers' 1='Weak Fingers' 19=402 20=422 21=1 22='' 10=68 11=0
+ABL  84: 0='ThumbSized' 1='Thumb Sized' 19=216 20=422 21=1 22='' 10=68 11=1
+ABL  85: 0='ThumbLuck' 1='Thumb Luck' 19=216 20=422 21=1 22='' 10=68 11=2
+ABL  86: 0='HulkingMass' 1='Hulking Mass' 19=216 20=422 21=1 22='' 10=70 11=0
+ABL  87: 0='GrowingMoss' 1='Growing Moss' 19=394 20=422 21=1 22='' 10=70 11=1
+ABL  88: 0='DisgustingMess' 1='Disgusting Mess' 19=216 20=422 21=1 22='' 10=70 11=2
+ABL  89: 0='HiddenShinies' 1='Hidden Shinies' 19=395 20=422 21=1 22='' 10=72 11=0
+ABL  90: 0='FragileStilts' 1='Fragile Stilts' 19=216 20=422 21=1 22='' 10=72 11=1
+ABL  91: 0='HeightAdvantage' 1='Height Advantage' 19=216 20=422 21=1 22='' 10=72 11=2
+ABL  92: 0='DonkeyBrain' 1='Donkey Brain' 19=378 20=422 21=1 22='' 10=74 11=0
+ABL  93: 0='PackMule' 1='Pack Mule' 19=216 20=422 21=1 22='' 10=74 11=1
+ABL  94: 0='WorkHorse' 1='Work Horse' 19=216 20=422 21=1 22='' 10=74 11=2
+ABL  95: 0='RiverSoul' 1='River Soul' 19=216 20=422 21=1 22='' 10=78 11=1
+ABL  96: 0='CreakCarver' 1='Creek Carver' 19=235 20=422 21=120 22='boulder_toss' 10=78 11=0
+ABL  97: 0='DamBuilder' 1='Lake Builder' 19=236 20=422 21=30 22='boulder_toss' 10=78 11=2
+ABL  98: 0='VoidThroat' 1='Void Throat' 19=216 20=422 21=1 22='' 10=80 11=0
+ABL  99: 0='VoidTeeth' 1='Void Teeth' 19=216 20=422 21=1 22='' 10=80 11=1
+ABL 100: 0='VoidHunger' 1='Void Hunger' 19=398 20=422 21=1 22='' 10=80 11=2
+ABL 101: 0='ThornBurst' 1='Thorn Burst' 19=238 20=422 21=60 22='thorn_burst' 10=83 11=0
+ABL 102: 0='RoseyOutcome' 1='Rosey Outcome' 19=216 20=422 21=1 22='' 10=83 11=1
+ABL 103: 0='TangleVine' 1='Tangle Vine' 19=216 20=422 21=1 22='' 10=83 11=2
+ABL 104: 0='FaultyPower' 1='Faulty Power' 19=399 20=422 21=1 22='' 10=85 11=0
+ABL 105: 0='EMPYOU' 1='E.M.P. You' 19=239 20=431 21=60 22='emp' 10=85 11=1
+ABL 106: 0='SelfRepair' 1='Self-Repair' 19=216 20=422 21=1 22='' 10=85 11=2
+ABL 107: 0='AreWeOne' 1='Are we One?' 19=240 20=422 21=300 22='sand_swap' 10=88 11=0
+ABL 108: 0='LivingDunes' 1='Living Dunes' 19=219 20=422 21=300 22='sand_slide' 10=88 11=1
+ABL 109: 0='PunchingDirt' 1='Punching Dirt' 19=400 20=422 21=1 22='' 10=88 11=2
+ABL 110: 0='RadioHead' 1='Radiohead' 19=401 20=422 21=1 22='' 10=90 11=0
+ABL 111: 0='HandlessHeadset' 1='Handless Headset' 19=234 20=422 21=1200 22='radio_noise' 10=90 11=1
+ABL 112: 0='TeleVision' 1='Tele-Vision' 19=372 20=422 21=1 22='' 10=90 11=2
+ABL 113: 0='TendersToll' 1='Name' 19=215 20=422 21=1 22='' 10=93 11=0
+ABL 114: 0='TrespassersRestraint' 1='Name' 19=216 20=422 21=1 22='' 10=93 11=1
+ABL 115: 0='TradersBane' 1='Name' 19=216 20=422 21=1 22='' 10=93 11=2
+ABL 116: 0='GruesomeGrinding' 1='Gruesome Grinding' 19=391 20=422 21=1 22='' 10=95 11=0
+ABL 117: 0='GrindingFlesh' 1='Grinding Flesh' 19=216 20=422 21=180 22='twisting_flesh' 10=95 11=1
+ABL 118: 0='GrindingGrapple' 1='Grinding Grapple' 19=218 20=431 21=120 22='dash' 10=95 11=2
+ABL 119: 0='DarkWalk' 1='Lightless Journey' 19=220 20=424 21=1 22='dark_walk' 10=97 11=4
+ABL 120: 0='SteelBorne' 1='Steel-Borne' 19=397 20=422 21=1 22='' 10=97 11=1
+ABL 121: 0='Ironwreath' 1='Iron Wreath' 19=233 20=431 21=1200 22='iron_wreath' 10=97 11=2
+ABL 122: 0='HeavyHit' 1='Heavy Hits' 19=260 20=431 21=60 22='heavy_hit' 10=138 11=0
+ABL 123: 0='Lunge' 1='Lunge' 19=218 20=435 21=120 22='dash' 10=138 11=1
+ABL 124: 0='SwordMastery' 1='Sword Mastery' 19=359 20=422 21=1 22='' 10=138 11=2
+ABL 125: 0='PerfectAim' 1='Perfect Aim' 19=280 20=436 21=600 22='perfect_aim' 10=125 11=0
+ABL 126: 0='ArrowTips' 1='Arrow Coatings' 19=277 20=425 21=5 22='arrow_tips' 10=125 11=1
+ABL 127: 0='BowMastery' 1='Bow Mastery' 19=360 20=422 21=1 22='' 10=125 11=2
+ABL 128: 0='WandMastery' 1='Wand Expertise' 19=364 20=422 21=1 22='' 10=174 11=2
+ABL 129: 0='StaffMastery' 1='Staff Expertise' 19=216 20=422 21=1 22='' 10=174 11=1
+ABL 130: 0='Incantations' 1='Incantations' 19=216 20=422 21=1 22='' 10=174 11=0
+ABL 131: 0='MagicMissile' 1='Energy Missile' 19=337 20=431 21=60 22='incantation' 10=155 11=0
+ABL 132: 0='Wink' 1='Wink' 19=338 20=442 21=60 22='incantation' 10=155 11=1
+ABL 133: 0='HandCasting' 1='Hand Casting' 19=216 20=422 21=1 22='' 10=155 11=2
+ABL 134: 0='SongOfMight' 1='Song Of Might' 19=295 20=437 21=30 22='song' 10=201 11=0
+ABL 135: 0='SongOfWill' 1='Song Of Will' 19=296 20=439 21=30 22='song' 10=201 11=1
+ABL 136: 0='SongOfGrace' 1='Song Of Grace' 19=297 20=438 21=30 22='song' 10=201 11=2
+ABL 137: 0='Order' 1='Order' 19=248 20=422 21=1 22='' 10=200 11=0
+ABL 138: 0='Desist' 1='Desist' 19=272 20=422 21=600 22='desist' 10=200 11=1
+ABL 139: 0='CommandMastery' 1='Command Mastery' 19=216 20=422 21=1 22='' 10=200 11=2
+ABL 140: 0='Crafting' 1='Craft Mastery' 19=216 20=422 21=1 22='' 10=187 11=0
+ABL 141: 0='Dismantle' 1='Dismantle' 19=216 20=422 21=1 22='' 10=187 11=1
+ABL 142: 0='Scavenge' 1='Scavenge' 19=243 20=422 21=15 22='scavenge' 10=187 11=2
+ABL 143: 0='ShieldMastery' 1='Shield Mastery' 19=216 20=422 21=1 22='' 10=114 11=0
+ABL 144: 0='ShieldBash' 1='Shield Bash' 19=218 20=431 21=120 22='dash' 10=114 11=1
+ABL 145: 0='ShieldToss' 1='Shield Toss' 19=285 20=422 21=1 22='' 10=114 11=2
+ABL 146: 0='Jogging' 1='Jogging' 19=216 20=422 21=1 22='' 10=211 11=0
+ABL 147: 0='CombatRoll' 1='Combat Roll' 19=252 20=433 21=60 22='roll' 10=211 11=1
+ABL 148: 0='Tackle' 1='Tackle' 19=218 20=431 21=120 22='dash' 10=211 11=2
+ABL 149: 0='CollectTrophy' 1='Collect Trophy' 19=286 20=422 21=1 22='' 10=126 11=0
+ABL 150: 0='FirstKill' 1='First Kill' 19=216 20=422 21=1 22='' 10=126 11=1
+ABL 151: 0='Ambush' 1='Ambush' 19=216 20=422 21=1 22='' 10=126 11=2
+ABL 152: 0='ArmourMastery' 1='Armour Expertise' 19=363 20=422 21=1 22='' 10=139 11=0
+ABL 153: 0='Retaliation' 1='Retaliation' 19=216 20=422 21=1 22='' 10=139 11=1
+ABL 154: 0='BattleMomentum' 1='Battle Momentum' 19=216 20=422 21=1 22='' 10=139 11=2
+ABL 155: 0='ArmForTwo' 1='An Arm for Two' 19=216 20=422 21=1 22='' 10=140 11=0
+ABL 156: 0='StunningBlows' 1='Stunning Blows' 19=411 20=422 21=1 22='' 10=140 11=1
+ABL 157: 0='DeliberateStrikes' 1='Deliberate Strikes' 19=410 20=422 21=1 22='' 10=140 11=2
+ABL 158: 0='Parry' 1='Parry' 19=216 20=422 21=1 22='' 10=141 11=0
+ABL 159: 0='CriticalAim' 1='Critical Strikes' 19=216 20=422 21=1 22='' 10=141 11=1
+ABL 160: 0='Disengage' 1='Disengage' 19=279 20=427 21=60 22='disengage' 10=141 11=2
+ABL 161: 0='BloodInWater' 1='Blood in the water' 19=216 20=422 21=1 22='' 10=142 11=0
+ABL 162: 0='Beserk' 1='Berserk' 19=265 20=427 21=60 22='beserk' 10=142 11=1
+ABL 163: 0='DeathToll' 1='Death Toll' 19=216 20=422 21=1 22='' 10=142 11=2
+ABL 164: 0='SkullCollection' 1='Skull Collection' 19=216 20=422 21=1 22='' 10=143 11=0
+ABL 165: 0='TargetOfHatred' 1='Target of Hatred' 19=284 20=427 21=60 22='beserk' 10=143 11=1
+ABL 166: 0='TasteFear' 1='Taste their fear' 19=216 20=422 21=1 22='' 10=143 11=2
+ABL 167: 0='Headshot' 1='Headshot' 19=216 20=422 21=1 22='' 10=127 11=0
+ABL 168: 0='KnownWeakness' 1='Known Weakness' 19=216 20=422 21=1 22='' 10=127 11=1
+ABL 169: 0='AccelArrows' 1='High velocity Arrows' 19=216 20=422 21=1 22='' 10=127 11=2
+ABL 170: 0='Multishot' 1='Multishot' 19=418 20=422 21=240 22='multishot' 10=128 11=0
+ABL 171: 0='PiercingArrows' 1='Piercing Arrows' 19=216 20=422 21=1 22='' 10=128 11=2
+ABL 172: 0='Ricochet' 1='Ricochet' 19=216 20=422 21=1 22='' 10=128 11=1
+ABL 173: 0='ArrowMods' 1='Fletching' 19=274 20=422 21=15 22='arrow_tips' 10=129 11=0
+ABL 174: 0='HazardTips' 1='Heavy Tips' 19=282 20=422 21=15 22='arrow_tips' 10=129 11=1
+ABL 175: 0='UtilityTips' 1='Utility Modification' 19=283 20=422 21=15 22='arrow_tips' 10=129 11=2
+ABL 176: 0='Bola' 1='Throw Bola' 19=253 20=422 21=300 22='bola' 10=130 11=0
+ABL 177: 0='Grapple' 1='Throw Grapple' 19=259 20=422 21=60 22='grapple' 10=130 11=1
+ABL 178: 0='Hook' 1='Throw Hook' 19=281 20=422 21=60 22='hook' 10=130 11=2
+ABL 179: 0='VoidArrows' 1='Void Arrows' 19=264 20=431 21=240 22='void_arrows' 10=131 11=2
+ABL 180: 0='ImbuedArrows' 1='Imbued Arrows' 19=408 20=422 21=1 22='' 10=131 11=1
+ABL 181: 0='WarpArrows' 1='Warp Arrows' 19=216 20=422 21=1 22='' 10=131 11=0
+ABL 182: 0='Beam' 1='Beam' 19=350 20=431 21=60 22='incantation' 10=156 11=0
+ABL 183: 0='BeamOrb' 1='Light Orb' 19=413 20=422 21=360 22='beam_orbs' 10=156 11=1
+ABL 184: 0='BlindingFlash' 1='Blinding Flash' 19=341 20=422 21=60 22='incantation' 10=156 11=2
+ABL 185: 0='SunsGlory' 1='Sun's Glory' 19=216 20=422 21=1 22='' 10=157 11=0
+ABL 186: 0='SolarFlare' 1='Solar Flare' 19=318 20=430 21=60 22='incantation' 10=157 11=1
+ABL 187: 0='SolarLaser' 1='Solar Laser' 19=352 20=430 21=60 22='incantation' 10=157 11=2
+ABL 188: 0='LunarPhase' 1='Lunar Shift' 19=255 20=422 21=1 22='' 10=159 11=0
+ABL 189: 0='MothCaller' 1='Moth Caller' 19=273 20=422 21=600 22='decoy' 10=159 11=1
+ABL 190: 0='ColdNight' 1='Cold Night' 19=216 20=422 21=1 22='' 10=159 11=2
+ABL 191: 0='StarStrike' 1='Star Strike' 19=351 20=431 21=60 22='incantation' 10=161 11=0
+ABL 192: 0='Stardust' 1='Starlight' 19=216 20=422 21=1 22='' 10=161 11=1
+ABL 193: 0='StarryEyes' 1='Starry Eyes' 19=216 20=422 21=1 22='' 10=161 11=2
+ABL 194: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 195: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 196: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 197: 0='FireBall' 1='Fireball' 19=323 20=431 21=60 22='incantation' 10=162 11=0
+ABL 198: 0='FireBomb' 1='Fire Bomb' 19=342 20=432 21=60 22='incantation' 10=162 11=1
+ABL 199: 0='SelfBurn' 1='Pyromaniacy' 19=250 20=429 21=60 22='burn_self' 10=162 11=2
+ABL 200: 0='Push' 1='Push' 19=344 20=432 21=60 22='incantation' 10=163 11=0
+ABL 201: 0='Teleport' 1='Teleport' 19=339 20=442 21=240 22='teleport' 10=163 11=1
+ABL 202: 0='Retrieve' 1='Retrieve' 19=340 20=422 21=60 22='incantation' 10=163 11=2
+ABL 203: 0='Transfuse' 1='Transfuse' 19=291 20=432 21=60 22='blood' 10=164 11=1
+ABL 204: 0='PinAndNeedles' 1='Pins and Needles' 19=288 20=431 21=180 22='blood' 10=164 11=0
+ABL 205: 0='BloodBuff' 1='Stronger than Blood' 19=290 20=431 21=120 22='blood' 10=164 11=2
+ABL 206: 0='PoisonOrb' 1='Poison Orb' 19=320 20=431 21=60 22='incantation' 10=165 11=0
+ABL 207: 0='AcidFangs' 1='Acid Fangs' 19=322 20=431 21=60 22='incantation' 10=165 11=1
+ABL 208: 0='VileVenoms' 1='Vile Venoms' 19=416 20=422 21=1 22='' 10=165 11=2
+ABL 209: 0='ExplosiveRot' 1='Explosive Rot' 19=319 20=431 21=60 22='incantation' 10=165 11=3
+ABL 210: 0='WindCannon' 1='Wind Cannon' 19=321 20=432 21=60 22='incantation' 10=166 11=0
+ABL 211: 0='Spark' 1='Spark' 19=327 20=431 21=60 22='incantation' 10=166 11=1
+ABL 212: 0='WindDash' 1='Wind Wade' 19=346 20=432 21=60 22='incantation' 10=166 11=2
+ABL 213: 0='Artifice' 1='Artifice' 19=216 20=422 21=1 22='' 10=176 11=0
+ABL 214: 0='Enchant' 1='Enchant' 19=329 20=422 21=60 22='incantation' 10=176 11=1
+ABL 215: 0='Animate' 1='Animate' 19=330 20=422 21=60 22='incantation' 10=176 11=2
+ABL 216: 0='Copy' 1='Copy' 19=258 20=422 21=1 22='' 10=177 11=0
+ABL 217: 0='PaperMaking' 1='Paper Making' 19=417 20=422 21=1 22='' 10=177 11=1
+ABL 218: 0='Write' 1='Write' 19=257 20=422 21=1 22='' 10=177 11=2
+ABL 219: 0='Pause' 1='Pause' 19=336 20=426 21=1200 22='time_casting' 10=178 11=0
+ABL 220: 0='Unwind' 1='Unwind' 19=335 20=427 21=600 22='time_casting' 10=178 11=1
+ABL 221: 0='TimeKeeping' 1='Time Keeping' 19=287 20=422 21=3600 22='time_casting' 10=178 11=2
+ABL 222: 0='ImbueCorpse' 1='Imbue: Corpse' 19=300 20=443 21=60 22='incantation' 10=179 11=0
+ABL 223: 0='ExplodeCorpse' 1='Explode Corpse' 19=305 20=444 21=60 22='incantation' 10=179 11=1
+ABL 224: 0='Dominate' 1='Dominate' 19=303 20=432 21=60 22='incantation' 10=179 11=2
+ABL 225: 0='ImbueSkeleton' 1='Imbue: Skeleton' 19=301 20=443 21=60 22='incantation' 10=179 11=3
+ABL 226: 0='RipBone' 1='Rip Bone' 19=245 20=431 21=300 22='rip_bone' 10=179 11=4
+ABL 227: 0='CalciumCollector' 1='Calcium Collector' 19=246 20=431 21=60 22='rip_and_tear' 10=179 11=5
+ABL 228: 0='ImbueSoul' 1='Imbue: Soul' 19=247 20=422 21=1 22='' 10=179 11=8
+ABL 229: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 230: 0='SoulSteal' 1='Soul Steal' 19=304 20=431 21=60 22='incantation' 10=179 11=7
+ABL 231: 0='Afterlife' 1='Afterlife' 19=406 20=422 21=1 22='' 10=180 11=-4
+ABL 232: 0='SalaryMan' 1='Salary Man' 19=216 20=422 21=1 22='' 10=175 11=0
+ABL 233: 0='OfficeSupplies' 1='Supplies' 19=244 20=422 21=300 22='office_supplies' 10=175 11=1
+ABL 234: 0='AutoQuill' 1='Auto-Quill' 19=216 20=422 21=1 22='' 10=175 11=2
+ABL 235: 0='DeadLines' 1='Deadlines' 19=261 20=431 21=300 22='deadlines' 10=175 11=3
+ABL 236: 0='Overtime' 1='Overtime' 19=262 20=431 21=300 22='overtime' 10=175 11=4
+ABL 237: 0='LunchBreak' 1='Lunch Break' 19=263 20=431 21=15 22='lunchbreak' 10=175 11=5
+ABL 238: 0='EfficientPaperwork' 1='Efficient Paperwork' 19=376 20=422 21=1 22='' 10=175 11=6
+ABL 239: 0='Guilds' 1='Guilds' 19=377 20=422 21=1 22='' 10=175 11=7
+ABL 240: 0='Bureaucracy' 1='Bureaucracy' 19=216 20=422 21=1 22='' 10=175 11=8
+ABL 241: 0='Butcher' 1='Butcher' 19=286 20=422 21=1 22='' 10=188 11=0
+ABL 242: 0='Cook' 1='Cook' 19=216 20=422 21=1 22='' 10=188 11=1
+ABL 243: 0='Gourmet' 1='Gourmet' 19=216 20=422 21=1 22='' 10=188 11=2
+ABL 244: 0='Blacksmith' 1='Blacksmith' 19=216 20=422 21=1 22='' 10=189 11=0
+ABL 245: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 246: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 247: 0='NaturesEye' 1='Nature's Eye' 19=414 20=422 21=1 22='' 10=191 11=0
+ABL 248: 0='SugarAndSpice' 1='Sugar and Spice' 19=216 20=422 21=1 22='' 10=191 11=1
+ABL 249: 0='NaturalRemedy' 1='Natural Remedy' 19=415 20=422 21=1 22='' 10=191 11=2
+ABL 250: 0='Prospector' 1='Prospector' 19=216 20=422 21=1 22='' 10=189 11=1
+ABL 251: 0='UninitialisedStringI' 1='Uninitialised Abilit' 19=215 20=422 21=1 22='' 10=117 11=1
+ABL 252: 0='BlazingForge' 1='Blazing Forge' 19=343 20=422 21=60 22='incantation' 10=189 11=2
+ABL 253: 0='BodyMods' 1='Body Modder' 19=216 20=422 21=1 22='' 10=190 11=0
+ABL 254: 0='Tamper' 1='Tamper' 19=256 20=422 21=15 22='tamper' 10=190 11=1
+ABL 255: 0='Machining' 1='Machining' 19=216 20=422 21=1 22='' 10=190 11=2
+ABL 256: 0='Resurrect' 1='Resurrect' 19=266 20=422 21=1800 22='rez' 10=202 11=0
+ABL 257: 0='Heals' 1='Song Of Healing' 19=298 20=440 21=30 22='song' 10=202 11=1
+ABL 258: 0='Smite' 1='Smite' 19=267 20=436 21=420 22='smite' 10=202 11=2
+ABL 259: 0='Chant' 1='Chant' 19=299 20=432 21=30 22='song' 10=203 11=1
+ABL 260: 0='TemperMorale' 1='Temper Morale' 19=407 20=422 21=1 22='' 10=203 11=0
+ABL 261: 0='Charm' 1='Charm' 19=270 20=422 21=600 22='charm' 10=204 11=0
+ABL 262: 0='Kamikaze' 1='Kamikaze' 19=268 20=422 21=300 22='kamikaze' 10=204 11=1
+ABL 263: 0='HeartPlea' 1='Heartfelt Plea' 19=269 20=422 21=300 22='pacify' 10=204 11=2
+ABL 264: 0='SummonCircle' 1='Summoning Circle' 19=311 20=422 21=60 22='summon' 10=206 11=0
+ABL 265: 0='MinorSummon' 1='Minor Summoning' 19=275 20=422 21=15 22='change_summon' 10=206 11=1
+ABL 266: 0='DangerousSummon' 1='Dangerous Summoning' 19=276 20=422 21=15 22='change_summon' 10=206 11=2
+ABL 267: 0='SummonSlime' 1='Summon: Slime' 19=312 20=422 21=1 22='' 10=117 11=1
+ABL 268: 0='SummonSprite' 1='Summon: Sprite' 19=313 20=422 21=1 22='' 10=117 11=1
+ABL 269: 0='SummonThimble' 1='Summon: Thimble' 19=314 20=422 21=1 22='' 10=117 11=1
+ABL 270: 0='Cure' 1='Cure' 19=354 20=427 21=60 22='incantation' 10=205 11=0
+ABL 271: 0='Regenerate' 1='Regenerate' 19=356 20=427 21=60 22='incantation' 10=205 11=1
+ABL 272: 0='MisHeal' 1='Malpractice' 19=357 20=432 21=60 22='incantation' 10=205 11=2
+ABL 273: 0='Trade' 1='Tricks of Trade' 19=216 20=422 21=1 22='' 10=207 11=1
+ABL 274: 0='Bribe' 1='Bribe' 19=251 20=422 21=60 22='bribe' 10=207 11=0
+ABL 275: 0='IronFists' 1='Fists of Iron' 19=216 20=422 21=1 22='' 10=212 11=0
+ABL 276: 0='Meditate' 1='Meditate' 19=412 20=422 21=1 22='' 10=212 11=1
+ABL 277: 0='PressurePoints' 1='Pressure Points' 19=216 20=422 21=1 22='' 10=212 11=2
+ABL 278: 0='Shove' 1='Shove' 19=292 20=432 21=60 22='brawl' 10=213 11=0
+ABL 279: 0='OneTwo' 1='One-Two Punch' 19=293 20=432 21=60 22='brawl' 10=213 11=1
+ABL 280: 0='UpperCut' 1='Uppercut' 19=294 20=432 21=60 22='brawl' 10=213 11=2
+ABL 281: 0='Identify' 1='Identify' 19=331 20=422 21=60 22='incantation' 10=207 11=2
+ABL 282: 0='Bless' 1='Bless' 19=332 20=422 21=60 22='bless' 10=117 11=1
+ABL 283: 0='Curse' 1='Curse' 19=333 20=422 21=60 22='curse' 10=117 11=1
+ABL 284: 0='AddPage' 1='Add Page' 19=334 20=422 21=1 22='' 10=117 11=1
+ABL 285: 0='Arrows' 1='Magic Arrows' 19=306 20=431 21=60 22='incantation' 10=117 11=1
+ABL 286: 0='ArcaneMissiles' 1='Magic Missiles' 19=307 20=431 21=60 22='incantation' 10=117 11=1
+ABL 287: 0='ArcaneBounces' 1='Magic Deflections' 19=308 20=431 21=60 22='incantation' 10=117 11=1
+ABL 288: 0='NullZone' 1='Null Field' 19=309 20=422 21=1800 22='secret_incantation' 10=117 11=1
+ABL 289: 0='EnergyOrb' 1='Energy Light' 19=310 20=422 21=60 22='incantation' 10=117 11=1
+ABL 290: 0='EnergyBolt' 1='Energy Bolt' 19=315 20=431 21=60 22='incantation' 10=117 11=1
+ABL 291: 0='VileAura' 1='Vile Aura' 19=347 20=432 21=1800 22='secret_incantation' 10=117 11=1
+ABL 292: 0='Float' 1='Float' 19=348 20=422 21=1800 22='secret_incantation' 10=117 11=1
+ABL 293: 0='UltimateRestore' 1='Ultimate Restore' 19=355 20=427 21=1800 22='secret_incantation' 10=117 11=1
+ABL 294: 0='FireWave' 1='Flame Wave' 19=316 20=432 21=60 22='incantation' 10=117 11=1
+ABL 295: 0='Meteor' 1='Meteor Strike' 19=317 20=432 21=60 22='secret_incantation' 10=117 11=1
+ABL 296: 0='ImbueSelf' 1='Imbue: Self' 19=302 20=425 21=600 22='secret_incantation' 10=117 11=1
+ABL 297: 0='SunStrike' 1='Ultimate Solar Flare' 19=318 20=425 21=60 22='secret_incantation' 10=117 11=1
+ABL 298: 0='Taxes' 1='Taxes' 19=345 20=432 21=60 22='incantation' 10=117 11=1
+ABL 299: 0='Barrier' 1='Barrier' 19=324 20=425 21=60 22='incantation' 10=117 11=1
+ABL 300: 0='EnchantArmour' 1='Enchant Armour' 19=325 20=425 21=60 22='incantation' 10=117 11=1
+ABL 301: 0='ShatterDefense' 1='Shatter Defense' 19=349 20=425 21=60 22='incantation' 10=117 11=1
+ABL 302: 0='EnergyArmour' 1='Energy Armour' 19=326 20=431 21=1800 22='secret_incantation' 10=117 11=1

@@ -1,0 +1,16 @@
+timeout 120
+load dredmodtest
+wait 120
+unpause
+wait 30
+gvar 44
+gvar 162
+wait 10
+gvar 162
+peek 19e85f0
+peek 12d1880
+call gml_Script_ConvertToMenu 0
+wait 60
+gvar 162
+gvar 44
+quit

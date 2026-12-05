@@ -1,0 +1,10 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+setrank 1 -1 0
+wait 10
+dumparr 485
+shot g7.png
+quit

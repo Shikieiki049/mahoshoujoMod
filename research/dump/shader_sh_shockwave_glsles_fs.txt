@@ -1,0 +1,122 @@
+precision mediump float;
+#define LOWPREC lowp
+// Uniforms look like they're shared between vertex and fragment shaders in GLSL, so we have to be careful to avoid name clashes
+
+uniform sampler2D gm_BaseTexture;
+
+uniform bool gm_PS_FogEnabled;
+uniform vec4 gm_FogColour;
+uniform bool gm_AlphaTestEnabled;
+uniform float gm_AlphaRefValue;
+
+void DoAlphaTest(vec4 SrcColour)
+{
+	if (gm_AlphaTestEnabled)
+	{
+		if (SrcColour.a <= gm_AlphaRefValue)
+		{
+			discard;
+		}
+	}
+}
+
+void DoFog(inout vec4 SrcColour, float fogval)
+{
+	if (gm_PS_FogEnabled)
+	{
+		SrcColour = mix(SrcColour, gm_FogColour, clamp(fogval, 0.0, 1.0)); 
+	}
+}
+
+#define _YY_GLSLES_ 1
+varying vec2 v_vTexcoord;
+varying vec4 v_vColour;
+//General
+uniform vec2 _res;
+uniform float _spx;
+uniform float _spy;
+uniform float _width;
+uniform float _br;
+uniform float _strength;
+uniform float _ctime;
+uniform float _type;
+uniform sampler2D _tex;
+
+uniform float _epx;
+uniform float _epy;
+uniform float _pushSpd;
+uniform float _smoothnessS;
+uniform float _smoothnessE;
+
+float DistToLine(vec2 pt1, vec2 pt2, vec2 testPt)
+{
+  vec2 lineDir = pt2 - pt1;
+  vec2 perpDir = vec2(lineDir.y, -lineDir.x);
+  vec2 dirToPt1 = pt1 - testPt;
+  return abs(dot(normalize(perpDir), dirToPt1));
+}
+
+void main () {
+    //General
+    float ratio = _res.y/_res.x, Diff, ScaleDiff, DiffTime;
+    vec2 texCoord=v_vTexcoord, texCoord2=vec2(v_vTexcoord.x,v_vTexcoord.y*ratio), DiffTexCoord;
+    vec2 _ss; float Dist;
+    vec4 Bright, Color;
+    vec3 WaveParams = vec3(10.0, 0.8, 0.1 ); 
+    
+    float lenSq, _t, llen, diff_p; vec2 dirr, relCoords, _ext;
+    float alp;
+    vec2 _ee;
+    float diff_ls=1., diff_le=1., diff2m, ang;
+    
+    
+    
+    alp = 1.;
+    _ss = vec2(_spx/_res.x, _spy/_res.y*ratio);
+    if(_type == 1.) {
+        ang = atan(_epy-_spy, _epx-_spx);
+        diff2m = distance(vec2(_spx,_spy), vec2(_epx,_epy));
+    
+        _ee = vec2(_epx/_res.x, _epy/_res.y*ratio);
+        llen = _smoothnessS;
+         _ext = vec2(_ee.x+cos(ang)*(-llen), _ee.y+sin(ang)*(-llen)); 
+        dirr = _ext - _ee;
+        lenSq = dot(dirr, dirr);
+        relCoords = texCoord2 - _ee; 
+        _t = dot (relCoords, dirr) / lenSq;
+        diff_ls = smoothstep(0., 1., _t );
+    
+        llen = _smoothnessE;
+        _ext = vec2(_ss.x+cos(ang)*(llen), _ss.y+sin(ang)*(llen)); 
+        dirr = _ext - _ss;
+        lenSq = dot(dirr, dirr);
+        relCoords = texCoord2 - _ss; 
+        _t = dot (relCoords, dirr) / lenSq;
+        diff_le = smoothstep(0., 1., _t );
+    
+        diff_p = distance(_ss.xy, texCoord2.xy);
+        if(_width != 0.0)Dist = DistToLine(_ss, _ee, texCoord2) / _width + _pushSpd * clamp(diff_p, 0., 1.);
+    } else {
+        if(_width != 0.0)Dist = distance(texCoord2, _ss) / _width;
+    }
+    
+    if((Dist <= ((_ctime) + (WaveParams.z))) && (Dist >= ((_ctime) - (WaveParams.z))) && (_ctime > 0.001) ) {
+        //Credits to Darthmarshie & wondra
+        Diff = (Dist - _ctime); 
+        ScaleDiff = (1.0 - pow(abs(Diff * WaveParams.x), WaveParams.y)); 
+        DiffTime = (Diff * ScaleDiff);
+    
+        if(_type == 1.) {
+            DiffTexCoord = normalize(texCoord2 - _ee);
+            alp = diff_ls * diff_le;
+        } else {
+            DiffTexCoord = normalize(texCoord2 - _ss);
+        }
+        texCoord += (DiffTexCoord * DiffTime) / (_ctime * Dist) * _strength * alp;
+        Bright += (( texture2D( _tex, texCoord ) * ScaleDiff) / (_ctime * Dist)) * (_strength*2.) * _br * alp;
+    }
+    
+    Color = v_vColour * texture2D( _tex, texCoord );
+    Color += Bright;
+    gl_FragColor = Color;//vec4(Color.rgb, texture2D(gm_BaseTexture, v_vTexcoord).a);
+}   

@@ -1,0 +1,12 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 20
+castq 196
+wait 10
+status
+shot bui6.png
+wait 30
+status
+quit

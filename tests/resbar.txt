@@ -1,0 +1,10 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 400
+shot res_bar.png
+hudvar 1007 1
+wait 30
+shot res_tree.png
+quit

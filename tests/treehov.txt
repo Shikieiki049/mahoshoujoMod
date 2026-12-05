@@ -1,0 +1,17 @@
+timeout 150
+load
+wait 120
+unpause
+hudvar 1007 1
+wait 300
+click 302 152
+wait 10
+mouse 302 152 120
+wait 90
+shot treehov1.png
+click 302 112
+wait 10
+mouse 302 112 120
+wait 90
+shot treehov2.png
+quit

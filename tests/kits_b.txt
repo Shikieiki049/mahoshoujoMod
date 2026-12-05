@@ -1,0 +1,15 @@
+timeout 300
+load
+wait 60
+unpause
+nocd 1
+kitrank 2
+rathp 5000
+rank 2
+ratspot 2
+aimrat 1
+cast 352
+wait 150
+unpause
+cast 355
+quit

@@ -1,0 +1,12 @@
+timeout 90
+wait 150
+load autosave
+wait 120
+unpause
+magic 60 0
+wait 30
+shot gauge_a.png
+gaugetip 1
+wait 30
+shot gauge_b.png
+quit

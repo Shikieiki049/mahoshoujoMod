@@ -1,0 +1,16 @@
+00c541d0 push   ebp
+00c541d1 mov    ebp, esp
+00c541d3 pop    ebp
+00c541d4 ret    
+00c541d5 nop    word ptr cs:[eax + eax]
+00c541e0 push   ebp
+00c541e1 mov    ebp, esp
+00c541e3 push   eax
+00c541e4 mov    dword ptr [0x19e8b04], 5
+00c541ee mov    dword ptr [0x19e8af8], 0
+00c541f8 mov    dword ptr [esp], 0xc541a0
+00c541ff call   0x116b973
+00c54204 add    esp, 4
+00c54207 pop    ebp
+00c54208 ret    
+00c54209 int3   

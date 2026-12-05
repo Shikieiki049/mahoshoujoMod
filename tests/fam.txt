@@ -1,0 +1,15 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+nocd 1
+cast 316
+cast 325
+cast 328
+wait 60
+shot fam1.png
+world
+wait 240
+shot fam2.png
+quit

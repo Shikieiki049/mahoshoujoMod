@@ -1,0 +1,29 @@
+timeout 200
+load
+wait 60
+unpause
+setheld 306
+wait 20
+unpause
+key 119
+wait 30
+unpause
+click 470 330
+wait 40
+unpause
+click 470 330
+wait 40
+unpause
+setheld 308
+wait 10
+unpause
+click 470 330
+wait 40
+unpause
+click 470 330
+wait 4
+shot wpn5.png
+wait 40
+unpause
+wpnlog
+quit

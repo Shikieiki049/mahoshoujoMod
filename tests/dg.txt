@@ -1,0 +1,5 @@
+timeout 90
+load
+wait 30
+dumpglobals all
+quit

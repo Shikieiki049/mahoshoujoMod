@@ -1,0 +1,10 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+stats
+setvar 1079 0
+call gml_Script_MiscastChance
+call gml_Script_MiscastChance 0
+quit

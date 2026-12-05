@@ -1,0 +1,14 @@
+timeout 60
+wait 150
+garr 163
+load autosave
+wait 120
+unpause
+wait 30
+grow 35 45
+classslot 45 0
+wait 10
+dumparr 485
+stats
+shot g6.png
+quit

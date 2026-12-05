@@ -1,0 +1,47 @@
+timeout 240
+load autosave
+wait 120
+unpause
+wait 30
+nocd 1
+world
+cast 303
+status
+cast 304
+status
+cast 305
+cast 308
+cast 309
+status
+shot c309.png
+cast 310
+wait 200
+cast 311
+cast 314
+wait 30
+shot c314.png
+status
+cast 317
+cast 320
+status
+cast 321
+cast 323
+cast 324
+cast 326
+cast 327
+cast 329
+wait 20
+shot c329.png
+cast 332
+wait 260
+status
+nocd 0
+cast 306
+cast 306
+cast 195
+nocd 1
+magic 60 1
+cast 195
+wait 10
+shot c195w.png
+quit

@@ -1,0 +1,9 @@
+timeout 120
+load dredmodtest
+wait 120
+unpause
+wait 30
+grow 20 333
+grow 20 18
+dumparr 485
+quit

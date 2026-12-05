@@ -1,0 +1,14 @@
+timeout 150
+load
+wait 60
+unpause
+setheld 306
+wait 10
+unpause
+wpndrop
+wait 30
+unpause
+wpnlog
+wait 200
+shot wpn10.png
+quit

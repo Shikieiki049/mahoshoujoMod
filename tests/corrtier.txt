@@ -1,0 +1,21 @@
+timeout 120
+load
+wait 60
+trace 1
+nocd 1
+magic 70 9
+wait 40
+shot ct1.png
+rat
+wait 20
+castq 194
+wait 40
+magic 90 0
+wait 40
+shot ct2.png
+castq 194
+wait 40
+magic 10 0
+wait 40
+shot ct3.png
+quit

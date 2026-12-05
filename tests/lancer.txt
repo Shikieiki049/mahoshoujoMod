@@ -1,0 +1,44 @@
+timeout 200
+load autosave
+wait 120
+unpause
+wait 30
+magic 0 0
+nocd 1
+rathp 100000
+setvar 944 15
+setvar 710 13
+power 15
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+cast 312
+wait 30
+cast 331
+wait 30
+quit

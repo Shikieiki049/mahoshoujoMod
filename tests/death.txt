@@ -1,0 +1,16 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+setvar 861 -50
+wait 400
+shot death1.png
+hold 640 360 400
+wait 200
+shot death2.png
+wait 250
+mark after-hold
+shot death3.png
+wait 300
+quit

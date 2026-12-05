@@ -1,0 +1,90 @@
+# 平衡表：开局属性（ENG 4 / INT 5，法力参数 = INT），普通形态，1 级与 2 级各施放一次，统计老鼠掉血
+timeout 400
+load autosave
+wait 120
+unpause
+wait 30
+magic 0 0
+nocd 1
+rathp 100000
+setvar 944 5
+setvar 710 4
+power 5
+mark INT 5 ENG 4
+cast 194
+wait 20
+cast 195
+wait 20
+cast 196
+wait 20
+cast 306
+wait 20
+cast 308
+wait 20
+cast 310
+wait 20
+cast 312
+wait 20
+cast 313
+wait 20
+cast 314
+wait 20
+cast 317
+wait 20
+cast 320
+wait 20
+cast 321
+wait 20
+cast 322
+wait 20
+cast 326
+wait 20
+cast 327
+wait 20
+cast 329
+wait 20
+cast 331
+wait 20
+cast 332
+wait 20
+setvar 944 15
+setvar 710 13
+power 15
+mark INT 15 ENG 13
+cast 194
+wait 20
+cast 195
+wait 20
+cast 196
+wait 20
+cast 306
+wait 20
+cast 308
+wait 20
+cast 310
+wait 20
+cast 312
+wait 20
+cast 313
+wait 20
+cast 314
+wait 20
+cast 317
+wait 20
+cast 320
+wait 20
+cast 321
+wait 20
+cast 322
+wait 20
+cast 326
+wait 20
+cast 327
+wait 20
+cast 329
+wait 20
+cast 331
+wait 20
+cast 332
+wait 20
+quit

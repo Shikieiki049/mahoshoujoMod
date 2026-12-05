@@ -1,0 +1,86 @@
+timeout 400
+load
+wait 60
+unpause
+ratspot 2
+aimrat 1
+rat 5000
+wait 10
+unpause
+mark RH device
+setheld 306
+wait 10
+unpause
+wpnattack
+wait 40
+unpause
+ratlog RH
+mark RH exelion
+wpnform 0 2
+wait 40
+unpause
+wpnattack
+wait 40
+unpause
+ratlog RH exelion
+mark pistol
+setheld 308
+wait 10
+unpause
+wpnattack
+wait 30
+unpause
+ratlog pistol
+mark timestop pistol
+wpnform 2 1
+nocd 1
+cast 309
+rat 5000
+cast 309
+wait 40
+unpause
+status
+wpnattack
+wait 30
+unpause
+wpnattack
+wait 30
+unpause
+ratlog in stop
+wait 400
+unpause
+status
+ratlog after stop
+mark bardiche
+setheld 309
+wait 10
+unpause
+wpnhit 10
+wait 10
+ratlog bardiche
+wpnform 3 2
+wait 40
+unpause
+mark zamber
+wpnattack
+wait 30
+unpause
+ratlog zamber
+mark goddess bow
+wpnform 1 1
+setheld 307
+wait 40
+unpause
+wpnhit 10
+wait 10
+ratlog bow goddess
+mark dark bow
+wpnform 1 2
+wait 40
+unpause
+wpnhit 100
+wait 10
+wait 4
+shot wpn7.png
+wpnlog
+quit

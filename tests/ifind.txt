@@ -1,0 +1,5 @@
+timeout 90
+load
+wait 30
+ifind * 1 10 37 94 135 113
+quit

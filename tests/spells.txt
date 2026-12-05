@@ -1,0 +1,17 @@
+# 逐个施放全部模组技能（存档角色：魔法少女+奈叶+魔女化，4 级）
+# 盾中军火（310）会留下持续燃烧的火场，放在最后测，免得污染其他技能的数据
+timeout 200
+load autosave
+wait 120
+unpause
+wait 30
+probe
+castall 194 196
+castall 303 309
+castall 311 320
+mark law-of-cycles purify check
+cast 308
+cast 303
+mark fire bomb (last: its fire field keeps burning)
+cast 310
+quit

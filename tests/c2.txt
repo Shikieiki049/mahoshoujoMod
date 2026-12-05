@@ -1,0 +1,11 @@
+timeout 60
+load autosave
+wait 120
+unpause
+wait 30
+nocd 1
+cast 304
+world
+status
+world
+quit

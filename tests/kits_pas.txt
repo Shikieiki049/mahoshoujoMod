@@ -1,0 +1,34 @@
+timeout 300
+load
+wait 60
+unpause
+nocd 1
+kitrank 2
+rathp 5000
+rank 2
+ratspot 2
+aimrat 1
+magic 95 0
+wait 120
+unpause
+magiclog
+rat 30
+setvar 861 2
+wait 240
+unpause
+kitlog
+setvar 861 2
+wait 240
+unpause
+kitlog
+cast 313
+setvar 861 50
+wait 300
+unpause
+kitlog
+rathp 40
+cast 373
+wait 120
+unpause
+kitrank 0
+quit

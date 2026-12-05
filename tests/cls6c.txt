@@ -1,0 +1,17 @@
+timeout 90
+load
+wait 60
+companion 112 125 303 304 305 0
+callv gml_Script_LearnClass P 125 0
+wait 5
+dumparr 485
+dumparr 488
+dumparr 489
+wait 20
+shot c6c.png
+rat
+wait 10
+wait 30
+save cls6test
+wait 20
+quit

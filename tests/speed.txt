@@ -1,0 +1,27 @@
+timeout 200
+load
+wait 60
+unpause
+pos start
+key 65 40
+wait 50
+unpause
+pos after-left
+key 68 40
+wait 50
+unpause
+pos after-right
+kitrank 1
+kittog 344
+wait 10
+unpause
+pos fin
+key 65 40
+wait 50
+unpause
+pos fin-left
+key 68 40
+wait 50
+unpause
+pos fin-right
+quit

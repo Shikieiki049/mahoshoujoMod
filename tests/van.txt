@@ -1,0 +1,21 @@
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+nocd 1
+cast 196
+wait 60
+shot sb_charge.png
+wait 70
+shot sb_fire.png
+cast 307
+status
+cast 312
+cast 312
+cast 313
+status
+cast 322
+cast 331
+status
+quit

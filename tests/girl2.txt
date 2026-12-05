@@ -1,0 +1,18 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+classslot 45 0
+wait 5
+setvar 1496 1005
+nocd 1
+castq 342
+wait 30
+shot g4.png
+castq 343
+wait 30
+shot g5.png
+castq 343
+wait 20
+quit

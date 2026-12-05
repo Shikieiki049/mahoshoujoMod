@@ -1,0 +1,10 @@
+# second half of permanent.txt: the saved gauge / permanent state comes back with the save
+timeout 200
+load dredmodtest
+wait 120
+unpause
+wait 30
+magiclog
+probe
+shot perm_loaded.png
+quit

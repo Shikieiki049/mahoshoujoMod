@@ -1,0 +1,10 @@
+timeout 90
+load autosave
+wait 120
+unpause
+wait 30
+stats
+exp
+wait 200
+stats
+quit

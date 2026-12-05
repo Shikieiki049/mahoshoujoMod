@@ -1,0 +1,17 @@
+# 永久魔女：种族栏是否显示魔女被动 333-335
+timeout 120
+load autosave
+wait 120
+unpause
+wait 30
+dumparr 856
+
+
+
+ownwitch 1
+magic 100 1
+wait 420
+wait 30
+
+shot witchpass.png
+quit

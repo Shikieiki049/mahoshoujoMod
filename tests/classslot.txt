@@ -1,0 +1,9 @@
+timeout 60
+load autosave
+wait 120
+stats
+setvar 1016 1
+setupmg
+wait 10
+stats
+quit

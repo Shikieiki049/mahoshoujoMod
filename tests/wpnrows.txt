@@ -1,0 +1,9 @@
+timeout 90
+wpnlog
+load
+wpnlog
+wait 1
+wpnlog
+wait 30
+wpnlog
+quit

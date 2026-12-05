@@ -289,7 +289,22 @@ DECL_HOOK(ExpendEnergy) {
     // staffs call ExpendEnergy(caster, amount) (2 arguments, spells pass 3): their energy counts half
     bool staff = argc == 2 && pl;   // the caster argument may be the staff attack, not the player: measured on the player
     double want = staff && (args[1]->kind & 0xFFFFFF) == VALUE_REAL ? args[1]->real : 0;
-    RValue* r = o_ExpendEnergy(self, other, res, argc, args);
+    RValue rhCap = {}; RValue* rhArgs[16]; RValue** callArgs = args;
+    extern bool g_inArcaneRH;
+    if (g_inArcaneRH && argc >= 2 && (args[1]->kind & 0xFFFFFF) == VALUE_REAL && pl) {
+        RValue* em = InstVar(pl, 705);
+        double cap = (em && (em->kind & 0xFFFFFF) == VALUE_REAL && em->real > 0) ? em->real * 0.10 : 10.0;
+        if (cap < 5.0) cap = 5.0;
+        if (args[1]->real > cap) {
+            rhCap = *args[1]; rhCap.real = cap;
+            int n = argc < 16 ? argc : 16;
+            for (int i = 0; i < n; i++) rhArgs[i] = args[i];
+            rhArgs[1] = &rhCap; callArgs = rhArgs;
+            DLog("WPN: Raising Heart arcane cost capped %.1f -> %.1f", args[1]->real, cap);
+            want = cap;
+        }
+    }
+    RValue* r = o_ExpendEnergy(self, other, res, argc, callArgs);
     ev = pl ? InstVar(pl, 698) : nullptr;
     double drop = (e0 >= 0 && ev && (ev->kind & 0xFFFFFF) == VALUE_REAL && ev->real < e0) ? e0 - ev->real : 0;
     s_hookDrop += drop;

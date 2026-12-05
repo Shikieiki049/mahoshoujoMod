@@ -124,14 +124,39 @@ static void CopyItem(int src, int dst, bool keepText) {
     }
 }
 static void SetText(int id, int f, const char* s) { const char* cur = GGetStr(G_ITEMS, f, id); if (!cur || strcmp(cur, s)) GSetStr(G_ITEMS, f, id, s); }
+static double Growth(int w);
 static void ApplyForm(int w, int form, bool full) {
     const WDef& d = kW[w]; const Form& f = d.f[form]; int id = ITEM0 + w;
     if (full) CopyItem(f.tmpl, id, false);
     SetText(id, 0, d.key); SetText(id, 1, f.cn); SetText(id, 2, f.cn); SetText(id, 32, f.en);
-    SetText(id, 3, d.desc); SetText(id, 4, f.fx); SetText(id, 5, f.fx); SetText(id, 7, "专属武器: 与灵魂绑定, 无法出售, 遗失后会回到背包");
+    SetText(id, 3, d.desc); SetText(id, 7, "专属武器: 与灵魂绑定, 无法出售, 遗失后会回到背包");
+    // Dynamic damage readout in the weapon panel so every exclusive weapon shows real live numbers like vanilla weapons
+    void* p = PlayerInst();
+    if (p) {
+        char fx[512]; double pw = Pow(p, w) * Growth(w);
+        if (w == W_RH) {
+            double extra = (form == 2 ? 0.9 : 0.5) * pw;
+            double cap = 0.10 * Real(p, V_ENERGYMAX, 100); if (cap < 5) cap = 5;
+            snprintf(fx, sizeof fx, "奥术弹: 每发最多消耗 %.0f 能量 (10%% 上限)#普攻追加%s造成 %.0f 伤害 (75%%ENG+25%%INT)#神圣射击 +1 轮, 施法能量 -10%%%s",
+                cap, form == 2 ? "突刺爆发" : "粉色魔力弹", extra,
+                form == 2 ? "#神圣砲击 +15%, Excellion 冷却 -25%" : form == 1 ? "#神圣砲击伤害 +15%" : "");
+        } else if (w == W_BOW) {
+            snprintf(fx, sizeof fx, "远程伤害按 75%% ENG + 25%% INT 计算#%s#光之箭 +1 轮, 治疗量 +10%%%s",
+                form == 1 ? "普攻命中分裂出 3 支小箭" : form == 2 ? "普攻命中吸取 2%% 伤害为生命" : "普攻命中开出小花",
+                form == 1 ? "#救赎之箭冷却 -20%" : "");
+        } else if (w == W_SHIELD) {
+            snprintf(fx, sizeof fx, "攻击时盾中手枪射击造成 %.0f 伤害 (45%%×(75%%ENG+25%%INT))#时间停止 +1 秒, 时停中普攻伤害 +50%%%s",
+                0.45 * pw, form == 1 ? "#时停结束时追加 50%% 累积伤害" : form == 2 ? "#断头铁轨 +1 条, 胶片回放 +10%%" : "");
+        } else {
+            double lk = (form == 0 ? 0.4 : form == 1 ? 0.2 : 0.3) * pw;
+            if (form == 0) snprintf(fx, sizeof fx, "镰刀形态 (75%%ENG+25%%INT+15%%STR/DEX/SPD)#法术伤害 +20%%, 普攻伤害 -10%%#普攻附带 %.0f 雷击并回复 2%% 能量#光子长枪 +1 发, 按形态键切换形态", lk);
+            else if (form == 1) snprintf(fx, sizeof fx, "双剑形态 (75%%ENG+25%%INT+15%%STR/DEX/SPD)#攻速加快, 副手反手斩击造成 %.0f 伤害#普攻附带 %.0f 雷击#光子长枪 +1 发, 按形态键切换形态", 0.35 * pw, lk);
+            else snprintf(fx, sizeof fx, "大剑形态 (75%%ENG+25%%INT+15%%STR/DEX/SPD)#普攻伤害 +40%%, 每次攻击横斩造成 %.0f 伤害#普攻附带 %.0f 雷击, 法术伤害 -10%%#等离子斩舰刀 +15%%, 光子长枪 +1 发", 0.6 * pw, lk);
+        }
+        SetText(id, 4, fx); SetText(id, 5, fx);
+    } else { SetText(id, 4, f.fx); SetText(id, 5, f.fx); }
     int spr = NanohaSprite(f.spr);
     if (spr >= 0) for (int fl : {18, 20, 35}) if (GGetReal(G_ITEMS, fl, id, -1) != spr) GSetReal(G_ITEMS, fl, id, spr);
-    if (w == W_BARD && form == 1) { int ic = NanohaSprite("wpn_bd_riot_icon"); if (ic >= 0 && GGetReal(G_ITEMS, 18, id, -1) != ic) GSetReal(G_ITEMS, 18, id, ic); }   // the icon shows both blades
     if (f.reach > 0) GSetReal(G_ITEMS, 113, id, f.reach);
     {   double two = w == W_SHIELD ? 0 : 1;   // field 135: two-handed (everything but Homura's shield)
         if (GGetReal(G_ITEMS, 135, id, -1) != two) GSetReal(G_ITEMS, 135, id, two); }
@@ -278,28 +303,24 @@ void WpnTick(void* p) {
         if (ItemCount(ITEM0 + s_granted) == 0) { if (++miss >= 2) { miss = 0; Log("WPN: the bound weapon was lost -> back in the bag"); Give(p, s_granted); } }
         else miss = 0;
     }
-    // Riot Zamber: the twin blade in the other hand (the game draws the held one); it swings in turn with the main blade
-    if (Held(W_BARD) && s_form[W_BARD] == 1) {
+    // Riot Zamber: the off-hand blade only appears during its counter-swing (vanilla melee weapons are hidden while idle)
+    if (Held(W_BARD) && s_form[W_BARD] == 1 && s_offSwing >= 0) {
         static int spr = -2; if (spr == -2) spr = NanohaSprite("wpn_bd_scythe");
-        double f = Real(p, 732, 1); int sg = fabs(f) <= 1.5 ? (f < 0 ? -1 : 1) : (cos(f * 3.14159265 / 180) < 0 ? -1 : 1);
         int t = s_frame - s_offSwing;
-        if (s_offSwing >= 0 && t >= 0 && t < 10) {
+        if (t >= 0 && t < 10) {
             if (t == 0) {
                 extern bool AimPoint(void*, float*, float*);
                 float ax = 0, ay = 0;
+                double f = Real(p, 732, 1); int sg = fabs(f) <= 1.5 ? (f < 0 ? -1 : 1) : (cos(f * 3.14159265 / 180) < 0 ? -1 : 1);
                 if (AimPoint(p, &ax, &ay)) s_offAng = atan2f(ay - (PosY(p) - 6), ax - PosX(p));
                 else s_offAng = sg > 0 ? 0.f : 3.14159265f;
             }
             if (t == 2) MgWeaponCut(p, 0.35 * Pow(p, W_BARD) * Growth(W_BARD));
-            // sweep 110 deg across the actual aim angle (GM image_angle is CCW; sprite points up-right at 45 deg)
-            float deg = -s_offAng * 57.29578f - 45.f + (55.f - t * 12.2f);
+            // counter-swing 110 deg across the aim angle (reverse arc of the main blade)
+            float deg = -s_offAng * 57.29578f - 45.f + (-55.f + t * 12.2f);
             float ox = PosX(p) + cosf(s_offAng) * 4.f, oy = PosY(p) - 6.f + sinf(s_offAng) * 4.f;
             if (spr >= 0) FxSprite(spr, ox, oy, 0.9f, 0.9f, deg, 2, true);
-        } else {
-            if (t >= 10) s_offSwing = -1;
-            // idle off-hand blade held clearly on the other side, drawn on the character layer (top=true)
-            if (spr >= 0) FxSprite(spr, PosX(p) - sg * 6.f, PosY(p) - 2.f, (float)sg * 0.85f, 0.85f, sg > 0 ? 15.f : -15.f, 2, true);
-        }
+        } else if (t >= 10) s_offSwing = -1;
     }
     if (Held(W_BOW)) { int pid = InstId(p); ForInstances(OBJ_ARROW, ArrowFx, &pid); if (s_arrowLast.size() > 200) s_arrowLast.clear(); }
     if (s_frame % 10 == 0) { EqScan e = {InstId(p), {}}; ForInstances(OBJ_ITEM, ScanEquip, &e); memcpy(s_equip, e.eq, sizeof s_equip); }
@@ -434,10 +455,12 @@ void WpnDebugRows() {
 void WpnDebugLog() { WpnDebugRows(); Log("WPN: items %d granted %d forms %d %d %d %d held %d %d %d %d", s_items, s_granted, s_form[0], s_form[1], s_form[2], s_form[3], Held(0), Held(1), Held(2), Held(3)); }
 
 // ---- hooks ----
-static GmlScript o_InitItemData, o_WM, o_WR, o_WS, o_WSh, o_Worth, o_Arcane, o_PhysDmg, s_EnDmg;
+static GmlScript o_InitItemData, o_WM, o_WR, o_WS, o_WSh, o_Worth, o_Arcane, o_PhysDmg, o_EnDmg;
+static bool s_inPhysDmg;
 // Exclusive weapons scaled by ENG/INT (Rose Bow 307, Bardiche 309): vanilla GetItemPhysicalDamage ignores ENG/INT,
 // while GetItemEnergyDamage only fires if the item has stored energy (default 0). Folding GetItemEnergyDamage into
-// GetItemPhysicalDamage makes the 75% ENG + 25% INT scaling actually apply to every bow shot / swing and tooltip.
+// GetItemPhysicalDamage makes the 75% ENG + 25% INT scaling actually apply to every bow shot / swing, and hiding
+// GetItemEnergyDamage outside GetItemPhysicalDamage removes the unused "使用X能量造成X伤害" line from the panel.
 static int ItemArgWeapon(int c, RValue** a) {
     for (int i = 0; i < c; i++) {
         if ((a[i]->kind & 0xFFFFFF) != VALUE_REAL) continue;
@@ -447,13 +470,22 @@ static int ItemArgWeapon(int c, RValue** a) {
     }
     return -1;
 }
+static RValue* __cdecl h_EnDmg(void* s, void* o, RValue* r, int c, RValue** a) {
+    if (s_items && !s_inPhysDmg) {
+        int w = ItemArgWeapon(c, a);
+        if (w == W_BOW || w == W_BARD) { if (r) { FreeValue(r); r->kind = VALUE_REAL; r->real = 0; } return r; }
+    }
+    return o_EnDmg(s, o, r, c, a);
+}
 static RValue* __cdecl h_PhysDmg(void* s, void* o, RValue* r, int c, RValue** a) {
     RValue* out = o_PhysDmg(s, o, r, c, a);
-    if (!s_items || !out || (out->kind & 0xFFFFFF) != VALUE_REAL || !s_EnDmg) return out;
+    if (!s_items || !out || (out->kind & 0xFFFFFF) != VALUE_REAL || !o_EnDmg) return out;
     int w = ItemArgWeapon(c, a);
     if (w == W_BOW || w == W_BARD) {
         RValue er = {};
-        s_EnDmg(s, o, &er, c, a);
+        s_inPhysDmg = true;
+        o_EnDmg(s, o, &er, c, a);
+        s_inPhysDmg = false;
         if ((er.kind & 0xFFFFFF) == VALUE_REAL && er.real > 0) {
             static int lg; if (lg < 6) { lg++; DLog("WPN: GetItemPhysicalDamage w=%d phys=%.1f + en=%.1f -> %.1f", w, out->real, er.real, out->real + er.real); }
             out->real += er.real;
@@ -462,17 +494,13 @@ static RValue* __cdecl h_PhysDmg(void* s, void* o, RValue* r, int c, RValue** a)
     }
     return out;
 }
-// the Sunrise Heart keeps the arcane staff's homing shot, but it spends at most 10% of the energy pool, not all of it
-
+// Raising Heart keeps the arcane staff's homing shot, but caps ExpendEnergy to 10% of max energy (handled in main.cpp)
+bool g_inArcaneRH;
 static RValue* __cdecl h_Arcane(void* s, void* o, RValue* r, int c, RValue** a) {
-    void* p = PlayerInst(); RValue* e = p ? InstVar(p, V_ENERGY) : nullptr;
-    if (!s_items || !p || !Held(W_RH) || !e || (e->kind & 0xFFFFFF) != VALUE_REAL) return o_Arcane(s, o, r, c, a);
-    double cur = e->real, cap = 0.10 * Real(p, V_ENERGYMAX, 100);
-    if (cur <= cap) return o_Arcane(s, o, r, c, a);
-    e->real = cap;
+    if (!s_items || !PlayerInst() || !Held(W_RH)) return o_Arcane(s, o, r, c, a);
+    g_inArcaneRH = true;
     RValue* x = o_Arcane(s, o, r, c, a);
-    e = InstVar(p, V_ENERGY);
-    if (e && (e->kind & 0xFFFFFF) == VALUE_REAL) { DLog("WPN: arcane shot spent %.1f (pool %.1f)", cap - e->real, cur); e->real += cur - cap; }
+    g_inArcaneRH = false;
     return x;
 }
 // the shop: an exclusive weapon is worth nothing -> "cannot sell" (CalculateItemWorth(item instance, ...))
@@ -512,7 +540,7 @@ void WeaponsInit() {
     s_items = true;
     Hook("gml_Script_CalculateItemWorth", (void*)h_Worth, (void**)&o_Worth);
     Hook("gml_Script_Staff_Script_Arcane", (void*)h_Arcane, (void**)&o_Arcane);
-    s_EnDmg = (GmlScript)FindScript("gml_Script_GetItemEnergyDamage");
+    Hook("gml_Script_GetItemEnergyDamage", (void*)h_EnDmg, (void**)&o_EnDmg);
     Hook("gml_Script_GetItemPhysicalDamage", (void*)h_PhysDmg, (void**)&o_PhysDmg);
     Hook("gml_Script_Wield_Melee", (void*)h_WM, (void**)&o_WM);
     Hook("gml_Script_Wield_Range", (void*)h_WR, (void**)&o_WR);

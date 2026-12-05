@@ -43,39 +43,6 @@ static void PitchInit() {
     Log("TREE: box pitch patched (3+3 cards)");
 }
 extern int CompanionOf(int mainCls);
-static std::string g_treeTip; static int g_treeTipOn;
-// GUI pass (Camera Draw GUI): the hovered kit ability's tooltip, wrapped, next to the mouse
-void TreeTipGui() {
-    if (g_treeTipOn <= 0) return;
-    g_treeTipOn--;
-    extern bool MouseGui(double*, double*); extern double GuiWidth(); extern double GuiHeight();
-    extern void DrawRect(double, double, double, double, int, bool); extern void DrawText(double, double, const char*, double, int, double);
-    extern void DrawAlpha(double); extern void DrawAlign(int, int); extern void DrawSetFont(int); extern int HudFont(bool);
-    double mx, my; if (!MouseGui(&mx, &my)) return;
-    double W = GuiWidth(), H = GuiHeight(), u = W / 1280.0;
-    // split on '#', then wrap each piece at ~24 glyphs (a CJK glyph counts 1, ASCII half)
-    std::vector<std::string> lines; const std::string& t = g_treeTip; size_t i = 0;
-    while (i <= t.size()) {
-        size_t e = t.find('#', i); if (e == std::string::npos) e = t.size();
-        std::string seg = t.substr(i, e - i), cur; double w = 0;
-        for (size_t j = 0; j < seg.size();) {
-            unsigned char c = seg[j]; int n = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4;
-            cur += seg.substr(j, n); w += n == 1 ? 0.5 : 1; j += n;
-            if (w >= 24 && j < seg.size()) { lines.push_back(cur); cur.clear(); w = 0; }
-        }
-        lines.push_back(cur); i = e + 1;
-    }
-    bool cj = false; for (unsigned char c : t) if (c >= 0x80) { cj = true; break; }
-    DrawSetFont(HudFont(cj)); DrawAlign(0, 0);
-    double ts = (cj ? 1.2 : 0.8) * u, lh = (cj ? 13 : 11) * u, bw = 300 * u, bh = lines.size() * lh + 8 * u;
-    double bx = mx + 16 * u, by = my + 16 * u;
-    if (bx + bw > W) bx = mx - bw - 8 * u;
-    if (by + bh > H) by = H - bh - 2;
-    DrawAlpha(0.9); DrawRect(bx, by, bx + bw, by + bh, 0x141014, false);
-    DrawAlpha(1); DrawRect(bx, by, bx + bw, by + bh, 0xC0A0B0, true);
-    double ly = by + 4 * u;
-    for (size_t k = 0; k < lines.size(); k++) { DrawText(bx + 5 * u, ly, lines[k].c_str(), ts, k == 0 ? 0x80E0FF : 0xFFFFFF, 1); ly += lh; }
-}
 // DrawLearningClassBox(class, x, y): logs its arguments once per class (layout research), then the kit row
 static RValue* __cdecl h_DLCB(void* self, void* other, RValue* res, int argc, RValue** args) {
     RValue* r = o_DLCB(self, other, res, argc, args);

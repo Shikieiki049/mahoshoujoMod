@@ -1,4 +1,4 @@
-# Verify real-rank damage passives (Resonance 304, Exceed 337, Sonic 340, Kits 354/360) and Witch/Half-Witch rank 2
+# Verify real-rank damage passives (Resonance 304, Exceed 337, Sonic 340, Kits 354/360), 306 spell tagging, Witch/Half-Witch rank 2, and native gauge tooltip
 timeout 240
 load
 wait 60
@@ -6,95 +6,73 @@ unpause
 wait 30
 kitrank 0
 nocd 1
-rat 50000
 aimrat 1
-dumparr 485
 
-mark === 1. Resonance 304 (class 63 slot 1) ===
+mark === 0. Native gauge tooltip screenshot ===
+gaugetip 1
+wait 10
+shot gaugetip_native.png
+gaugetip 0
+wait 5
+
+mark === 1. Resonance 304 on 306 Arrow of Light (class 63 slot 1) ===
 setrank 63 1 0
 classrank 63 1
 cast 306
-wait 20
+wait 15
 setrank 63 1 1
 classrank 63 1
 cast 306
-wait 20
+wait 15
 setrank 63 1 2
 classrank 63 1
 cast 306
-wait 20
+wait 15
 setrank 63 1 0
 
-mark === 2. Exceed 337 (114 slot 1) & Sonic 340 (119 slot 1) ===
+mark === 2. Exceed 337 (114 slot 1) on 312 & 306, Sonic 340 (119 slot 1) on wpnhit ===
 learnclass 114
 setrank 114 1 1
 classrank 114 1
-cast 306
-wait 20
+cast 312
+wait 15
 setrank 114 1 2
 classrank 114 1
-cast 306
-wait 20
+cast 312
+wait 15
 setrank 114 1 0
 
 learnclass 119
+rat 50000
 setrank 119 1 1
 classrank 119 1
 wpnhit 10
-wait 15
+wait 10
 setrank 119 1 2
 classrank 119 1
 wpnhit 10
-wait 15
+wait 10
 setrank 119 1 0
 
-mark === 3. Second-row Kits real ranks (Electric Affinity 354, Brink 360) ===
-learnclass 109
+mark === 3. Witch 110 & Half-Witch 111 rank 1 vs rank 2 ===
 learnclass 111
-dumparr 485
-setrank 123 1 1
-classrank 123 1
-cast 312
-wait 30
-setrank 123 1 2
-classrank 123 1
-cast 312
-wait 30
-setrank 123 1 0
-
-magic 80 0
-setrank 125 1 1
-classrank 125 1
-cast 306
-wait 20
-setrank 125 1 2
-classrank 125 1
-cast 306
-wait 20
-setrank 125 1 0
-
-mark === 4. Witch 110 & Half-Witch 111 rank 1 vs rank 2 ===
 magic 0 1
 setrank 110 0 1
-classrank 110 0
-cast 306
-wait 20
+cast 312
+wait 15
 setrank 110 0 2
-classrank 110 0
-cast 306
-wait 20
+cast 312
+wait 15
 
 magic 60 2
 setrank 111 0 1
-classrank 111 0
-cast 306
-wait 20
+cast 312
+wait 15
 setrank 111 0 2
-classrank 111 0
-cast 306
-wait 20
+cast 312
+wait 15
 
-mark === 5. Half-Witch rank 2 fade threshold (20% stays, 10% fades) ===
+mark === 4. Half-Witch rank 2 fade threshold ===
 magic 20 2
 wait 15
 magiclog

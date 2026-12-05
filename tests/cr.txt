@@ -1,6 +1,0 @@
-timeout 120
-load
-wait 60
-dumparr 485
-classrank 108 1
-quit

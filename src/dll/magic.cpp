@@ -503,7 +503,17 @@ static RValue* __cdecl h_Blank(void* self, void* other, RValue* res, int argc, R
 typedef void (__cdecl* EventFn)(void* self, void* other);
 static EventFn o_CamGui;
 int g_forceGaugeTip;   // autotest 'gaugetip 1'
-static void DrawGauge() {
+static void DrawNativeTip(void* self, const char* tip, double x, double y) {
+    static GmlScript dst = (GmlScript)FindScript("gml_Script_DrawSimpleTooltip");
+    if (!dst || !self || !tip) return;
+    RValue a[3] = {}, r = {}; RValue* aa[3] = {&a[0], &a[1], &a[2]};
+    SetStr(&a[0], tip);
+    a[1].kind = VALUE_REAL; a[1].real = x;
+    a[2].kind = VALUE_REAL; a[2].real = y;
+    dst(self, self, &r, 3, aa);
+    FreeValue(&a[0]); FreeValue(&r);
+}
+static void DrawGauge(void* self) {
     void* p = PlayerInst();
     if (!p || !GmlDrawAvailable()) return;
     if (Real(p, V_HEALTH) <= 0) return;   // dead: defeat screen / main menu
@@ -541,25 +551,12 @@ static void DrawGauge() {
         DrawText(x1 + 1, y1 - 1, t, sc, 0x000000, 0.8); DrawText(x1, y1 - 2, t, sc, 0xB4A0FF, 1);
         DrawAlign(0, 0);
         double mx, my; extern bool MouseGui(double*, double*);
-        if (g_forceGaugeTip || MouseGui(&mx, &my) && mx >= x1 - 4 && mx <= x2 + 4 && my >= y1 - 16 * u && my <= y2 + 4) {
+        if (g_forceGaugeTip || (MouseGui(&mx, &my) && mx >= x1 - 4 && mx <= x2 + 4 && my >= y1 - 16 * u && my <= y2 + 4)) {
             char tip[600];
             snprintf(tip, sizeof tip, ModText("hud_curse_tip",
                 "Curse: a witch forever, the soul gem is gone.#Each kill feeds it %.0f (at most %.0f a second).#Each point of energy spent takes %.1f away.#Full gauge: next curse level,#+%d skill point, +%d attribute point,#damage +%.0f%% per level (now +%.0f%%)."),
                 c_curseKill, c_curseKillSec, c_curseSpend, c_curseSkillPts, c_curseAttrPts, c_curseDmg * 100, c_curseDmg * 100 * s_curseLv);
-            int lines = 1; for (const char* q = tip; *q; q++) if (*q == '#') lines++;
-            bool cj = false; for (const char* q = tip; *q; q++) if ((unsigned char)*q >= 0x80) { cj = true; break; }
-            DrawSetFont(HudFont(cj));
-            double ts = (cj ? 1.2 : 0.8) * u, lh = (cj ? 13 : 11) * u;
-            double bx = x1, by = y2 + 6 * u, bw = 260 * u, bh = lines * lh + 8 * u;
-            DrawAlpha(0.88); DrawRect(bx, by, bx + bw, by + bh, 0x140A1E, false);
-            DrawAlpha(1); DrawRect(bx, by, bx + bw, by + bh, 0x6E2896, true);
-            const char* q = tip; double ly = by + 4 * u;
-            while (*q) {
-                const char* e = strchr(q, '#'); size_t n = e ? (size_t)(e - q) : strlen(q);
-                char ln[200]; if (n >= sizeof ln) n = sizeof ln - 1; memcpy(ln, q, n); ln[n] = 0;
-                DrawText(bx + 5 * u, ly, ln, ts, 0xFFFFFF, 1);
-                ly += lh; q += n; if (*q == '#') q++;
-            }
+            DrawNativeTip(self, tip, x1, y2 + 6 * u);
         }
         return;
     }
@@ -590,33 +587,17 @@ static void DrawGauge() {
     // hover: what the gauge means
     double mx, my; extern bool MouseGui(double*, double*);
     extern int g_forceGaugeTip;
-    if (g_forceGaugeTip || MouseGui(&mx, &my) && mx >= x1 - 4 && mx <= x2 + 4 && my >= y1 - 16 * u && my <= y2 + 4) {
+    if (g_forceGaugeTip || (MouseGui(&mx, &my) && mx >= x1 - 4 && mx <= x2 + 4 && my >= y1 - 16 * u && my <= y2 + 4)) {
         char tip[600];
         snprintf(tip, sizeof tip, ModText("hud_corruption_tip",
             "Corruption: each point of energy spent adds %.1f.#Witch form: x1.5.#Each kill purifies %.1f%% (capped per second).#Staff energy counts too, even when the pool is short.#Half-Witch from %.0f%%.#Normal form: 60%% spell power -10%%,#85%% spell power -25%%, damage taken +15%%.#Full gauge with Witch learned: witch forever."),
             c_gainPerEnergy, c_killPurify, c_halfMin);
-        DrawAlign(0, 0);
-        int lines = 1; for (const char* q = tip; *q; q++) if (*q == '#') lines++;
-        bool cj = false; for (const char* q = tip; *q; q++) if ((unsigned char)*q >= 0x80) { cj = true; break; }
-        DrawSetFont(HudFont(cj));
-        double ts = (cj ? 1.2 : 0.8) * u, lh = (cj ? 13 : 11) * u;
-        double bx = x1, by = y2 + 6 * u, bw = 260 * u, bh = lines * lh + 8 * u;
-        DrawAlpha(0.85); DrawRect(bx, by, bx + bw, by + bh, 0x201818, false);
-        DrawAlpha(1); DrawRect(bx, by, bx + bw, by + bh, 0x806070, true);
-        // draw line by line ('#' is the line break, like the game's own texts)
-        const char* q = tip; double ly = by + 4 * u;
-        while (*q) {
-            const char* e = strchr(q, '#'); size_t n = e ? (size_t)(e - q) : strlen(q);
-            char ln[200]; if (n >= sizeof ln) n = sizeof ln - 1; memcpy(ln, q, n); ln[n] = 0;
-            DrawText(bx + 5 * u, ly, ln, ts, 0xFFFFFF, 1);
-            ly += lh; q += n; if (*q == '#') q++;
-        }
+        DrawNativeTip(self, tip, x1, y2 + 6 * u);
     }
 }
 static void __cdecl h_CamGui(void* self, void* other) {
     o_CamGui(self, other);
     { extern void GirlKeysGui(void*); GirlKeysGui(self); }   // the Key Bindings page buttons (girlkeys.cpp)
-    { extern void TreeTipGui(); TreeTipGui(); }              // kit ability tooltips on the class tree (tree.cpp)
     { extern void AutoCastGui(); AutoCastGui(); }            // auto spells / sequence messages (autocast.cpp)
     { extern void SpheresTick(); SpheresTick(); }
     { extern void TokensTick(); TokensTick(); }
@@ -624,7 +605,7 @@ static void __cdecl h_CamGui(void* self, void* other) {
     void* p = PlayerInst();
     int mg = NanohaClassId();
     extern void ModDataGuard(); ModDataGuard();
-    if (p && mg > 0 && HasClass(p, mg)) { Update(p); DrawGauge(); }
+    if (p && mg > 0 && HasClass(p, mg)) { Update(p); DrawGauge(self); }
 }
 
 static void HookOne(const char* name, void* fn, void** orig) {

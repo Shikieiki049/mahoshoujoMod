@@ -1,9 +1,0 @@
-timeout 150
-load
-wait 60
-wpngive 2
-wait 20
-ifind Dred 1 96 97 98 101 102 135
-ifind * 0 96 97 98 101 102
-classrank 110 0
-quit

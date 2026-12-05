@@ -564,9 +564,18 @@ void HudHookInit() {
     void* h = FindScript("gml_Object_HUD_Draw_73");
     if (h && MH_CreateHook(h, (void*)h_HudDraw, (void**)&o_HudDraw) == MH_OK && MH_EnableHook(h) == MH_OK) { g_hudHooked = true; Log("HUD hook ok"); } else Log("HUD hook failed");
 }
+typedef HWND (WINAPI* GetFgFn)();
+static GetFgFn o_GetFg;
+static HWND WINAPI h_GetFg() { HWND w = o_GetFg(); return w ? w : GetDesktopWindow(); }
 void AutotestInit() {
     FILE* f = fopen((g_modDir + "autotest.txt").c_str(), "rb");
     if (!f) return;
+    // OpenAL DirectSound calls SetCooperativeLevel(GetForegroundWindow(), DSSCL_PRIORITY) and crashes on NULL
+    // when no window is focused (locked screen / minimized autotest): fall back to the desktop window.
+    if (HMODULE u32 = GetModuleHandleA("user32.dll")) {
+        void* fn = (void*)GetProcAddress(u32, "GetForegroundWindow");
+        if (fn && MH_CreateHook(fn, (void*)h_GetFg, (void**)&o_GetFg) == MH_OK) MH_EnableHook(fn);
+    }
     char buf[512];
     while (fgets(buf, sizeof buf, f)) {
         std::string l = buf;

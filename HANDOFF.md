@@ -40,6 +40,7 @@
 
 | 改动 | 实测情况 |
 |---|---|
+| 修复雷光战斧双剑形态（Riot Zamber）动画与判定：`reach` 15→22；副手剑改为 `top=true` 角色层绘制并跟随瞄准方向扫挥，与主手 24 帧同步交替；副手斩击 `MgWeaponCut` 扩大至 2.5 格 / ±66° 且贴脸必中 | 自动测试字段与副手斩击实测 |
 | 修复圆的玫瑰之弓（及女神/救济之弓）与雷光战斧因 `GetItemPhysicalDamage` 不含 ENG/INT 导致显示"属性过低不造成伤害"的 bug（挂钩 `GetItemPhysicalDamage` 合并 `GetItemEnergyDamage`） | 自动测试 `wpndmg` 日志实测 |
 | 修复玫瑰之弓贯穿开关（347）：光之箭（306，`EnergyArrow` 137）设置 `Pierces=99`（穿敌不穿墙），并补齐 +50% 能量消耗 | 自动测试日志确认写入 `Pierces=99` |
 | 调整污浊平衡：`GainPerEnergy` 0.5→0.25，`KillPurify` 1.5%→3.0% 并按被杀敌人最大生命与 Boss 缩放，每秒上限 4%→25% | 自动测试日志实测 |

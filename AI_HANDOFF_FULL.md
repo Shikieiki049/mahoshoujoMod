@@ -300,6 +300,7 @@ PYTHONIOENCODING=utf-8 py -3 src/re/varref.py 815                           # �
 ## 8. 当前状态与待办（2026-12-06）
 
 **最近完成的**：
+- 修复雷光战斧双剑形态（Riot Zamber）动画与判定：补齐 `reach=22`（原模板 133 仅 15）；副手剑改为 `top=true` 角色层绘制、待机分列异侧、挥动跟随真实瞄准方向扫过 110° 并与主手 24 帧周期严格交替；副手斩击 `MgWeaponCut` 范围扩大至 2.5 格、扇形 ±66° 且贴脸 22px 内无视角度必中。
 - 修复圆的玫瑰之弓（及女神之弓 / 救济之弓）与雷光战斧因 `GetItemPhysicalDamage` 不计算 ENG/INT 且武器存储能量为 0 导致显示"属性过低不造成伤害" / 能量攻击不生效的 bug（挂钩 `GetItemPhysicalDamage` 合并 `GetItemEnergyDamage`）。
 - 修复玫瑰之弓贯穿开关（347）：施放光之箭（306，对象 `137 EnergyArrow`）时写入 `Pierces = 99`（穿敌不穿墙），并补齐 +50% 能量消耗。
 - 调整污浊度平衡：`GainPerEnergy` 0.5 → 0.25，`KillPurify` 1.5% → 3.0%（按被击杀敌人最大生命值相对玩家最大生命值缩放 0.6×–5×，Boss 额外 ×2），每秒净化上限 4% → 25%，并同步更新中文提示文本与 `config.ini`。

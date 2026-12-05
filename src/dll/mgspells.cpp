@@ -817,16 +817,16 @@ void MgWeaponLightning(void* c, void* t, double dmg) {
     if (rand() % 6 == 0) StatusApply(ST_PARALYZE, t, c, 30, 0);
 }
 // Zamber: a wide sweep of the giant blade in front of the wielder
-// Riot Zamber: the off-hand blade's cut, a short arc in front
+// Riot Zamber: the off-hand blade's cut, a crisp arc in front matching the 24x24 blade reach
 void MgWeaponCut(void* c, double dmg) {
-    float dx, dy; AimDir(c, &dx, &dy); float cx = PosX(c), cy = PosY(c) - 6, base = atan2f(dy, dx), R = 1.8f * TILE;
-    for (int k = 0; k <= 4; k++) { float a = base - 0.7f + k * 0.35f; FxBeam(cx + cosf(a) * 8, cy + sinf(a) * 8, cx + cosf(a) * R, cy + sinf(a) * R, 1.6f, 6, k & 1 ? C_GOLD : C_WHITE, k); }
+    float dx, dy; AimDir(c, &dx, &dy); float cx = PosX(c), cy = PosY(c) - 6, base = atan2f(dy, dx), R = 2.5f * TILE;
+    for (int k = 0; k <= 6; k++) { float a = base - 1.0f + k * 0.333f; FxBeam(cx + cosf(a) * 8, cy + sinf(a) * 8, cx + cosf(a) * R, cy + sinf(a) * R, 1.8f, 6, k & 1 ? C_GOLD : C_WHITE, k); }
     SfxPlay("riot_slash", 0.4, 1.2, 0.1);
-    void* e[16]; int n = EnemiesReached(cx, cy + 6, R + 6, e, 16);
+    void* e[16]; int n = EnemiesReached(cx, cy + 6, R + 8, e, 16);
     for (int i = 0; i < n; i++) {
-        float ex = PosX(e[i]) - cx, ey = PosY(e[i]) - 6 - cy, a = atan2f(ey, ex) - base;
+        float ex = PosX(e[i]) - cx, ey = PosY(e[i]) - 6 - cy, dist = hypotf(ex, ey), a = atan2f(ey, ex) - base;
         while (a > 3.1416f) a -= 6.2832f; while (a < -3.1416f) a += 6.2832f;
-        if (fabsf(a) <= 0.8f) { WpnDeal(c, e[i], dmg); FxSparks(PosX(e[i]), PosY(e[i]) - 6, 3, 1.4f, 10, C_GOLD, 1, 0.04f); }
+        if (dist <= 22.f || fabsf(a) <= 1.15f) { WpnDeal(c, e[i], dmg); FxSparks(PosX(e[i]), PosY(e[i]) - 6, 4, 1.5f, 10, C_GOLD, 1, 0.04f); }
     }
 }
 void MgWeaponSlash(void* c, double dmg) {

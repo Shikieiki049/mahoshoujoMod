@@ -62,8 +62,8 @@ static const WDef kW[W_N] = {
       {"wpn_sh_dark", "黑暗之魂珠", "Dark Soul Gem", "攻击时用盾中的手枪射击, 每发 45% (75%ENG+25%INT) 伤害#时间停止 +1 秒, 时停中普攻伤害 +50%#时停结束时追加 50% 累积伤害", 146, 0},
       {"wpn_sh_reel", "记忆的放映机", "Projector of Memories", "攻击时用盾中的手枪射击, 每发 45% (75%ENG+25%INT) 伤害#时间停止 +1 秒, 时停中普攻伤害 +50%#断头铁轨 +1 条, 胶片回放 +10%", 146, 0}}},
     {C_FATE, 133, "DredMod_Bardiche", "闪耀金光的智能型装置, 可变形为镰与剑",
-     {{"wpn_bd_axe", "雷光战斧 镰刀形态", "Bardiche: Haken", "镰刀形态: 雷光加持法术#法术伤害 +20%, 普攻伤害 -10%#普攻命中附带 40% 雷击并回复 2% 能量#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 145, 0},
-      {"wpn_bd_scythe", "雷光战斧 双剑形态", "Bardiche: Riot Zamber", "双剑形态: 两把光刃轮流挥砍#攻击更快, 副手剑追加一次斩击 (35%)#普攻附带 20% 雷击#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 133, 0},
+     {{"wpn_bd_axe", "雷光战斧 镰刀形态", "Bardiche: Haken", "镰刀形态: 雷光加持法术#法术伤害 +20%, 普攻伤害 -10%#普攻命中附带 40% 雷击并回复 2% 能量#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 145, 23},
+      {"wpn_bd_scythe", "雷光战斧 双剑形态", "Bardiche: Riot Zamber", "双剑形态: 两把光刃轮流挥砍#攻击更快, 副手剑追加一次斩击 (35%)#普攻附带 20% 雷击#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 133, 22},
       {"wpn_bd_zamber", "雷光战斧 斩舰刀", "Bardiche: Zamber", "大剑形态: 沉重的一击#普攻伤害 +40%, 挥动更慢#每次攻击大范围横斩 (60%)#等离子斩舰刀 +15%, 法术伤害 -10%#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 145, 30}}},
 };
 
@@ -75,6 +75,7 @@ static int s_seen[W_N] = {-1000, -1000, -1000, -1000};
 static int s_frame, s_lastFloor = -1, s_cd;
 static int s_bdForm;
 static int s_offSwing = -1;   // Riot Zamber: frame the off-hand blade swings   // Bardiche: 0 Haken, 1 Riot Zamber, 2 Zamber (the form key cycles)
+static float s_offAng = 0;    // Riot Zamber: aim angle (rad) captured when the off-hand swing begins
 static std::map<int, double> s_stopDmg;   // Dark Soul Gem: damage taken while time-stopped, per target
 
 static double Real(void* p, int s, double d = 0) { RValue* v = p ? InstVar(p, s) : nullptr; return v && (v->kind & 0xFFFFFF) == VALUE_REAL ? v->real : d; }
@@ -281,12 +282,24 @@ void WpnTick(void* p) {
     if (Held(W_BARD) && s_form[W_BARD] == 1) {
         static int spr = -2; if (spr == -2) spr = NanohaSprite("wpn_bd_scythe");
         double f = Real(p, 732, 1); int sg = fabs(f) <= 1.5 ? (f < 0 ? -1 : 1) : (cos(f * 3.14159265 / 180) < 0 ? -1 : 1);
-        float rot = 0; int t = s_frame - s_offSwing;
+        int t = s_frame - s_offSwing;
         if (s_offSwing >= 0 && t >= 0 && t < 10) {
-            rot = (float)(30 - t * 13);   // a sweep down through the front
-            if (t == 0) { MgWeaponCut(p, 0.35 * Pow(p, W_BARD) * Growth(W_BARD)); }
-        } else if (t >= 10) s_offSwing = -1;
-        if (spr >= 0) FxSprite(spr, PosX(p) - sg * 3.f, PosY(p) - 4.f, (float)sg * 0.85f, 0.85f, sg > 0 ? rot : -rot, 2, false);
+            if (t == 0) {
+                extern bool AimPoint(void*, float*, float*);
+                float ax = 0, ay = 0;
+                if (AimPoint(p, &ax, &ay)) s_offAng = atan2f(ay - (PosY(p) - 6), ax - PosX(p));
+                else s_offAng = sg > 0 ? 0.f : 3.14159265f;
+            }
+            if (t == 2) MgWeaponCut(p, 0.35 * Pow(p, W_BARD) * Growth(W_BARD));
+            // sweep 110 deg across the actual aim angle (GM image_angle is CCW; sprite points up-right at 45 deg)
+            float deg = -s_offAng * 57.29578f - 45.f + (55.f - t * 12.2f);
+            float ox = PosX(p) + cosf(s_offAng) * 4.f, oy = PosY(p) - 6.f + sinf(s_offAng) * 4.f;
+            if (spr >= 0) FxSprite(spr, ox, oy, 0.9f, 0.9f, deg, 2, true);
+        } else {
+            if (t >= 10) s_offSwing = -1;
+            // idle off-hand blade held clearly on the other side, drawn on the character layer (top=true)
+            if (spr >= 0) FxSprite(spr, PosX(p) - sg * 6.f, PosY(p) - 2.f, (float)sg * 0.85f, 0.85f, sg > 0 ? 15.f : -15.f, 2, true);
+        }
     }
     if (Held(W_BOW)) { int pid = InstId(p); ForInstances(OBJ_ARROW, ArrowFx, &pid); if (s_arrowLast.size() > 200) s_arrowLast.clear(); }
     if (s_frame % 10 == 0) { EqScan e = {InstId(p), {}}; ForInstances(OBJ_ITEM, ScanEquip, &e); memcpy(s_equip, e.eq, sizeof s_equip); }
@@ -306,8 +319,8 @@ void WpnTick(void* p) {
             if (Held(W_RH)) { double I = Pow(p, W_RH), g = Growth(W_RH); if (s_form[W_RH] == 2) MgWeaponThrust(p, 0.9 * I * g); else MgWeaponBolt(p, 0.5 * I * g); }
             if (Held(W_SHIELD)) MgWeaponPistol(p, 0.45 * Pow(p, W_SHIELD) * Growth(W_SHIELD));
             if (Held(W_BARD) && s_form[W_BARD] == 2) MgWeaponSlash(p, 0.6 * Pow(p, W_BARD) * Growth(W_BARD));
-            if (Held(W_BARD) && s_form[W_BARD] == 1) s_offSwing = s_frame + 10;   // the other blade answers half a swing later
-            s_cd = Held(W_BARD) && s_form[W_BARD] == 1 ? 20 : Held(W_BARD) && s_form[W_BARD] == 2 ? 70 : 30; DLog("WPN: basic-attack extra (held %d %d %d %d)", Held(0), Held(1), Held(2), Held(3));
+            if (Held(W_BARD) && s_form[W_BARD] == 1) s_offSwing = s_frame + 12;   // the other blade answers half a swing later (24-frame cycle)
+            s_cd = Held(W_BARD) && s_form[W_BARD] == 1 ? 24 : Held(W_BARD) && s_form[W_BARD] == 2 ? 70 : 30; DLog("WPN: basic-attack extra (held %d %d %d %d)", Held(0), Held(1), Held(2), Held(3));
         }
     }
     s_press = false;

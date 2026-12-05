@@ -40,7 +40,7 @@ enum { V_INT = 944, V_ITEMID = 960, V_CLASSES = 485, V_OWNER = 1180, G_ITEMS = 7
 enum { C_NANOHA = 112, C_MADOKA = 113, C_HOMURA = 108, C_FATE = 109, C_EXCEED = 114, C_ULTMADOKA = 115, C_DEVILHOMURA = 116,
        C_KRIEMHILD = 117, C_HOMULILLY = 118, C_SONIC = 119 };
 enum { PK_STAR, PK_PETAL, PK_FEATHER, PK_BOLT, PK_SHARD };
-enum : int { K_PINK = 0xC878FF, K_GOLD = 0x46D7FF, K_BLUE = 0xFFC864, K_HOMURA = 0xE66EA0, K_WHITE = 0xFFFFFF, K_DARK = 0x8C3C78 };
+enum : int { K_PINK = 0xC878FF, K_GOLD = 0x46D7FF, K_BLUE = 0xFFC864, K_HOMURA = 0xE66EA0, K_WHITE = 0xFFFFFF, K_DARK = 0x8C3C78, K_RED = 0x3C28C8 };
 enum { W_RH, W_BOW, W_SHIELD, W_BARD, W_N };
 static const int ITEM0 = 306;
 static const float TILE = 16.f;
@@ -129,7 +129,9 @@ static void ApplyForm(int w, int form, bool full) {
     const WDef& d = kW[w]; const Form& f = d.f[form]; int id = ITEM0 + w;
     if (full) CopyItem(f.tmpl, id, false);
     SetText(id, 0, d.key); SetText(id, 1, f.cn); SetText(id, 2, f.cn); SetText(id, 32, f.en);
-    SetText(id, 3, d.desc); SetText(id, 7, "专属武器: 与灵魂绑定, 无法出售, 遗失后会回到背包");
+    const char* desc = d.desc;
+    if (w == W_BOW) desc = form == 1 ? "圆环之理赐福的神圣之弓, 光箭命中会分裂星光" : form == 2 ? "沾染悲叹的漆黑长弓, 暗紫魔箭命中会汲取生命" : d.desc;
+    SetText(id, 3, desc); SetText(id, 7, "专属武器: 与灵魂绑定, 无法出售, 遗失后会回到背包");
     // Dynamic damage readout in the weapon panel so every exclusive weapon shows real live numbers like vanilla weapons
     void* p = PlayerInst();
     if (p) {
@@ -142,16 +144,16 @@ static void ApplyForm(int w, int form, bool full) {
                 form == 2 ? "#神圣砲击 +15%, Excellion 冷却 -25%" : form == 1 ? "#神圣砲击伤害 +15%" : "");
         } else if (w == W_BOW) {
             snprintf(fx, sizeof fx, "远程伤害按 75%% ENG + 25%% INT 计算#%s#光之箭 +1 轮, 治疗量 +10%%%s",
-                form == 1 ? "普攻命中分裂出 3 支小箭" : form == 2 ? "普攻命中吸取 2%% 伤害为生命" : "普攻命中开出小花",
+                form == 1 ? "普攻命中分裂出 3 支星光小箭" : form == 2 ? "普攻命中吸取 2% 伤害为生命" : "普攻命中开出小花",
                 form == 1 ? "#救赎之箭冷却 -20%" : "");
         } else if (w == W_SHIELD) {
             snprintf(fx, sizeof fx, "攻击时盾中手枪射击造成 %.0f 伤害 (45%%×(75%%ENG+25%%INT))#时间停止 +1 秒, 时停中普攻伤害 +50%%%s",
                 0.45 * pw, form == 1 ? "#时停结束时追加 50%% 累积伤害" : form == 2 ? "#断头铁轨 +1 条, 胶片回放 +10%%" : "");
         } else {
             double lk = (form == 0 ? 0.4 : form == 1 ? 0.2 : 0.3) * pw;
-            if (form == 0) snprintf(fx, sizeof fx, "镰刀形态 (75%%ENG+25%%INT+15%%STR/DEX/SPD)#法术伤害 +20%%, 普攻伤害 -10%%#普攻附带 %.0f 雷击并回复 2%% 能量#光子长枪 +1 发, 按形态键切换形态", lk);
-            else if (form == 1) snprintf(fx, sizeof fx, "双剑形态 (75%%ENG+25%%INT+15%%STR/DEX/SPD)#攻速加快, 副手反手斩击造成 %.0f 伤害#普攻附带 %.0f 雷击#光子长枪 +1 发, 按形态键切换形态", 0.35 * pw, lk);
-            else snprintf(fx, sizeof fx, "大剑形态 (75%%ENG+25%%INT+15%%STR/DEX/SPD)#普攻伤害 +40%%, 每次攻击横斩造成 %.0f 伤害#普攻附带 %.0f 雷击, 法术伤害 -10%%#等离子斩舰刀 +15%%, 光子长枪 +1 发", 0.6 * pw, lk);
+            if (form == 0) snprintf(fx, sizeof fx, "镰刀形态: 近战已合并 75%%ENG+25%%INT#法术伤害 +20%%, 普攻伤害 -10%%#普攻附带 %.0f 雷击并回复 2%% 能量#光子长枪 +1 发, 按形态键切换形态", lk);
+            else if (form == 1) snprintf(fx, sizeof fx, "双剑形态: 近战已合并 75%%ENG+25%%INT#攻速加快, 副手反手斩击造成 %.0f 伤害#普攻附带 %.0f 雷击#光子长枪 +1 发, 按形态键切换形态", 0.35 * pw, lk);
+            else snprintf(fx, sizeof fx, "大剑形态: 近战已合并 75%%ENG+25%%INT#普攻伤害 +40%%, 每次攻击横斩造成 %.0f 伤害#普攻附带 %.0f 雷击, 法术伤害 -10%%#等离子斩舰刀 +15%%, 光子长枪 +1 发", 0.6 * pw, lk);
         }
         SetText(id, 4, fx); SetText(id, 5, fx);
     } else { SetText(id, 4, f.fx); SetText(id, 5, f.fx); }
@@ -241,11 +243,15 @@ static void ArrowFx(void* a, void* ctx) {
     float d = sqrtf(dx * dx + dy * dy);
     if (d < 0.5f) { FxGlow(x, y, 6, 2, K_PINK, 0); return; }   // stuck in a wall / just fired
     float ux = dx / d, uy = dy / d;
-    // the shaft becomes light: a pink beam over the arrow, a white core, a glowing tip
-    FxBeam(x - ux * 14, y - uy * 14, x + ux * 3, y + uy * 3, 3.5f, 2, K_PINK, 0);
-    FxBeam(x - ux * 11, y - uy * 11, x + ux * 3, y + uy * 3, 1.2f, 2, K_WHITE, 0);
-    FxGlow(x + ux * 2, y + uy * 2, 6, 2, K_PINK, 0);
-    if (s_frame % 2 == 0) FxPart(s_frame % 6 == 0 ? PK_PETAL : PK_STAR, x - ux * 10, y - uy * 10, -ux * 0.3f, -uy * 0.3f, 18, 0.8f, s_frame % 4 ? K_PINK : K_WHITE, 0, 0.01f);
+    int bf = s_form[W_BOW] < 0 ? 0 : s_form[W_BOW];
+    int cOuter = bf == 1 ? K_GOLD : bf == 2 ? K_DARK : K_PINK;
+    int cCore = bf == 1 ? K_WHITE : bf == 2 ? K_RED : K_WHITE;
+    int pk = bf == 1 ? (s_frame % 6 == 0 ? PK_FEATHER : PK_STAR) : bf == 2 ? PK_SHARD : (s_frame % 6 == 0 ? PK_PETAL : PK_STAR);
+    // the shaft becomes light: Rose (pink petals), Goddess (white-gold feathers), Salvation (dark-purple/crimson shards)
+    FxBeam(x - ux * 14, y - uy * 14, x + ux * 3, y + uy * 3, 3.5f, 2, cOuter, 0);
+    FxBeam(x - ux * 11, y - uy * 11, x + ux * 3, y + uy * 3, 1.2f, 2, cCore, 0);
+    FxGlow(x + ux * 2, y + uy * 2, 6, 2, cOuter, 0);
+    if (s_frame % 2 == 0) FxPart(pk, x - ux * 10, y - uy * 10, -ux * 0.3f, -uy * 0.3f, 18, 0.8f, s_frame % 4 ? cOuter : cCore, 0, 0.01f);
 }
 struct EqScan { int owner; bool eq[4]; };
 static void ScanEquip(void* inst, void* ctx) {
@@ -380,7 +386,7 @@ double WpnDamageMul(void* target, bool byP, bool spell, bool dot, int sab) {
     if (!byP || !target || !s_items) return 1;
     double m = 1;
     bool basic = (!spell && !dot) || g_wpnShot;
-    if (basic) for (int w = 0; w < W_N; w++) if (Held(w)) { m *= Growth(w); break; }
+    if (basic && !g_wpnShot) for (int w = 0; w < W_N; w++) if (Held(w)) { m *= Growth(w); break; }
     if (sab == 195 && Held(W_RH) && s_form[W_RH] >= 1) m *= 1.15;                           // Divine Buster
     if (sab == 379 && Held(W_BARD) && s_form[W_BARD] == 2) m *= 1.15;                       // Zamber Breaker
     if (basic && Held(W_SHIELD) && StatusHas(target, ST_TIMESTOP)) m *= 1.5;                // basic attacks in stopped time
@@ -400,16 +406,28 @@ void WpnOnHit(void* target, bool spell, bool dot, double amount) {
     if (Held(W_SHIELD) && s_form[W_SHIELD] == 1 && StatusHas(target, ST_TIMESTOP) && amount > 0) s_stopDmg[InstId(target)] += amount;
     if (!spell) {
         if (Held(W_BOW)) {
-            // a small rose blooms where the arrow lands: five petals opening, a bright heart, a few drifting petals
-            for (int k = 0; k < 5; k++) { float a = k * 1.2566f + Rnd01() * 0.3f;
-                FxPart(PK_PETAL, x + cosf(a) * 2, y + sinf(a) * 2, cosf(a) * 0.35f, sinf(a) * 0.35f, 40, 1.4f, k & 1 ? K_PINK : K_WHITE, 0, 0);
-                FxPart(PK_PETAL, x, y, cosf(a + 0.6f) * 0.9f, sinf(a + 0.6f) * 0.9f - 0.4f, 46, 0.9f, K_PINK, 4, 0.02f); }
-            FxPart(PK_STAR, x, y, 0, 0, 30, 1.2f, K_GOLD, 2, 0);
-            FxGlow(x, y, 12, 18, K_PINK, 0); FxRing(x, y, 2, 14, 14, K_PINK, 0);
-            { static int last; if (s_frame - last > 8) { last = s_frame; SfxPlay("petal_hit", 0.5, 1.2, 0.1); } }
-            DLog("WPN: rose blooms");
-            if (s_form[W_BOW] == 1) { static int last; if (s_frame - last >= 8) { last = s_frame; MgWeaponSplit(p, target, amount * 0.35 + 0.2 * Pow(p, W_BOW)); } }
-            if (s_form[W_BOW] == 2 && amount > 0) DealHeal(p, p, amount * 0.02);
+            int bf = s_form[W_BOW] < 0 ? 0 : s_form[W_BOW];
+            if (bf == 2) {   // Bow of Salvation: dark-purple/crimson grief burst + 2% lifesteal
+                for (int k = 0; k < 6; k++) { float a = k * 1.0472f + Rnd01() * 0.3f;
+                    FxPart(PK_SHARD, x, y, cosf(a) * 1.1f, sinf(a) * 1.1f, 32, 1.1f, k & 1 ? K_DARK : K_RED, 0, 0.01f); }
+                FxGlow(x, y, 14, 18, K_DARK, 0); FxRing(x, y, 2, 18, 16, K_RED, 0);
+                { static int last; if (s_frame - last > 8) { last = s_frame; SfxPlay("curse_pulse", 0.45, 1.2, 0.1); } }
+                if (amount > 0) DealHeal(p, p, amount * 0.02);
+            } else if (bf == 1) {   // Bow of the Goddess: white-gold starburst + 3 split arrows
+                for (int k = 0; k < 6; k++) { float a = k * 1.0472f + Rnd01() * 0.2f;
+                    FxPart(k & 1 ? PK_FEATHER : PK_STAR, x, y, cosf(a) * 0.9f, sinf(a) * 0.9f - 0.2f, 36, 1.2f, k & 1 ? K_WHITE : K_GOLD, 0, 0.01f); }
+                FxGlow(x, y, 14, 18, K_GOLD, 0); FxRing(x, y, 2, 16, 14, K_WHITE, 0);
+                { static int last; if (s_frame - last > 8) { last = s_frame; SfxPlay("petal_hit", 0.5, 1.35, 0.1); } }
+                static int last; if (s_frame - last >= 8) { last = s_frame; MgWeaponSplit(p, target, amount * 0.35 + 0.2 * Pow(p, W_BOW)); }
+            } else {   // Rose Bow: pink rose blooms
+                for (int k = 0; k < 5; k++) { float a = k * 1.2566f + Rnd01() * 0.3f;
+                    FxPart(PK_PETAL, x + cosf(a) * 2, y + sinf(a) * 2, cosf(a) * 0.35f, sinf(a) * 0.35f, 40, 1.4f, k & 1 ? K_PINK : K_WHITE, 0, 0);
+                    FxPart(PK_PETAL, x, y, cosf(a + 0.6f) * 0.9f, sinf(a + 0.6f) * 0.9f - 0.4f, 46, 0.9f, K_PINK, 4, 0.02f); }
+                FxPart(PK_STAR, x, y, 0, 0, 30, 1.2f, K_GOLD, 2, 0);
+                FxGlow(x, y, 12, 18, K_PINK, 0); FxRing(x, y, 2, 14, 14, K_PINK, 0);
+                { static int last; if (s_frame - last > 8) { last = s_frame; SfxPlay("petal_hit", 0.5, 1.2, 0.1); } }
+                DLog("WPN: rose blooms");
+            }
         }
         if (Held(W_BARD)) { static int last; if (s_frame - last >= 6) { last = s_frame;
             static const double lk[3] = {0.4, 0.2, 0.3}; int f = s_form[W_BARD] < 0 ? 0 : s_form[W_BARD];

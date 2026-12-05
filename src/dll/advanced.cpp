@@ -230,9 +230,11 @@ void AdvDescTick() {
     void* p = PlayerInst(); if (!p) return;
     int form = MagicForm();
     bool ex = AdvExceed(), so = AdvSonic();
-    char key[96]; snprintf(key, sizeof key, "%d%d%d%d%d%d%d%d", form, ex, so, AdvExceedPassive(), AdvSonicPassive(), AdvBlaster(), AdvDrive(), AdvFang());
+    extern double MagicSpellPowerMul(void*);
+    double eng = Real(p, 710, 0), in = Real(p, 944, 0), spm = MagicSpellPowerMul(p);
+    char key[96]; snprintf(key, sizeof key, "%d%d%d%d%d%d%d%d_%.0f_%.0f_%.2f", form, ex, so, AdvExceedPassive(), AdvSonicPassive(), AdvBlaster(), AdvDrive(), AdvFang(), eng, in, spm);
     static int frame; if (++frame % 30 && s_lastKey == key) return;   // re-checked twice a second (translations may reset the rows)
-    static const int ids[] = {194, 195, 196, 306, 308, 310, 312, 313, 314, 317, 320, 322, 329, 331};
+    static const int ids[] = {194, 195, 196, 304, 306, 308, 310, 312, 313, 314, 317, 320, 322, 329, 331};
     s_lastKey = key;
     for (int id : ids) {
         const char* cur = GGetStr(20, 2, id);
@@ -241,6 +243,7 @@ void AdvDescTick() {
         if (it == s_base.end() || strncmp(cur, it->second.c_str(), it->second.size()) != 0) { s_base[id] = cur; it = s_base.find(id); }
         std::string d = it->second;
         switch (id) {
+        case 304: { char b[192]; snprintf(b, sizeof b, "#当前法术/专属武器倍率: x%.2f#公式: (1 + 4%%×ENG + 1%%×INT) × 共鸣/污浊#(当前 ENG %.0f, INT %.0f)", spm, eng, in); d += b; break; }
         case 194: if (ex) Line(d, "adv_exceed_194", "[Exceed] One more volley of spheres."); break;
         case 195: if (ex) Line(d, "adv_exceed_195", "[Exceed] Twice the hits."); break;
         case 196: if (ex) Line(d, "adv_exceed_196", "[Exceed] Beam 30% wider, 16 hits."); break;

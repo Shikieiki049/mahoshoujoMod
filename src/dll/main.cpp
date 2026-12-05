@@ -870,10 +870,11 @@ static RValue* DamageInner(void* self, void* other, RValue* res, int argc, RValu
     void* p = PlayerInst();
     if (p && argc >= 3 && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && (args[2]->kind & 0xFFFFFF) == VALUE_REAL &&
         (int)args[0]->real == *(int*)((char*)p + 0x78) && args[2]->real > 0) {
-        extern int MagicForm(); extern double MagicSpellPowerMul(void*);
+        extern int MagicForm(); extern double MagicSpellPowerMul(void*); extern int g_wpnShot;
         int form = MagicForm();
         bool isW = form == 1, isHW = form == 2;
-        bool spell = (argc > 4 && IsSpellSource(args[4])) || IsSpellInst(self) || g_curCastAb >= 0;
+        // WpnDeal (g_wpnShot > 0) already passes Pow(p) which includes MagicSpellPowerMul(p): don't double-multiply it
+        bool spell = !g_wpnShot && ((argc > 4 && IsSpellSource(args[4])) || IsSpellInst(self) || g_curCastAb >= 0);
         extern int MagicFormRank(); bool fr2 = MagicFormRank() >= 2;   // rank 2: Witch x1.7, Half-Witch x1.3 and grief every 5th hit
         double mul = (spell ? MagicSpellPowerMul(p) : 1) * (isW ? s_witchMul + (fr2 ? 0.2 : 0) : isHW ? s_hwMul + (fr2 ? 0.1 : 0) : 1);
         if (spell && !isW && !isHW) {   // ENG-scaled spell hit, no form

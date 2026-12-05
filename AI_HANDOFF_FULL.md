@@ -17,6 +17,11 @@
   - 测试脚本发现游戏在运行会自动跳过。这时不要强行结束游戏进程，那会丢掉用户的设置和这一局。
   - 用户的存档和设置在 `%LOCALAPPDATA%\Dredgers\`。测试脚本会先备份、跑完还原。
 - **原创要求**：美术、音效全部用代码生成。不复制原版素材，也不复制其他模组的素材。
+- **每次改完都要更新游戏（必须做）**：用户是双击 `play_mod.bat` 玩游戏的，它不会自己编译。每次改完代码都要构建并部署，否则用户玩到的还是旧版本。
+  - 只改了 DLL 代码：`sh src/dll/build.sh && cp build/d3dx9_43.dll build/stage/ && sh tools/deploy_test.sh`
+  - 改了美术、音效或文本：`sh build.sh && sh tools/deploy_test.sh`
+  - 部署前先检查游戏是否在运行（`tasklist | grep -i Dredgers`）。在运行就不要部署，告诉用户关掉游戏后再部署。
+  - 确认构建没有报错、部署输出了 `deployed`，再提交到 git，然后告诉用户"已更新，可以玩了"。
 - **同步规则**：
   - 开工前执行 `git pull`。
   - 每完成一项执行 `git add -A`、`git commit -m "说明"`、`git push`。

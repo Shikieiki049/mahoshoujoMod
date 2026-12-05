@@ -146,6 +146,13 @@
    - 删除前要测：`main.cpp` 里每次命中打印的 "HIT:" 调试日志改成只在调试模式输出。
 6. **平衡**：三形态和魔女的数值见 `docs/平衡表.md`，要跟着用户反馈调。
 
+## 给接手 AI 的硬性规则
+- **每次改完都要更新游戏（必须做）**：用户是双击 `play_mod.bat` 玩游戏的，它不会自己编译。每次改完代码都要构建并部署，否则用户玩到的还是旧版本。
+  - 只改了 DLL 代码：`sh src/dll/build.sh && cp build/d3dx9_43.dll build/stage/ && sh tools/deploy_test.sh`
+  - 改了美术、音效或文本：`sh build.sh && sh tools/deploy_test.sh`
+  - 部署前先检查游戏是否在运行（`tasklist | grep -i Dredgers`）。在运行就不要部署，告诉用户关掉游戏后再部署。
+  - 确认构建没有报错、部署输出了 `deployed`，再提交到 git，然后告诉用户"已更新，可以玩了"。
+
 ## 5. 运行与测试指令
 
 **环境**：Windows，Git Bash，`py -3`（Python 3 + numpy + PIL）。

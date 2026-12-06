@@ -161,6 +161,10 @@ def _back(g, name):
         for y in range(9, 14):
             for x in range(4, 12):
                 if b[y][x] != ".": b[y][x] = "w" if x in (4, 11) else "W"
+    if name == "girl_sayaka_spr":   # Sayaka's iconic white waist-cape covers her back
+        for y in range(9, 14):
+            for x in range(4, 12):
+                if b[y][x] != ".": b[y][x] = "w" if x in (4, 11) else "W"
     if name == "girl_homura_spr":   # long hair down the back, from the band to the skirt
         for y in range(4, 12):
             for x in range(4, 12):
@@ -248,6 +252,32 @@ def _frame(name, k):
 
 
 GIRL_SPRITES = [(n, [(lambda n=n, k=k: _frame(n, k)) for k in range(21)]) for n in GIRL_NAMES]
+
+# Sayaka Miki: short sky-blue bob with gold hairclip, white collar & cape, royal-blue corset, asymmetrical skirt, navy boots
+GIRLS["girl_sayaka_spr"] = dict(
+    pal={"o": (30, 62, 116), "H": (88, 168, 236), "h": (54, 118, 190), "i": (166, 222, 255), "E": (42, 112, 206),
+         "Y": (248, 208, 92), "W": (246, 248, 254), "w": (184, 196, 220),
+         "A": (48, 98, 196), "a": (28, 60, 134), "k": (26, 40, 84)},
+    front=[
+        "................",
+        "......oooo......",
+        "....ooHiiHoo....",
+        "...oHHiiHYHHo...",
+        "...oHHHHHHHHo...",
+        "...hHHSHHSHHh...",
+        "...hHSeSSeSHh...",
+        "...hhbESSEbhh...",
+        "....h.sSSs.h....",
+        "....wWWAAWWw....",
+        "...WWSAAAASWW...",
+        "...WWsAYYAsWW...",
+        "...w.WWAAWW.w...",
+        "....wW.SS.Ww....",
+        ".....aa..aa.....",
+        ".....kk..kk.....",
+    ],
+)
+SAYAKA_GIRL_SPRITES = [("girl_sayaka_spr", [(lambda k=k: _frame("girl_sayaka_spr", k)) for k in range(21)])]
 
 if __name__ == "__main__":
     import sys

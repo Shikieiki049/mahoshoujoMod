@@ -33,15 +33,17 @@ void SfxPlay(const char* name, double gain, double pitch, double vary);
 bool KitToggleOn(int ab);
 void MgWeaponBolt(void* c, double dmg); void MgWeaponThrust(void* c, double dmg); void MgWeaponPistol(void* c, double dmg);
 void MgWeaponSplit(void* c, void* from, double dmg); void MgWeaponCut(void* c, double dmg); void MgWeaponLightning(void* c, void* t, double dmg); void MgWeaponSlash(void* c, double dmg);
+void MgWeaponCrossSlash(void* c, double dmg, bool envoy); void MgWeaponWheelCut(void* c, double dmg);
+void MagicAddCorruptionPct(double pct); void KitOnMeleeSwing(void* p);
 
-enum { OBJ_ARROW = 131, V_CASTER = 447, V_ENERGY = 698, V_ENERGYMAX = 705 };
+enum { OBJ_ARROW = 131, V_CASTER = 447, V_ENERGY = 698, V_ENERGYMAX = 705, V_HEALTHMAX = 862 };
 enum { V_ENG = 710, V_STR = 1528, V_DEX = 624, V_SPD = 1446 };
 enum { V_INT = 944, V_ITEMID = 960, V_CLASSES = 485, V_OWNER = 1180, G_ITEMS = 78, G_IDENT = 73, G_PAUSED = 151, G_FLOOR = 65, OBJ_ITEM = 101 };
 enum { C_NANOHA = 112, C_MADOKA = 113, C_HOMURA = 108, C_FATE = 109, C_EXCEED = 114, C_ULTMADOKA = 115, C_DEVILHOMURA = 116,
-       C_KRIEMHILD = 117, C_HOMULILLY = 118, C_SONIC = 119 };
+       C_KRIEMHILD = 117, C_HOMULILLY = 118, C_SONIC = 119, C_SAYAKA = 132, C_OKTAVIA = 133, C_ENVOYSAYAKA = 134 };
 enum { PK_STAR, PK_PETAL, PK_FEATHER, PK_BOLT, PK_SHARD };
-enum : int { K_PINK = 0xC878FF, K_GOLD = 0x46D7FF, K_BLUE = 0xFFC864, K_HOMURA = 0xE66EA0, K_WHITE = 0xFFFFFF, K_DARK = 0x8C3C78, K_RED = 0x3C28C8 };
-enum { W_RH, W_BOW, W_SHIELD, W_BARD, W_N };
+enum : int { K_PINK = 0xC878FF, K_GOLD = 0x46D7FF, K_BLUE = 0xFFC864, K_HOMURA = 0xE66EA0, K_WHITE = 0xFFFFFF, K_DARK = 0x8C3C78, K_RED = 0x3C28C8, K_AQUA = 0xFFE664 };
+enum { W_RH, W_BOW, W_SHIELD, W_BARD, W_CUTLASS, W_N };
 static const int ITEM0 = 306;
 static const float TILE = 16.f;
 
@@ -65,14 +67,18 @@ static const WDef kW[W_N] = {
      {{"wpn_bd_axe", "雷光战斧 镰刀形态", "Bardiche: Haken", "镰刀形态: 雷光加持法术#法术伤害 +20%, 普攻伤害 -10%#普攻命中附带 40% 雷击并回复 2% 能量#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 145, 23},
       {"wpn_bd_scythe", "雷光战斧 双剑形态", "Bardiche: Riot Zamber", "双剑形态: 两把光刃轮流挥砍#攻击更快, 副手剑追加一次斩击 (35%)#普攻附带 20% 雷击#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 133, 22},
       {"wpn_bd_zamber", "雷光战斧 斩舰刀", "Bardiche: Zamber", "大剑形态: 沉重的一击#普攻伤害 +40%, 挥动更慢#每次攻击大范围横斩 (60%)#等离子斩舰刀 +15%, 法术伤害 -10%#光子长枪 +1 发#按形态键切换: 镰刀 / 双剑 / 大剑", 145, 30}}},
+    {C_SAYAKA, 133, "DredMod_Cutlass", "护手如浪花的西洋军刀, 回应治愈与守护的祈愿",
+     {{"wpn_cutlass_base", "西洋军刀", "Cutlass", "单手高速剑: 每第 3 次普攻挥出十字剑气并回 2% 生命#急板连斩 +1 道斩击", 133, 21},
+      {"wpn_cutlass_envoy", "圆环圣剑", "Blade of the Cycles", "单手高速剑: 每第 2 次普攻挥出神圣剑气、回 2% 生命并净化 0.5% 污浊#急板连斩 +1 道, 潮汐十字斩冷却 -20%", 133, 23},
+      {"wpn_cutlass_wheel", "命运车轮剑", "Wheel Sword of Fate", "单手骑士剑: 每次普攻附带命运车轮切割并吸取 2% 伤害为生命#急板连斩 +1 道, 命运之轮冷却 -20%", 133, 26}}},
 };
 
 // ---- state ----
-static bool s_items;          // the four rows exist
+static bool s_items;          // the five rows exist
 static int s_granted = -1;    // the weapon given this run (W_*), -1 none yet
-static int s_form[W_N] = {-1, -1, -1, -1};
-static int s_seen[W_N] = {-1000, -1000, -1000, -1000};
-static int s_frame, s_lastFloor = -1, s_cd;
+static int s_form[W_N] = {-1, -1, -1, -1, -1};
+static int s_seen[W_N] = {-1000, -1000, -1000, -1000, -1000};
+static int s_frame, s_lastFloor = -1, s_cd, s_cutCount;
 static int s_bdForm;
 static int s_offSwing = -1;   // Riot Zamber: frame the off-hand blade swings   // Bardiche: 0 Haken, 1 Riot Zamber, 2 Zamber (the form key cycles)
 static float s_offAng = 0;    // Riot Zamber: aim angle (rad) captured when the off-hand swing begins
@@ -83,17 +89,18 @@ static double Int(void* p) { return Real(p, V_INT, 5) * MagicSpellPowerMul(p); }
 // the weapons' power: 75% ENG + 25% INT (Bardiche: +15% each of STR / DEX / SPD), like their item scaling
 static double Pow(void* p, int w) {
     double v = 0.75 * Real(p, V_ENG, 5) + 0.25 * Real(p, V_INT, 5);
-    if (w == W_BARD) v += 0.15 * (Real(p, V_STR, 5) + Real(p, V_DEX, 5) + Real(p, V_SPD, 5));
+    if (w == W_BARD || w == W_CUTLASS) v += 0.15 * (Real(p, V_STR, 5) + Real(p, V_DEX, 5) + Real(p, V_SPD, 5));
     return v * MagicSpellPowerMul(p);
 }
 static int Floor() { RValue* f = GlobalSlot(G_FLOOR); return f && (f->kind & 0xFFFFFF) == VALUE_REAL ? (int)f->real : -1; }
-static bool s_equip[4];   // our item instance is equipped by the player (item var 718), scanned every 10 frames
+static bool s_equip[W_N];   // our item instance is equipped by the player (item var 718), scanned every 10 frames
 static float Rnd01() { return rand() / (float)RAND_MAX; }
 static bool Held(int w) { return s_items && (s_frame - s_seen[w] <= 3 || s_equip[w]); }
+bool WpnHasCutlass() { return Held(W_CUTLASS); }
 static int WeaponOfItem(int itemId) { int w = itemId - ITEM0; return s_items && w >= 0 && w < W_N ? w : -1; }
 
 // ---- the item-count cap ----
-static double s_cap = -310.0;
+static double s_cap = -311.0;
 static bool PatchCap() {
     static const unsigned kSites[] = {0x5da416, 0x5deca6, 0x8b497a, 0x952ced, 0x9c2e57, 0x9c390a, 0xcee903};
     const unsigned oldVa = 0x11a2c90;
@@ -131,6 +138,7 @@ static void ApplyForm(int w, int form, bool full) {
     SetText(id, 0, d.key); SetText(id, 1, f.cn); SetText(id, 2, f.cn); SetText(id, 32, f.en);
     const char* desc = d.desc;
     if (w == W_BOW) desc = form == 1 ? "圆环之理赐福的神圣之弓, 光箭命中会分裂星光" : form == 2 ? "沾染悲叹的漆黑长弓, 暗紫魔箭命中会汲取生命" : d.desc;
+    if (w == W_CUTLASS) desc = form == 1 ? "受圆环之理赐福的海蓝圣剑, 剑锋流淌澄澈乐章" : form == 2 ? "镶嵌命运齿轮的深海骑士剑, 随悲恋交响轰鸣" : d.desc;
     SetText(id, 3, desc); SetText(id, 7, "专属武器: 与灵魂绑定, 无法出售, 遗失后会回到背包");
     // Dynamic damage readout in the weapon panel so every exclusive weapon shows real live numbers like vanilla weapons
     void* p = PlayerInst();
@@ -149,6 +157,10 @@ static void ApplyForm(int w, int form, bool full) {
         } else if (w == W_SHIELD) {
             snprintf(fx, sizeof fx, "攻击时盾中手枪射击造成 %.0f 伤害 (45%%×(75%%ENG+25%%INT))#时间停止 +1 秒, 时停中普攻伤害 +50%%%s",
                 0.45 * pw, form == 1 ? "#时停结束时追加 50%% 累积伤害" : form == 2 ? "#断头铁轨 +1 条, 胶片回放 +10%%" : "");
+        } else if (w == W_CUTLASS) {
+            if (form == 0) snprintf(fx, sizeof fx, "单手高速剑: 近战已合并 75%%ENG+25%%INT#每第 3 次挥砍放出十字剑气造成 %.0f 伤害并回 2%% 生命#急板连斩 +1 道斩击", 0.55 * pw);
+            else if (form == 1) snprintf(fx, sizeof fx, "单手圣剑: 近战已合并 75%%ENG+25%%INT#每第 2 次挥砍放出神圣剑气造成 %.0f 伤害, 回 2%% 生命并净化 0.5%% 污浊#急板连斩 +1 道, 潮汐十字斩冷却 -20%%", 0.70 * pw);
+            else snprintf(fx, sizeof fx, "单手骑士剑: 近战已合并 75%%ENG+25%%INT#每次挥砍附带命运车轮切割造成 %.0f 伤害并吸取 2%% 生命#急板连斩 +1 道, 命运之轮冷却 -20%%", 0.45 * pw);
         } else {
             double lk = (form == 0 ? 0.4 : form == 1 ? 0.2 : 0.3) * pw;
             if (form == 0) snprintf(fx, sizeof fx, "镰刀形态: 近战已合并 75%%ENG+25%%INT#法术伤害 +20%%, 普攻伤害 -10%%#普攻附带 %.0f 雷击并回复 2%% 能量#光子长枪 +1 发, 按形态键切换形态", lk);
@@ -160,16 +172,17 @@ static void ApplyForm(int w, int form, bool full) {
     int spr = NanohaSprite(f.spr);
     if (spr >= 0) for (int fl : {18, 20, 35}) if (GGetReal(G_ITEMS, fl, id, -1) != spr) GSetReal(G_ITEMS, fl, id, spr);
     if (f.reach > 0) GSetReal(G_ITEMS, 113, id, f.reach);
-    {   double two = w == W_SHIELD ? 0 : 1;   // field 135: two-handed (everything but Homura's shield)
+    {   double two = (w == W_SHIELD || w == W_CUTLASS) ? 0 : 1;   // field 135: two-handed (shield and cutlass are 1H)
         if (GGetReal(G_ITEMS, 135, id, -1) != two) GSetReal(G_ITEMS, 135, id, two); }
     if (w == W_BARD) { static const double cd[3] = {60, 24, 80};   // field 89: swing time (frames): Haken / twin blades / Zamber
         if (GGetReal(G_ITEMS, 89, id, 0) != cd[form]) GSetReal(G_ITEMS, 89, id, cd[form]); }
+    if (w == W_CUTLASS) { if (GGetReal(G_ITEMS, 89, id, 0) != 24) GSetReal(G_ITEMS, 89, id, 24); }
     GSetReal(G_ITEMS, 23, id, -4);   // no on-kill shine buff from the template
-    // stat scaling (fields 96..102 = CON DEF ENG STR DEX SPD INT): 75% ENG + 25% INT, Bardiche +15% STR / DEX / SPD
+    // stat scaling (fields 96..102 = CON DEF ENG STR DEX SPD INT): 75% ENG + 25% INT, Bardiche/Cutlass +15% STR / DEX / SPD
     static const double sc[2][7] = {{0, 0, .75, 0, 0, 0, .25}, {0, 0, .75, .15, .15, .15, .25}};
     // the shield keeps the template's scaling: its block amount (ItemObject BlockAmount) is computed from these weights,
     // the pistol's damage uses Pow() on its own
-    for (int k = 0; k < 7; k++) { double v = w == W_SHIELD ? GGetReal(G_ITEMS, 96 + k, f.tmpl, 0) : sc[w == W_BARD][k]; if (GGetReal(G_ITEMS, 96 + k, id, -1) != v) GSetReal(G_ITEMS, 96 + k, id, v); }
+    for (int k = 0; k < 7; k++) { double v = w == W_SHIELD ? GGetReal(G_ITEMS, 96 + k, f.tmpl, 0) : sc[w == W_BARD || w == W_CUTLASS][k]; if (GGetReal(G_ITEMS, 96 + k, id, -1) != v) GSetReal(G_ITEMS, 96 + k, id, v); }
 }
 static void DefineItems() {
     if (!s_items) return;
@@ -208,7 +221,7 @@ static int ClassRowOf(void* p, int cls) {   // the row of the class in the playe
     return -1;
 }
 static bool Owns(void* p, int cls) { return ModClassActive(cls) && ClassRowOf(p, cls) >= 0; }
-int g_wpnForceForm[W_N] = {-1, -1, -1, -1};   // autotest "wpnform <w> <f>"
+int g_wpnForceForm[W_N] = {-1, -1, -1, -1, -1};   // autotest "wpnform <w> <f>"
 static int FormFor(void* p, int w) {
     if (g_wpnForceForm[w] >= 0) return g_wpnForceForm[w];
     switch (w) {
@@ -216,6 +229,7 @@ static int FormFor(void* p, int w) {
     case W_BOW: return Owns(p, C_KRIEMHILD) ? 2 : Owns(p, C_ULTMADOKA) ? 1 : 0;
     case W_SHIELD: return Owns(p, C_HOMULILLY) ? 2 : Owns(p, C_DEVILHOMURA) ? 1 : 0;
     case W_BARD: return s_bdForm;   // chosen with the weapon form key (WpnCycleForm)
+    case W_CUTLASS: return Owns(p, C_OKTAVIA) ? 2 : Owns(p, C_ENVOYSAYAKA) ? 1 : 0;
     }
     return 0;
 }
@@ -253,11 +267,11 @@ static void ArrowFx(void* a, void* ctx) {
     FxGlow(x + ux * 2, y + uy * 2, 6, 2, cOuter, 0);
     if (s_frame % 2 == 0) FxPart(pk, x - ux * 10, y - uy * 10, -ux * 0.3f, -uy * 0.3f, 18, 0.8f, s_frame % 4 ? cOuter : cCore, 0, 0.01f);
 }
-struct EqScan { int owner; bool eq[4]; };
+struct EqScan { int owner; bool eq[W_N]; };
 static void ScanEquip(void* inst, void* ctx) {
     EqScan* e = (EqScan*)ctx; int w = WeaponOfItem((int)Real(inst, V_ITEMID, -1)); if (w < 0) return;
     double own = Real(inst, V_OWNER, -1), eq = Real(inst, 718, 0);
-    static double last[4] = {-9, -9, -9, -9}; if ((int)own == e->owner && last[w] != eq) { last[w] = eq; DLog("WPN: item %d of the player, Equipped %g", ITEM0 + w, eq); }
+    static double last[W_N] = {-9, -9, -9, -9, -9}; if ((int)own == e->owner && last[w] != eq) { last[w] = eq; DLog("WPN: item %d of the player, Equipped %g", ITEM0 + w, eq); }
     if ((int)own == e->owner && eq > 0) e->eq[w] = true;
 }
 static void Give(void* p, int w) {
@@ -276,11 +290,11 @@ static void Give(void* p, int w) {
 }
 static void Transform(void* p, int w, int form) {
     float x = PosX(p), y = PosY(p) - 8;
-    static const int col[W_N] = {K_PINK, K_PINK, K_HOMURA, K_GOLD};
+    static const int col[W_N] = {K_PINK, K_PINK, K_HOMURA, K_GOLD, K_AQUA};
     FxGlow(x, y, 20, 30, K_WHITE, 0); FxRing(x, y, 6, 46, 34, K_GOLD, 0); FxRing(x, y, 2, 30, 24, col[w], 8);
     for (int k = 0; k < 16; k++) { float a = k * 0.3927f; FxPart(k & 1 ? PK_STAR : PK_SHARD, x + cosf(a) * 20, y + sinf(a) * 14, -cosf(a) * 0.8f, -sinf(a) * 0.6f, 36, 1, k & 1 ? K_GOLD : col[w], k, 0); }
-    FxCircleAt(FxFamilyOf(w == W_RH ? "nanoha" : w == W_BOW ? "madoka" : w == W_SHIELD ? "homura" : "fate"), x, y + 8, 1.2f, 40, K_WHITE, false, 0);
-    SfxPlay(w == W_BARD ? "electric_on" : w == W_SHIELD ? "clock_on" : "transform", 0.8, 1, 0);
+    FxCircleAt(FxFamilyOf(w == W_RH ? "nanoha" : w == W_BOW ? "madoka" : w == W_SHIELD ? "homura" : w == W_CUTLASS ? "sayaka" : "fate"), x, y + 8, 1.2f, 40, K_WHITE, false, 0);
+    SfxPlay(w == W_BARD ? "electric_on" : w == W_SHIELD ? "clock_on" : w == W_CUTLASS ? "sayaka_tempo" : "transform", 0.8, 1, 0);
     Log("WPN: %s -> form %d", kW[w].key, form);
 }
 
@@ -339,7 +353,7 @@ void WpnTick(void* p) {
     // basic attacks: Raising Heart's bolt / thrust, the shield's pistol, Zamber's sweep
     if (s_cd > 0) s_cd--;
     RValue* pz = GlobalSlot(G_PAUSED); bool paused = pz && (pz->kind & 0xFFFFFF) == VALUE_REAL && pz->real != 0;
-    if (!paused && s_cd <= 0 && (Held(W_RH) || Held(W_SHIELD) || (Held(W_BARD) && s_form[W_BARD] >= 1)) && s_press) {
+    if (!paused && s_cd <= 0 && (Held(W_RH) || Held(W_SHIELD) || (Held(W_BARD) && s_form[W_BARD] >= 1) || Held(W_CUTLASS)) && s_press) {
         double mx = s_pressX, my = 0; double gw = GuiWidth();
         DLog("WPN: attack press at %.0f,%.0f (gui width %.0f)", mx, my, gw);
         if (mx >= 0 && (gw <= 0 || mx < gw * 0.66)) {   // over the dungeon, not the HUD
@@ -347,7 +361,17 @@ void WpnTick(void* p) {
             if (Held(W_SHIELD)) MgWeaponPistol(p, 0.45 * Pow(p, W_SHIELD) * Growth(W_SHIELD));
             if (Held(W_BARD) && s_form[W_BARD] == 2) MgWeaponSlash(p, 0.6 * Pow(p, W_BARD) * Growth(W_BARD));
             if (Held(W_BARD) && s_form[W_BARD] == 1) s_offSwing = s_frame + 12;   // the other blade answers half a swing later (24-frame cycle)
-            s_cd = Held(W_BARD) && s_form[W_BARD] == 1 ? 24 : Held(W_BARD) && s_form[W_BARD] == 2 ? 70 : 30; DLog("WPN: basic-attack extra (held %d %d %d %d)", Held(0), Held(1), Held(2), Held(3));
+            if (Held(W_CUTLASS) || Held(W_BARD)) KitOnMeleeSwing(p);
+            if (Held(W_CUTLASS)) {
+                int cf = s_form[W_CUTLASS] < 0 ? 0 : s_form[W_CUTLASS];
+                double pw = Pow(p, W_CUTLASS) * Growth(W_CUTLASS);
+                s_cutCount++;
+                if (cf == 2) MgWeaponWheelCut(p, 0.45 * pw);
+                else if (cf == 1 && s_cutCount % 2 == 0) { MgWeaponCrossSlash(p, 0.70 * pw, true); DealHeal(p, p, Real(p, V_HEALTHMAX, 30) * 0.02); MagicAddCorruptionPct(-0.5); }
+                else if (cf == 0 && s_cutCount % 3 == 0) { MgWeaponCrossSlash(p, 0.55 * pw, false); DealHeal(p, p, Real(p, V_HEALTHMAX, 30) * 0.02); }
+            }
+            s_cd = (Held(W_BARD) && s_form[W_BARD] == 1) || Held(W_CUTLASS) ? 24 : Held(W_BARD) && s_form[W_BARD] == 2 ? 70 : 30;
+            DLog("WPN: basic-attack extra (held %d %d %d %d %d)", Held(0), Held(1), Held(2), Held(3), Held(4));
         }
     }
     s_press = false;
@@ -375,6 +399,8 @@ double WpnEnergyCostMul() { return Held(W_RH) ? 0.9 : 1; }
 double WpnCooldownMul(int ab) {
     if (ab == 336 && Held(W_RH) && s_form[W_RH] == 2) return 0.75;     // Excellion Buster
     if (ab == 322 && Held(W_BOW) && s_form[W_BOW] == 1) return 0.8;    // Arrow of Salvation
+    if (ab == 386 && Held(W_CUTLASS) && s_form[W_CUTLASS] == 1) return 0.8;   // Tidal Cross
+    if (ab == 383 && Held(W_CUTLASS) && s_form[W_CUTLASS] == 2) return 0.8;   // Wheel of Fate
     return 1;
 }
 double WpnHealMul() { return Held(W_BOW) ? 1.1 : 1; }
@@ -434,6 +460,11 @@ void WpnOnHit(void* target, bool spell, bool dot, double amount) {
             MgWeaponLightning(p, target, lk[f] * Pow(p, W_BARD) * Growth(W_BARD));
             if (f == 0) { RValue* e = InstVar(p, V_ENERGY); double mx = Real(p, V_ENERGYMAX, 0);   // Haken: 2% energy back
                 if (e && (e->kind & 0xFFFFFF) == VALUE_REAL && e->real < mx) { e->real += 0.02 * mx; if (e->real > mx) e->real = mx; } } } }
+        if (Held(W_CUTLASS)) {
+            int cf = s_form[W_CUTLASS] < 0 ? 0 : s_form[W_CUTLASS];
+            FxSparks(x, y, 4, 1.5f, 10, cf == 2 ? K_RED : K_AQUA, 0, 0.03f);
+            if (cf == 2 && amount > 0) DealHeal(p, p, amount * 0.02);   // Wheel Sword of Fate: 2% lifesteal
+        }
     }
     guard--;
 }
@@ -467,10 +498,10 @@ void WpnDebugGive(int w) { void* p = PlayerInst(); if (p && w >= 0 && w < W_N &&
 void WpnDebugRows() {
     RValue* v = GlobalSlot(G_ITEMS); if (!v || (v->kind & 0xFFFFFF) != VALUE_ARRAY || !v->arr) { Log("WPN: no item table"); return; }
     char b[1500] = ""; int m = 0;
-    for (int r = 0; r < v->arr->numRows && m < 1400; r++) if (v->arr->rows[r].length != 310) m += snprintf(b + m, sizeof b - m, " %d:%d", r, v->arr->rows[r].length);
-    Log("WPN: item table %p rows %d, rows not 310 long:%s", (void*)v->arr, v->arr->numRows, b);
+    for (int r = 0; r < v->arr->numRows && m < 1400; r++) if (v->arr->rows[r].length != ITEM0 + W_N) m += snprintf(b + m, sizeof b - m, " %d:%d", r, v->arr->rows[r].length);
+    Log("WPN: item table %p rows %d, rows not %d long:%s", (void*)v->arr, v->arr->numRows, ITEM0 + W_N, b);
 }
-void WpnDebugLog() { WpnDebugRows(); Log("WPN: items %d granted %d forms %d %d %d %d held %d %d %d %d", s_items, s_granted, s_form[0], s_form[1], s_form[2], s_form[3], Held(0), Held(1), Held(2), Held(3)); }
+void WpnDebugLog() { WpnDebugRows(); Log("WPN: items %d granted %d forms %d %d %d %d %d held %d %d %d %d %d", s_items, s_granted, s_form[0], s_form[1], s_form[2], s_form[3], s_form[4], Held(0), Held(1), Held(2), Held(3), Held(4)); }
 
 // ---- hooks ----
 static GmlScript o_InitItemData, o_WM, o_WR, o_WS, o_WSh, o_Worth, o_Arcane, o_PhysDmg, o_EnDmg;
@@ -491,7 +522,7 @@ static int ItemArgWeapon(int c, RValue** a) {
 static RValue* __cdecl h_EnDmg(void* s, void* o, RValue* r, int c, RValue** a) {
     if (s_items && !s_inPhysDmg) {
         int w = ItemArgWeapon(c, a);
-        if (w == W_BOW || w == W_BARD) { if (r) { FreeValue(r); r->kind = VALUE_REAL; r->real = 0; } return r; }
+        if (w == W_BOW || w == W_BARD || w == W_CUTLASS) { if (r) { FreeValue(r); r->kind = VALUE_REAL; r->real = 0; } return r; }
     }
     return o_EnDmg(s, o, r, c, a);
 }
@@ -499,7 +530,7 @@ static RValue* __cdecl h_PhysDmg(void* s, void* o, RValue* r, int c, RValue** a)
     RValue* out = o_PhysDmg(s, o, r, c, a);
     if (!s_items || !out || (out->kind & 0xFFFFFF) != VALUE_REAL || !o_EnDmg) return out;
     int w = ItemArgWeapon(c, a);
-    if (w == W_BOW || w == W_BARD) {
+    if (w == W_BOW || w == W_BARD || w == W_CUTLASS) {
         RValue er = {};
         s_inPhysDmg = true;
         o_EnDmg(s, o, &er, c, a);
@@ -538,7 +569,14 @@ static void Seen(int c, RValue** a) {
     g_wpnHeld = inst;
     int w = WeaponOfItem((int)Real(it, V_ITEMID, -1)); if (w >= 0) s_seen[w] = s_frame;
 }
-static RValue* __cdecl h_WM(void* s, void* o, RValue* r, int c, RValue** a) { Seen(c, a); return o_WM(s, o, r, c, a); }
+static RValue* __cdecl h_WM(void* s, void* o, RValue* r, int c, RValue** a) {
+    Seen(c, a);
+    if (c >= 7 && (a[0]->kind & 0xFFFFFF) == VALUE_REAL && (a[6]->kind & 0xFFFFFF) == VALUE_REAL && a[6]->real > 0) {
+        void* p = PlayerInst();
+        if (p && (int)a[0]->real == InstId(p)) KitOnMeleeSwing(p);
+    }
+    return o_WM(s, o, r, c, a);
+}
 static RValue* __cdecl h_WR(void* s, void* o, RValue* r, int c, RValue** a) { Seen(c, a); return o_WR(s, o, r, c, a); }
 static RValue* __cdecl h_WS(void* s, void* o, RValue* r, int c, RValue** a) { Seen(c, a); return o_WS(s, o, r, c, a); }
 static RValue* __cdecl h_WSh(void* s, void* o, RValue* r, int c, RValue** a) { Seen(c, a); return o_WSh(s, o, r, c, a); }
@@ -564,5 +602,5 @@ void WeaponsInit() {
     Hook("gml_Script_Wield_Range", (void*)h_WR, (void**)&o_WR);
     Hook("gml_Script_Wield_Staff", (void*)h_WS, (void**)&o_WS);
     Hook("gml_Script_Wield_Shield", (void*)h_WSh, (void**)&o_WSh);
-    Log("WPN: item cap 310, hooks set");
+    Log("WPN: item cap 311, hooks set");
 }

@@ -244,6 +244,31 @@ def clock_hands():   # long + short hand, pivot at centre (separate sprite so it
     p = Pen(S); p.seg(0, 0, 0, -22, 1.4); p.seg(0, 0, 13, 0, 1.8); p.dot(0, 0, 2.2)
     return p.render(C_HOMURA)
 
+C_SAYAKA = (90, 210, 255)   # ocean aqua
+
+def ring_sayaka():   # five-line musical stave ring with bar lines and eighth-note dots
+    p = Pen(S)
+    for k in range(5):
+        p.circle(R - k * 1.6, 0.55 if k in (1, 2, 3) else 0.95)
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        p.seg(math.cos(a) * (R - 6.8), math.sin(a) * (R - 6.8), math.cos(a) * R, math.sin(a) * R, 0.85)
+        na = a + math.pi / 8
+        nr = R - 1.6 * ((i * 2) % 5)
+        p.dot(math.cos(na) * nr, math.sin(na) * nr, 1.35)
+    return p.render(C_SAYAKA)
+
+def inner_sayaka():   # compass sword-star + wave arcs
+    p = Pen(S)
+    p.poly(star_pts(4, 5.5, 21.0, 0), 1.0)
+    p.poly(star_pts(4, 4.0, 14.5, math.pi / 4), 0.75)
+    p.circle(9.5, 0.85)
+    for i in range(4):
+        a = i * math.pi / 2 + 0.3
+        p.arc(14.5, a, a + 0.95, 0.9)
+    p.dot(0, 0, 2.0)
+    return p.render(C_SAYAKA)
+
 # ---------------- particles (16x16) ----------------
 def pt_star():
     p = Pen(16); p.poly(star_pts(4, 1.6, 7.0), 0.8); p.dot(0, 0, 1.6)

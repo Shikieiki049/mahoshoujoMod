@@ -40,11 +40,13 @@ void FxPart(int kind, float x, float y, float vx, float vy, int dur, float scale
 void FxCircleAt(int fam, float x, float y, float scale, int dur, int col, bool top, int delay);
 int FxSpr(const char* name); int FxFamilyOf(const char* n);
 bool AimPoint(void* p, float* x, float* y);
-bool AdvExceed(); bool AdvSonic(); bool AdvBlaster(); int AdvFilmRank(); int AdvThunderExtra(); void AdvOnSpellCast(void* p);
+bool AdvExceed(); bool AdvSonic(); bool AdvOktavia(); bool AdvEnvoySayaka(); bool AdvBlaster(); int AdvFilmRank(); int AdvThunderExtra(); void AdvOnSpellCast(void* p);
+bool WpnHasCutlass();
 enum { V_HEALTH = 861, V_HEALTHMAX = 862, V_INT = 944 };
 enum { PK_STAR, PK_PETAL, PK_FEATHER, PK_BOLT, PK_SHARD };
 // colours (0xBBGGRR)
-enum : int { C_PINK = 0xC878FF, C_NANOHA = 0xB464FF, C_GOLD = 0x46D7FF, C_HOMURA = 0xE66EA0, C_BRASS = 0x60D8FF, C_RED = 0x3C3CFF, C_WHITE = 0xFFFFFF, C_MADOKA = 0xC08CFF };
+enum : int { C_PINK = 0xC878FF, C_NANOHA = 0xB464FF, C_GOLD = 0x46D7FF, C_HOMURA = 0xE66EA0, C_BRASS = 0x60D8FF, C_RED = 0x3C3CFF, C_WHITE = 0xFFFFFF, C_MADOKA = 0xC08CFF,
+             C_AQUA = 0xFFE664, C_SEA = 0xDC8C28, C_NAVY = 0x6E2814, C_CRIMSON = 0x4628C8, C_WHITEGOLD = 0xC8F0FF };
 static float Deg(float dx, float dy) { return -atan2f(dy, dx) * 57.29578f; }
 enum { FXW_BOLT, FXW_PETALRAIN, FXW_STARBURST, FXW_SHARDS, FXW_PILLAR, FXW_CAGE, FXW_FLASH, FXW_DARKBURST };
 static const float TILE = 16.f;
@@ -99,6 +101,7 @@ bool MgPierces(int ab) {
     case 321: case 322:   // Law of Cycles, Arrow of Salvation
     case 309:   // Time Stop
     case 364: case 370: case 379:   // Arrow Through Space, Ascension, Zamber Breaker
+    case 383: case 394: case 397:   // Wheel of Fate, Finale: Rhapsody Maelstrom, Sword Saint Symphony
         return true;
     }
     return false;
@@ -201,6 +204,7 @@ bool MgSpellCast(int ab, void* caster, void* target, int rank, double powerArg) 
     case 316: case 319: case 325: case 328: case 330:
     case 196: case 322: case 331: case 336: case 339: break;
     case 346: case 349: case 352: case 355: case 364: case 367: case 370: case 373: case 376: case 379: break;   // second-row actives
+    case 380: case 381: case 382: case 383: case 384: case 385: case 386: case 387: case 388: case 391: case 394: case 397: break;   // Sayaka / Oktavia / Envoy
     default: return false;   // the toggles are handled in magic.cpp / advanced.cpp
     }
     int form = caster == PlayerInst() ? MagicForm() : 0;
@@ -210,7 +214,7 @@ bool MgSpellCast(int ab, void* caster, void* target, int rank, double powerArg) 
     if (caster == PlayerInst()) AdvOnSpellCast(caster);
     CastCore(ab, caster, target, rank, P, form, false);
     // Film of Memories (Homulilly): every 3rd (rank 2: 2nd) damaging spell is replayed a second later
-    static const int replayable[] = {308, 310, 314, 317, 322, 326, 327, 329, 331, 336, 339, 196, 352, 355, 364, 367, 370, 373, 379};
+    static const int replayable[] = {308, 310, 314, 317, 322, 326, 327, 329, 331, 336, 339, 196, 352, 355, 364, 367, 370, 373, 379, 380, 383, 385, 386, 387, 388, 391, 394, 397};
     bool rep = false; for (int r : replayable) if (r == ab) rep = true;
     if (rep && caster == PlayerInst() && AdvFilmRank() > 0) {
         static int count; int fr = AdvFilmRank();
@@ -707,6 +711,272 @@ static bool CastCore(int ab, void* caster, void* target, int rank, double P, int
         SfxPlay("zamber_breaker", 0.9);
         break;
     }
+
+    // ======== Sayaka Miki / Oktavia / Envoy of the Cycles ========
+    case 380: {   // Presto Slash: step-dash forward (blocked by walls) + rapid aqua cutlass slashes, healing 1% max HP per slash hit
+        float dx, dy; AimDir(caster, &dx, &dy);
+        float step = 2.6f * TILE, d = LosDist(cx, cy - 6, cx + dx * step, cy - 6 + dy * step);
+        if (d < step) step = d > 6 ? d - 6 : 0;
+        float nx = cx + dx * step, ny = cy + dy * step;
+        FxBeam(cx, cy - 8, nx, ny - 8, 5, 10, C_AQUA, 0); FxBeam(cx, cy - 8, nx, ny - 8, 1.8f, 10, C_WHITE, 0);
+        for (int i = 0; i < 6; i++) FxPart(PK_STAR, cx + (nx - cx) * i / 5.f, cy - 8 + (ny - cy) * i / 5.f, Rnd(-0.3f, 0.3f), -0.3f, 16, 0.9f, C_AQUA, i, 0);
+        if (!replay && step > 1 && caster == PlayerInst()) { *(float*)((char*)caster + 0xB4) = nx; *(float*)((char*)caster + 0xB8) = ny; }
+        bool okv = caster == PlayerInst() && AdvOktavia(), env = caster == PlayerInst() && AdvEnvoySayaka();
+        int slashes = (rank >= 2 ? 4 : 3) + (caster == PlayerInst() && WpnHasCutlass() ? 1 : 0);
+        float rad = (okv || env ? 2.6f : 2.1f) * TILE, base = atan2f(dy, dx);
+        static int slashSpr = FxSpr("mgfx_slash");
+        for (int k = 0; k < slashes; k++) Later(k * 4, caster, [dx, dy, base, rad, P, k, okv](void* c) {
+            float sx = PosX(c) + dx * 10, sy = PosY(c) - 6 + dy * 10;
+            int col = okv && (k & 1) ? C_SEA : C_AQUA;
+            float ang = Deg(dx, dy) + (k & 1 ? 38.f : -38.f);
+            if (slashSpr >= 0 && FxPut(slashSpr, sx, sy, 9, 1.7f, ang, col, 1, 0, false, true)) FxPutEx(0.6f, 3, 1, 1, 0, 0, 0, k & 1 ? 7.f : -7.f, false);
+            for (int q = 0; q <= 4; q++) { float a = base - 0.9f + q * 0.45f; FxBeam(PosX(c) + cosf(a) * 6, PosY(c) - 6 + sinf(a) * 6, PosX(c) + cosf(a) * rad, PosY(c) - 6 + sinf(a) * rad, 1.8f, 6, q & 1 ? C_WHITE : col, 0); }
+            SfxPlay("sayaka_slash", 0.65, 1.0 + k * 0.06, 0.06);
+            void* e[24]; int n = EnemiesReached(PosX(c), PosY(c) - 6, rad + 6, e, 24); bool hitAny = false;
+            for (int i = 0; i < n; i++) {
+                float ex = PosX(e[i]) - PosX(c), ey = PosY(e[i]) - 6 - (PosY(c) - 6), dist = hypotf(ex, ey), da = atan2f(ey, ex) - base;
+                while (da > 3.1416f) da -= 6.2832f; while (da < -3.1416f) da += 6.2832f;
+                if (dist <= 20.f || fabsf(da) <= 1.15f) {
+                    DealDamage(c, e[i], 0.55 * P, 0); hitAny = true;
+                    FxSparks(PosX(e[i]), PosY(e[i]) - 6, 5, 1.8f, 12, col, 0, 0.04f);
+                }
+            }
+            if (hitAny) DealHeal(c, c, WorldReal(c, V_HEALTHMAX, 30) * 0.01);
+        });
+        if (okv || env) Later(slashes * 4 + 2, caster, [dx, dy, rad, P, okv](void* c) {
+            float sx = PosX(c) + dx * 14, sy = PosY(c) - 6 + dy * 14;
+            int col = okv ? C_CRIMSON : C_WHITEGOLD;
+            if (slashSpr >= 0 && FxPut(slashSpr, sx, sy, 12, 2.3f, Deg(dx, dy), col, 1, 0, false, true)) FxPutEx(0.5f, 4, 1, 1, 0, 0, 0, 0, false);
+            FxRing(sx, sy, 4, rad, 14, col, 0); SfxPlay("sayaka_slash", 0.85, 0.8, 0.04);
+            HitArea(c, sx, sy + 6, rad * 0.85f, 0.80 * P);
+        });
+        break;
+    }
+    case 381: {   // Sword Rondo: orbiting cutlasses that slice adjacent enemies and fire on melee swings
+        if (replay) break;
+        extern void KitRondoStart(int, int, double);
+        bool adv = caster == PlayerInst() && (AdvOktavia() || AdvEnvoySayaka());
+        int blades = (rank >= 2 ? 6 : 4) + (adv ? 2 : 0);
+        KitRondoStart(blades, 8 * 60, P);
+        FxRing(cx, cy - 8, 6, 30, 22, C_AQUA, 0); FxGlow(cx, cy - 8, 22, 20, C_SEA, 0);
+        for (int k = 0; k < blades; k++) { float a = k * 6.2832f / blades; FxPart(PK_STAR, cx + cosf(a) * 20, cy - 8 + sinf(a) * 14, 0, -0.3f, 24, 1.1f, C_WHITE, k * 2, 0); }
+        break;
+    }
+    case 382: {   // Pain Suppression: 8s (10s advanced) ST_PAINLESS (+25% dmg, +3 DEF/SPD, 4% HP/s, slow/bind immune)
+        if (replay) break;
+        bool okv = caster == PlayerInst() && AdvOktavia(), env = caster == PlayerInst() && AdvEnvoySayaka();
+        int sec = (okv || env) ? 10 : 8;
+        StatusCleanse(caster);
+        StatusApply(ST_PAINLESS, caster, caster, sec * 60, 0.04);
+        if (!env && caster == PlayerInst()) MagicAddCorruptionPct(6.0);
+        FxRing(cx, cy - 8, 4, 38, 24, C_AQUA, 0); FxRing(cx, cy - 8, 34, 8, 18, okv ? C_CRIMSON : C_WHITE, 4);
+        FxGlow(cx, cy - 8, 24, 26, C_SEA, 0);
+        for (int k = 0; k < 14; k++) { float a = k * 0.4488f; FxPart(PK_SHARD, cx + cosf(a) * 12, cy - 8 + sinf(a) * 8, cosf(a) * 1.1f, -Rnd(0.4f, 1.1f), 32, 0.9f, k & 1 ? C_AQUA : C_WHITE, k, 0.02f); }
+        break;
+    }
+    case 383: {   // Wheel of Fate: rolls 1 (rank 2: 2) giant dark-gold wheel straight through walls, crushing & knocking back
+        float dx, dy; AimDir(caster, &dx, &dy);
+        int wheels = rank >= 2 ? 2 : 1;
+        double tickDmg = (rank >= 2 ? 0.25 : 0.30) * P;   // 6 ticks -> 180% INT (1 wheel) or 150% INT x 2 wheels
+        static int wheelSpr = FxSpr("mgfx_wheel");
+        for (int w = 0; w < wheels; w++) {
+            float off = wheels == 1 ? 0.f : (w == 0 ? -10.f : 10.f);
+            float sx = cx - dy * off, sy = cy - 6 + dx * off;
+            if (wheelSpr >= 0 && FxPut(wheelSpr, sx, sy, 38, 1.55f, 0, C_WHITE, 1, w * 4, false, true))
+                FxPutEx(0.6f, 5, 1, 1, dx * 3.8f, dy * 3.8f, 0, 16.f, false);
+            for (int t = 0; t < 6; t++) Later(w * 4 + 4 + t * 6, caster, [sx, sy, dx, dy, tickDmg, t](void* c) {
+                float px = sx + dx * (t + 1) * 22.f, py = sy + dy * (t + 1) * 22.f;
+                FxRing(px, py, 4, 22, 12, t & 1 ? C_GOLD : C_CRIMSON, 0);
+                FxSparks(px, py, 6, 2.0f, 14, t & 1 ? C_GOLD : C_SEA, 0, 0.05f);
+                void* e[16]; int n = EnemiesNear(px, py, 1.5f * TILE, e, 16);
+                for (int i = 0; i < n; i++) {
+                    DealDamage(c, e[i], tickDmg, 0);
+                    extern bool KitIsBoss(void*);
+                    if (!KitIsBoss(e[i])) {
+                        float ex = PosX(e[i]), ey = PosY(e[i]), nx = ex + dx * 8.f, ny = ey + dy * 8.f;
+                        if (LosClear(ex, ey - 4, nx, ny - 4)) { *(float*)((char*)e[i] + 0xB4) = nx; *(float*)((char*)e[i] + 0xB8) = ny; }
+                    }
+                }
+                if (t % 2 == 0) SfxPlay("oktavia_wheel", 0.55, 0.95 + t * 0.04, 0.05);
+            });
+        }
+        break;
+    }
+    case 384: {   // Orchestra: summon 3 Orchestra familiars + Sonic haste for 6s / 9s
+        if (replay) break;
+        extern int FamiliarSummon(int, int, int, bool);
+        FamiliarSummon(384, 3, 3, rank >= 2);
+        StatusApply(ST_SONIC, caster, caster, (rank >= 2 ? 9 : 6) * 60, 0);
+        FxCircleAt(FxFamilyOf("witch"), cx, cy, 2.0f, 50, C_GOLD, false, 0);
+        for (int k = 0; k < 14; k++) { float a = k * 0.4488f; FxPart(PK_SHARD, cx + cosf(a) * 18, cy - 10 + sinf(a) * 12, cosf(a) * 0.7f, -0.6f, 44, 1.1f, k & 1 ? C_GOLD : C_CRIMSON, k * 2, 0); }
+        break;
+    }
+    case 385: {   // Lovestruck Cleave: wide front knight greatsword arc, 260% INT + 5s Curse, +35% vs afflicted, 15% lifesteal
+        float dx, dy; AimDir(caster, &dx, &dy);
+        float base = atan2f(dy, dx), rad = 3.5f * TILE;
+        static int slashSpr = FxSpr("mgfx_slash");
+        if (slashSpr >= 0 && FxPut(slashSpr, cx + dx * 18, cy - 8 + dy * 18, 16, 2.8f, Deg(dx, dy), C_CRIMSON, 1, 0, false, true)) FxPutEx(0.5f, 4, 1, 1, 0, 0, 0, 4, false);
+        if (slashSpr >= 0 && FxPut(slashSpr, cx + dx * 20, cy - 8 + dy * 20, 14, 2.4f, Deg(dx, dy), C_GOLD, 0.9f, 2, false, true)) FxPutEx(0.5f, 4, 1, 1, 0, 0, 0, -4, false);
+        for (int k = 0; k <= 10; k++) { float a = base - 1.25f + k * 0.25f; FxBeam(cx + cosf(a) * 10, cy - 6 + sinf(a) * 10, cx + cosf(a) * rad, cy - 6 + sinf(a) * rad, 2.8f, 10, k & 1 ? C_GOLD : C_CRIMSON, k / 2); }
+        FxCircleAt(FxFamilyOf("witch"), cx, cy, 1.6f, 36, C_CRIMSON, false, 0);
+        void* e[32]; int n = EnemiesReached(cx, cy - 6, rad + 8, e, 32);
+        double totalDealt = 0;
+        for (int i = 0; i < n; i++) {
+            float ex = PosX(e[i]) - cx, ey = PosY(e[i]) - 6 - (cy - 6), dist = hypotf(ex, ey), da = atan2f(ey, ex) - base;
+            while (da > 3.1416f) da -= 6.2832f; while (da < -3.1416f) da += 6.2832f;
+            if (dist <= 22.f || fabsf(da) <= 1.25f) {
+                bool aff = StatusHas(e[i], ST_CURSE) || StatusHas(e[i], ST_SLOW) || StatusHas(e[i], ST_BIND) || StatusHas(e[i], ST_TIMESTOP);
+                double d = 2.60 * P * (aff ? 1.35 : 1.0);
+                DealDamage(caster, e[i], d, 0); totalDealt += d;
+                StatusApply(ST_CURSE, e[i], caster, 300, 0.30 * P);
+                FxSparks(PosX(e[i]), PosY(e[i]) - 6, 8, 2.2f, 16, C_CRIMSON, 0, 0.05f);
+            }
+        }
+        if (totalDealt > 0) DealHeal(caster, caster, totalDealt * 0.15);
+        break;
+    }
+    case 386: {   // Tidal Cross: twin sacred cutlasses carve an X-wave ahead (2 x 85% / 115% INT), purifies 2% corruption on hit
+        float dx, dy; AimDir(caster, &dx, &dy);
+        float x0 = cx + dx * 8, y0 = cy - 6 + dy * 8, x1 = x0 + dx * 4.5f * TILE, y1 = y0 + dy * 4.5f * TILE;
+        CutLine(x0, y0, &x1, &y1);
+        double per = (rank >= 2 ? 1.15 : 0.85) * P;
+        static int slashSpr = FxSpr("mgfx_slash");
+        for (int s = 0; s < 2; s++) Later(s * 5, caster, [x0, y0, x1, y1, dx, dy, per, s](void* c) {
+            float sw = (s ? 14.f : -14.f);
+            FxBeam(x0 - dy * sw, y0 + dx * sw, x1 + dy * sw, y1 - dx * sw, 5, 10, C_AQUA, 0);
+            FxBeam(x0 - dy * sw, y0 + dx * sw, x1 + dy * sw, y1 - dx * sw, 2, 10, C_WHITEGOLD, 0);
+            if (slashSpr >= 0 && FxPut(slashSpr, (x0 + x1) * 0.5f, (y0 + y1) * 0.5f, 10, 2.0f, Deg(dx, dy) + (s ? 35.f : -35.f), s ? C_WHITEGOLD : C_AQUA, 1, 0, false, true))
+                FxPutEx(0.6f, 3, 1, 1, 0, 0, 0, 0, false);
+            SfxPlay("sayaka_slash", 0.7, s ? 1.18 : 0.96, 0.05);
+            int hits = HitLine(c, x0, y0, x1, y1, 16, per);
+            if (s == 0 && hits > 0 && c == PlayerInst()) MagicAddCorruptionPct(-2.0);
+        });
+        if (rank >= 2) Later(12, caster, [x1, y1, P](void* c) {
+            FxRing(x1, y1, 4, 2.2f * TILE, 16, C_AQUA, 0); FxGlow(x1, y1, 20, 14, C_WHITEGOLD, 0);
+            for (int k = 0; k < 10; k++) { float a = k * 0.6283f; FxPart(PK_STAR, x1, y1, cosf(a) * 1.8f, sinf(a) * 1.4f, 22, 1.0f, k & 1 ? C_AQUA : C_WHITEGOLD, 0, 0.03f); }
+            HitArea(c, x1, y1 + 6, 2.0f * TILE, 0.65 * P);
+        });
+        break;
+    }
+    case 387: {   // Mermaid Concerto: resonant shockwave around you (160% / 220% INT) + 2 Orchestra familiars (+ blessing at rank 2)
+        double dmg = (rank >= 2 ? 2.20 : 1.60) * P;
+        FxCircleAt(FxFamilyOf("sayaka"), cx, cy, 2.4f, 46, C_WHITEGOLD, false, 0);
+        FxRing(cx, cy - 6, 6, 3.8f * TILE, 22, C_AQUA, 0); FxRing(cx, cy - 6, 4, 3.2f * TILE, 18, C_WHITEGOLD, 4);
+        FxGlow(cx, cy - 8, 30, 24, C_AQUA, 0);
+        for (int k = 0; k < 16; k++) { float a = k * 0.3927f; FxPart(PK_STAR, cx + cosf(a) * 14, cy - 8 + sinf(a) * 10, cosf(a) * 1.8f, sinf(a) * 1.2f - 0.3f, 34, 1.1f, k & 1 ? C_WHITEGOLD : C_AQUA, k, 0.02f); }
+        HitArea(caster, cx, cy, 3.6f * TILE, dmg);
+        if (!replay) {
+            extern int FamiliarSummon(int, int, int, bool);
+            FamiliarSummon(384, 2, 3, rank >= 2);
+            if (rank >= 2) {
+                void* al[16]; int na = AlliesNear(cx, cy, 5 * TILE, al, 16);
+                for (int i = 0; i < na; i++) StatusApply(ST_BLESS, al[i], caster, 8 * 60, 0.03);
+                StatusApply(ST_BLESS, caster, caster, 8 * 60, 0.03);
+            }
+        }
+        break;
+    }
+    case 388: {   // Oceanic Redemption: heal 35% max HP, purify 25% corruption, cleanse debuffs, 220% INT in 5 tiles
+        if (!replay) {
+            DealHeal(caster, caster, WorldReal(caster, V_HEALTHMAX, 30) * 0.35);
+            if (caster == PlayerInst()) MagicAddCorruptionPct(-25.0);
+            StatusCleanse(caster);
+        }
+        FxCircleAt(FxFamilyOf("sayaka"), cx, cy, 2.8f, 56, C_AQUA, false, 0);
+        FxWorld(FXW_FLASH, cx, cy - 6, 1.8f, 28, C_AQUA);
+        FxRing(cx, cy - 6, 6, 5 * TILE, 28, C_WHITEGOLD, 0);
+        for (int k = 0; k < 20; k++) { float a = k * 0.3142f; FxPart(PK_STAR, cx + cosf(a) * (10 + (k % 3) * 12), cy - 6 + sinf(a) * 10, cosf(a) * 1.6f, -Rnd(0.6f, 1.5f), 42, 1.2f, k & 1 ? C_AQUA : C_WHITEGOLD, k, 0.01f); }
+        HitArea(caster, cx, cy, 5 * TILE, 2.20 * P);
+        break;
+    }
+    case 391: {   // Cutlass Tempest: rain 8 / 12 cutlasses into a forward fan (45% INT each) + 3s / 4s slow field
+        int n = rank >= 2 ? 12 : 8, fieldFr = (rank >= 2 ? 4 : 3) * 60;
+        float dx, dy; AimDir(caster, &dx, &dy); float base = atan2f(dy, dx);
+        static int cutSpr = FxSpr("mgfx_cutlass");
+        for (int i = 0; i < n; i++) {
+            float a = base + Rnd(-0.65f, 0.65f), dist = Rnd(1.4f, 4.8f) * TILE;
+            float tx = cx + cosf(a) * dist, ty = cy - 6 + sinf(a) * dist;
+            CutLine(cx, cy - 6, &tx, &ty);
+            Later(i * 3, caster, [tx, ty, P, fieldFr, i](void* c) {
+                FxBeam(tx + 6, ty - 54, tx, ty, 2.2f, 8, C_AQUA, 0);
+                if (cutSpr >= 0 && FxPut(cutSpr, tx, ty - 4, fieldFr, 1.0f, -135.f + Rnd(-10.f, 10.f), C_WHITE, 0.92f, 2, false, false))
+                    FxPutEx(1.2f, 4, 1, 1, 0, 0, 0, 0, false);
+                FxRing(tx, ty, 2, 16, 12, C_AQUA, 2);
+                FxSparks(tx, ty, 5, 1.6f, 12, C_AQUA, 2, 0.05f);
+                if (i % 2 == 0) SfxPlay("sayaka_slash", 0.45, 1.3, 0.1);
+                HitArea(c, tx, ty + 6, 1.15f * TILE, 0.45 * P, ST_SLOW, 50, 0.70);
+            });
+        }
+        // sword field continues slowing enemies stepping on it
+        float fx = cx + dx * 3.0f * TILE, fy = cy - 6 + dy * 3.0f * TILE; CutLine(cx, cy - 6, &fx, &fy);
+        for (int t = 30; t < fieldFr; t += 30) Later(t, caster, [fx, fy](void* c) {
+            void* e[16]; int m = EnemiesReached(fx, fy, 2.6f * TILE, e, 16);
+            for (int i = 0; i < m; i++) StatusApply(ST_SLOW, e[i], c, 40, 0.70);
+        });
+        break;
+    }
+    case 394: {   // Finale: Rhapsody Maelstrom (Ultimate, pierces walls): 16 hits of 24% / 32% INT + 2.5s / 3.5s bind
+        float tx, ty; if (!(caster == PlayerInst() && AimPoint(caster, &tx, &ty))) TargetPos(caster, target, &tx, &ty);
+        double per = (rank >= 2 ? 0.32 : 0.24) * P;
+        int bindFr = rank >= 2 ? 210 : 150;
+        static int wheelSpr = FxSpr("mgfx_wheel"), slashSpr = FxSpr("mgfx_slash");
+        static GmlScript shake = (GmlScript)FindScript("gml_Script_ScreenShake");
+        auto doShake = [&](void* c, double sev, double tm) {
+            if (!shake || !c) return;
+            RValue a[2] = {}, r = {}; a[0].kind = a[1].kind = VALUE_REAL; a[0].real = sev; a[1].real = tm;
+            RValue* aa[2] = {&a[0], &a[1]}; shake(c, c, &r, 2, aa); FreeValue(&r);
+        };
+        doShake(caster, 4.0, 16.0);
+        FxWorld(FXW_FLASH, cx, cy - 8, 1.6f, 18, C_CRIMSON);
+        FxCircleAt(FxFamilyOf("witch"), tx, ty, 3.4f, 110, C_CRIMSON, false, 0);
+        FxCircleAt(FxFamilyOf("sayaka"), tx, ty, 2.6f, 110, C_SEA, false, 4);
+        for (int h = 0; h < 16; h++) Later(12 + h * 5, caster, [tx, ty, per, bindFr, h, doShake](void* c) {
+            float a = h * 1.9635f + Rnd(-0.2f, 0.2f), r = Rnd(0.4f, 3.0f) * TILE;
+            float hx = tx + cosf(a) * r, hy = ty - 6 + sinf(a) * r;
+            if (h % 2 == 0) {
+                if (wheelSpr >= 0 && FxPut(wheelSpr, hx - cosf(a) * 24, hy - sinf(a) * 24, 14, 1.3f, 0, C_WHITE, 0.95f, 0, false, true))
+                    FxPutEx(0.7f, 3, 1, 1, cosf(a) * 3.4f, sinf(a) * 3.4f, 0, 20.f, false);
+            } else {
+                if (slashSpr >= 0 && FxPut(slashSpr, hx, hy, 10, 2.2f, a * 57.2958f, h % 4 == 1 ? C_CRIMSON : C_GOLD, 1, 0, false, true))
+                    FxPutEx(0.6f, 3, 1, 1, 0, 0, 0, 8, false);
+            }
+            FxBeam(tx + cosf(a) * 4.5f * TILE, ty - 6 + sinf(a) * 4.5f * TILE, tx - cosf(a) * 4.5f * TILE, ty - 6 - sinf(a) * 4.5f * TILE, 3.5f, 7, h & 1 ? C_SEA : C_CRIMSON, 0);
+            FxRing(hx, hy, 3, 24, 12, h & 1 ? C_GOLD : C_SEA, 0);
+            for (int k = 0; k < 3; k++) FxPart(PK_SHARD, hx, hy, Rnd(-1.8f, 1.8f), Rnd(-1.8f, 1.2f), 20, 1.0f, k & 1 ? C_GOLD : C_CRIMSON, 0, 0.04f);
+            if (h % 2 == 0) SfxPlay("oktavia_wheel", 0.55, 0.85 + (h % 5) * 0.08, 0.06);
+            else SfxPlay("sayaka_slash", 0.55, 0.8 + (h % 4) * 0.1, 0.06);
+            if (h == 15) doShake(c, 5.5, 20.0);
+            HitArea(c, tx, ty, 4.5f * TILE, per, h == 0 || h == 15 ? ST_BIND : -1, bindFr, 0);
+        });
+        SfxPlay("oktavia_finale", 1.0);
+        break;
+    }
+    case 397: {   // Sword Saint Symphony (Ultimate, pierces walls): 12 slashes of 34% / 44% INT + purify 15% / 25% corruption
+        float tx, ty; if (!(caster == PlayerInst() && AimPoint(caster, &tx, &ty))) TargetPos(caster, target, &tx, &ty);
+        double per = (rank >= 2 ? 0.44 : 0.34) * P;
+        static int cutSpr = FxSpr("mgfx_cutlass"), slashSpr = FxSpr("mgfx_slash");
+        static GmlScript shake = (GmlScript)FindScript("gml_Script_ScreenShake");
+        if (shake) { RValue a[2] = {}, r = {}; a[0].kind = a[1].kind = VALUE_REAL; a[0].real = 4.0; a[1].real = 16.0; RValue* aa[2] = {&a[0], &a[1]}; shake(caster, caster, &r, 2, aa); FreeValue(&r); }
+        if (!replay && caster == PlayerInst()) MagicAddCorruptionPct(rank >= 2 ? -25.0 : -15.0);
+        FxWorld(FXW_FLASH, cx, cy - 8, 1.6f, 18, C_WHITEGOLD);
+        FxCircleAt(FxFamilyOf("sayaka"), tx, ty, 3.4f, 96, C_AQUA, false, 0);
+        FxCircleAt(FxFamilyOf("madoka"), tx, ty, 2.4f, 96, C_WHITEGOLD, false, 4);
+        for (int h = 0; h < 12; h++) Later(10 + h * 5, caster, [tx, ty, per, h](void* c) {
+            float a = h * 0.5236f, sx = tx + cosf(a) * 4.8f * TILE, sy = ty - 6 + sinf(a) * 4.8f * TILE;
+            float ex = tx - cosf(a) * 4.8f * TILE, ey = ty - 6 - sinf(a) * 4.8f * TILE;
+            FxBeam(sx, sy, ex, ey, 5.0f, 8, h & 1 ? C_WHITEGOLD : C_AQUA, 0);
+            FxBeam(sx, sy, ex, ey, 2.0f, 8, C_WHITE, 0);
+            if (cutSpr >= 0 && FxPut(cutSpr, sx, sy, 10, 1.4f, Deg(ex - sx, ey - sy) - 45.f, C_WHITE, 1, 0, false, true))
+                FxPutEx(1, 0, 1, 1, (ex - sx) / 10.f, (ey - sy) / 10.f, 0, 0, false);
+            if (h % 3 == 2 && slashSpr >= 0 && FxPut(slashSpr, tx, ty - 6, 12, 2.6f, a * 57.2958f, C_WHITEGOLD, 1, 0, false, true))
+                FxPutEx(0.5f, 4, 1, 1, 0, 0, 0, 6, false);
+            for (int k = 0; k < 4; k++) FxPart(PK_STAR, tx + Rnd(-48, 48), ty - 6 + Rnd(-36, 36), 0, -0.4f, 22, 1.0f, k & 1 ? C_AQUA : C_WHITEGOLD, 0, 0);
+            SfxPlay("sayaka_slash", 0.65, 0.95 + (h % 6) * 0.07, 0.05);
+            HitArea(c, tx, ty, 4.8f * TILE, per);
+        });
+        SfxPlay("sayaka_symphony", 1.0);
+        break;
+    }
     }
     return true;
 }
@@ -840,4 +1110,72 @@ void MgWeaponSlash(void* c, double dmg) {
         while (a > 3.1416f) a -= 6.2832f; while (a < -3.1416f) a += 6.2832f;
         if (fabsf(a) <= 1.15f) { WpnDeal(c, e[i], dmg); FxSparks(PosX(e[i]), PosY(e[i]) - 6, 5, 1.8f, 12, C_GOLD, 2, 0.04f); }
     }
+}
+// Sword Rondo (381): fires 1 orbiting cutlass along the aim when the player swings a melee weapon (stops at walls)
+void MgFireRondoBlade(void* c, double dmg) {
+    float ex, ey, dx, dy; void* hit = FirstOnAim(c, 9 * TILE, 7, &ex, &ey, &dx, &dy);
+    float sx = PosX(c) + dx * 10, sy = PosY(c) - 8 + dy * 10, L = hypotf(ex - sx, ey - sy);
+    int frames = (int)(L / 9.f) + 1;
+    static int cutSpr = FxSpr("mgfx_cutlass");
+    if (cutSpr >= 0 && FxPut(cutSpr, sx, sy, frames, 1.05f, Deg(dx, dy) - 45.f, C_WHITE, 1, 0, false, true))
+        FxPutEx(1, 0, 1, 1, dx * 9.f, dy * 9.f, 0, 0, false);
+    FxBeam(sx, sy, ex, ey, 2.2f, 7, C_AQUA, 0);
+    SfxPlay("sayaka_slash", 0.5, 1.35, 0.08);
+    int tid = hit ? InstId(hit) : -1;
+    bool okv = c == PlayerInst() && AdvOktavia(), env = c == PlayerInst() && AdvEnvoySayaka();
+    int oldAb = g_curCastAb; g_curCastAb = 381;
+    Later(frames, c, [tid, ex, ey, dmg, okv, env](void* cc) {
+        FxSparks(ex, ey, 6, 1.8f, 12, C_AQUA, 0, 0.05f); FxRing(ex, ey, 2, 12, 10, C_AQUA, 0);
+        void* t = tid >= 0 ? WorldInst(tid) : nullptr;
+        if (t && Alive(t)) {
+            DealDamage(cc, t, dmg, 0);
+            if (okv) StatusApply(ST_SLOW, t, cc, 120, 0.70);
+            if (env && cc == PlayerInst()) MagicAddCorruptionPct(-0.5);
+        }
+    });
+    g_curCastAb = oldAb;
+}
+// Cycle Aria (395): crescent water-music wave on melee swing (stops at walls)
+void MgFireAriaWave(void* c, double dmg) {
+    float dx, dy; AimDir(c, &dx, &dy);
+    float x0 = PosX(c) + dx * 10, y0 = PosY(c) - 6 + dy * 10, x1 = x0 + dx * 3.8f * TILE, y1 = y0 + dy * 3.8f * TILE;
+    int oldAb = g_curCastAb; g_curCastAb = 395;
+    CutLine(x0, y0, &x1, &y1);
+    static int slashSpr = FxSpr("mgfx_slash");
+    if (slashSpr >= 0 && FxPut(slashSpr, x0, y0, 12, 1.5f, Deg(dx, dy), C_AQUA, 0.95f, 0, false, true))
+        FxPutEx(0.8f, 3, 1, 1, (x1 - x0) / 12.f, (y1 - y0) / 12.f, 0, 0, false);
+    FxBeam(x0, y0, x1, y1, 3.0f, 8, C_WHITEGOLD, 0);
+    SfxPlay("sayaka_aria", 0.35, 1.4, 0.08);
+    HitLine(c, x0, y0, x1, y1, 12, dmg);
+    g_curCastAb = oldAb;
+}
+// Sayaka's Cutlass / Blade of the Cycles: aqua/gold cross-slash in front
+void MgWeaponCrossSlash(void* c, double dmg, bool envoy) {
+    float dx, dy; AimDir(c, &dx, &dy); float cx = PosX(c), cy = PosY(c) - 6, base = atan2f(dy, dx), R = 2.6f * TILE;
+    int col = envoy ? C_WHITEGOLD : C_AQUA;
+    static int slashSpr = FxSpr("mgfx_slash");
+    for (int s = -1; s <= 1; s += 2)
+        if (slashSpr >= 0 && FxPut(slashSpr, cx + dx * 14, cy + dy * 14, 9, 1.6f, Deg(dx, dy) + s * 36.f, s < 0 ? C_AQUA : col, 1, 0, false, true))
+            FxPutEx(0.6f, 3, 1, 1, 0, 0, 0, 0, false);
+    FxRing(cx + dx * 14, cy + dy * 14, 3, 22, 12, col, 0);
+    SfxPlay("sayaka_slash", 0.55, envoy ? 1.25 : 1.1, 0.08);
+    void* e[16]; int n = EnemiesReached(cx, cy + 6, R + 6, e, 16);
+    for (int i = 0; i < n; i++) {
+        float ex = PosX(e[i]) - cx, ey = PosY(e[i]) - 6 - cy, dist = hypotf(ex, ey), a = atan2f(ey, ex) - base;
+        while (a > 3.1416f) a -= 6.2832f; while (a < -3.1416f) a += 6.2832f;
+        if (dist <= 22.f || fabsf(a) <= 1.15f) { WpnDeal(c, e[i], dmg); FxSparks(PosX(e[i]), PosY(e[i]) - 6, 5, 1.7f, 12, col, 0, 0.04f); }
+    }
+}
+// Wheel Sword of Fate (Oktavia weapon form 2): spinning mini-wheel cut ahead
+void MgWeaponWheelCut(void* c, double dmg) {
+    float dx, dy; AimDir(c, &dx, &dy);
+    float sx = PosX(c) + dx * 20, sy = PosY(c) - 6 + dy * 20;
+    CutLine(PosX(c), PosY(c) - 6, &sx, &sy);
+    static int wheelSpr = FxSpr("mgfx_wheel");
+    if (wheelSpr >= 0 && FxPut(wheelSpr, sx, sy, 14, 0.85f, 0, C_WHITE, 0.95f, 0, false, true))
+        FxPutEx(0.7f, 3, 1, 1, dx * 0.8f, dy * 0.8f, 0, 22.f, false);
+    FxRing(sx, sy, 3, 20, 12, C_CRIMSON, 0);
+    SfxPlay("oktavia_wheel", 0.4, 1.35, 0.1);
+    void* e[16]; int n = EnemiesReached(sx, sy + 6, 1.6f * TILE, e, 16);
+    for (int i = 0; i < n; i++) { WpnDeal(c, e[i], dmg); FxSparks(PosX(e[i]), PosY(e[i]) - 6, 4, 1.6f, 10, C_GOLD, 0, 0.04f); }
 }

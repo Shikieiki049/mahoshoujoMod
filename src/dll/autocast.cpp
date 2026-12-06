@@ -39,7 +39,7 @@ static std::string s_msg; static DWORD s_msgAt;
 static std::string Ini() { return g_modDir + "keys.ini"; }
 static void Say(const std::string& m) { s_msg = m; s_msgAt = GetTickCount(); Log("AUTO: %s", m.c_str()); }
 static std::string AbName(int ab) { const char* n = GGetStr(G_ABIL, 1, ab); return n && *n ? n : "#" + std::to_string(ab); }
-static bool IsToggle(int ab) { return ab == 315 || ab == 318 || ab == 320 || ab == 338 || ab == 341 || ab == 342 || ab == 343; }
+static bool IsToggle(int ab) { extern bool KitIsToggle(int); return ab == 315 || ab == 318 || ab == 320 || ab == 338 || ab == 341 || ab == 342 || ab == 343 || KitIsToggle(ab); }
 
 static void Save() {
     std::string a, q;

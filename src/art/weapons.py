@@ -328,6 +328,49 @@ WEAPON_SPRITES = [
     ("wpn_bd_riot_icon", (0, 24), [F(BD_RIOT_ICON)], "axe_spr"),
 ]
 
+# ---------------- Sayaka's Cutlass (24x24, origin 0,24; 3 forms) ----------------
+def _cutlass_base():
+    c = _canvas()
+    _diag(c, 2, 21, 4, "e", 1)                          # blue grip
+    _put(c, 2, 22, "i")                                 # gold pommel
+    for (x, y) in [(5, 18), (6, 17), (7, 16), (6, 19), (5, 20), (4, 21), (7, 18), (8, 17)]: _put(c, x, y, "i")   # swept basket guard
+    _diag(c, 7, 16, 13, "l", 2)                         # silver curved blade
+    _diag(c, 7, 15, 13, "w", 1, over=False)             # keen white edge
+    _diag(c, 8, 16, 11, "c", 1)                         # aqua fuller glint
+    for (x, y) in [(20, 3), (21, 2), (21, 3)]: _put(c, x, y, "w")
+    return _rows(c)
+
+def _cutlass_envoy():
+    c = _canvas()
+    _diag(c, 2, 21, 4, "e", 1)
+    _put(c, 2, 22, "Y")
+    for (x, y) in [(4, 16), (5, 17), (6, 17), (7, 16), (8, 17), (9, 18), (6, 18), (7, 19)]: _put(c, x, y, "i")   # winged gold guard
+    _put(c, 6, 17, "c")                                 # aqua soul gem
+    _diag(c, 7, 16, 14, "c", 2)                         # luminous aqua blade
+    _diag(c, 7, 15, 14, "w", 1, over=False)
+    _diag(c, 9, 15, 11, "Y", 1)                         # golden harmonic core
+    for (x, y) in [(21, 2), (22, 1), (22, 2)]: _put(c, x, y, "w")
+    return _rows(c)
+
+def _cutlass_wheel():
+    c = _canvas()
+    _diag(c, 2, 21, 4, "a", 2)                          # dark knight hilt
+    for (x, y) in [(5, 16), (6, 15), (7, 15), (8, 16), (8, 17), (7, 18), (6, 18), (5, 17), (4, 15), (9, 18)]: _put(c, x, y, "i")   # spoked wheel guard
+    _put(c, 6, 16, "y"); _put(c, 7, 17, "y")            # crimson hub
+    _diag(c, 8, 15, 14, "e", 3)                         # heavy deep-sea knight blade
+    _diag(c, 8, 14, 14, "c", 1, over=False)
+    _diag(c, 9, 15, 12, "y", 1)                         # crimson vein
+    for (x, y) in [(22, 1), (23, 0), (23, 1), (22, 2)]: _put(c, x, y, "c")
+    return _rows(c)
+
+SWING_CUTLASS = [row.replace("Y", "c").replace("L", "w") for row in SWING_AXE]
+
+SAYAKA_WEAPON_SPRITES = [
+    ("wpn_cutlass_base", (0, 24), [F(_cutlass_base()), _glow(SWING_CUTLASS)], "axe_spr"),
+    ("wpn_cutlass_envoy", (0, 24), [F(_cutlass_envoy()), _glow(SWING_CUTLASS)], "axe_spr"),
+    ("wpn_cutlass_wheel", (0, 24), [F(_cutlass_wheel()), _glow(SWING_CUTLASS)], "axe_spr"),
+]
+
 if __name__ == "__main__":
     S = 6; ims = [fn() for _, _, fns, _ in WEAPON_SPRITES for fn in fns]
     W = sum(i.width * S + 8 for i in ims) + 8

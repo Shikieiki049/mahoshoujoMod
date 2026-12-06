@@ -20,8 +20,8 @@ extern void DrawSpriteExt(void* self, int spr, int sub, double x, double y, doub
 extern void BlendMode(int mode);
 
 static inline int RGB_(int r, int g, int b) { return r | (g << 8) | (b << 16); }   // GameMaker colours are BGR
-enum { F_MG, F_NANOHA, F_MADOKA, F_HOMURA, F_FATE, F_WITCH, F_HALF, F_COUNT };
-static const char* kFam[F_COUNT] = {"mg", "nanoha", "madoka", "homura", "fate", "witch", "half"};
+enum { F_MG, F_NANOHA, F_MADOKA, F_HOMURA, F_FATE, F_WITCH, F_HALF, F_SAYAKA, F_COUNT };
+static const char* kFam[F_COUNT] = {"mg", "nanoha", "madoka", "homura", "fate", "witch", "half", "sayaka"};
 enum { P_STAR, P_PETAL, P_FEATHER, P_BOLT, P_SHARD, P_COUNT };
 static const char* kPt[P_COUNT] = {"star", "petal", "feather", "bolt", "shard"};
 static int s_ring[F_COUNT], s_inner[F_COUNT], s_pt[P_COUNT], s_hands = -1;
@@ -73,6 +73,8 @@ static int Family(int ab) {
     if (ab >= 321 && ab <= 323) return F_MADOKA;   // Ultimate Madoka
     if (ab >= 324 && ab <= 326) return F_HOMURA;   // Devil Homura
     if (ab >= 327 && ab <= 332) return F_WITCH;    // Kriemhild, Homulilly
+    if ((ab >= 380 && ab <= 382) || (ab >= 386 && ab <= 388) || ab == 391 || ab == 397) return F_SAYAKA;
+    if ((ab >= 383 && ab <= 385) || ab == 394) return F_WITCH;   // Oktavia
     if (ab < 303 || ab > 320) return -1;
     static const int map[18] = {F_MG, F_MG, F_MG, F_MADOKA, F_MADOKA, F_MADOKA, F_HOMURA, F_HOMURA, F_HOMURA,
                                 F_FATE, F_FATE, F_FATE, F_WITCH, F_WITCH, F_WITCH, F_HALF, F_HALF, F_HALF};
@@ -107,6 +109,7 @@ void FxCast(int ab, int form, int rank) {
     case F_FATE: for (int k = 0; k < 3; k++) Particles(P_BOLT, 3, 26 * scale, 8, w, 3); break;
     case F_WITCH: Particles(P_SHARD, 10, 14 * scale, 28, w, 4); break;
     case F_HALF: Particles(P_STAR, 4, 18, 30, RGB_(120, 230, 200), 0); Particles(P_SHARD, 4, 14, 26, w, 4); break;
+    case F_SAYAKA: Particles(P_STAR, 9, 24 * scale, 30, RGB_(100, 230, 255), 0); break;
     }
     if (form == 1 && fam != F_WITCH) Particles(P_SHARD, 6, 14, 26, w, 4);
     if (ab == 309 || ab == 311) {   // clock hands: fast forward for Time Stop, backwards for Rewind
@@ -188,6 +191,7 @@ static void DrawStatuses(void* self) {
         case 11: spr = s_hands; col = RGB_(190, 170, 230); sc = c_scale * 0.25f; spin = 0.5f; break;   // slow: a turning clock hand
         case 12: spr = s_pt[P_SHARD]; col = RGB_(70, 30, 60); break;              // no healing (domain)
         case 13: spr = s_pt[P_STAR]; col = RGB_(255, 150, 200); spin = 0; break;  // restrict lock
+        case 14: spr = s_pt[P_STAR]; col = RGB_(100, 230, 255); break;            // pain suppression
         }
         if (spr < 0) continue;
         float a = (s_tick * 2.0f + i * 360.0f / n) * 3.14159f / 180.f;

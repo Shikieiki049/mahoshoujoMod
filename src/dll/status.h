@@ -1,7 +1,7 @@
 #pragma once
 // DredMod status types (also the frame index in sprite mgfx_status)
 enum {
-    ST_TRANSFORM, ST_BIND, ST_PARALYZE, ST_TIMESTOP, ST_CURSE, ST_BLESS, ST_EROSION, ST_SONIC, ST_DEVILWINGS, ST_ANGELWINGS, ST_CHARGE, ST_SLOW, ST_NOHEAL, ST_RESTRICT,   // charge: display only (Starlight Breaker gathering)
+    ST_TRANSFORM, ST_BIND, ST_PARALYZE, ST_TIMESTOP, ST_CURSE, ST_BLESS, ST_EROSION, ST_SONIC, ST_DEVILWINGS, ST_ANGELWINGS, ST_CHARGE, ST_SLOW, ST_NOHEAL, ST_RESTRICT, ST_PAINLESS,   // charge: display only (Starlight Breaker gathering)
     ST_COUNT
 };
 // slow: time factor = power (lower = slower); noheal: healing x0; restrict: Divine Buster +25% (Restrict Lock)

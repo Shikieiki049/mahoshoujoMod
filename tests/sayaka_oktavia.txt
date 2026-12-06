@@ -1,0 +1,123 @@
+# End-to-end autotest for Sayaka Miki (132), Oktavia (133), Envoy Sayaka (134), companions (135..137), Cutlass (310)
+timeout 260
+load
+wait 60
+unpause
+wait 20
+nocd 1
+aimrat 1
+rathp 50000
+mouse 10 10 1
+wait 15
+
+mark === 1. Class tree screenshot (5 branches + Oktavia + Envoy) ===
+hudvar 1007 1
+wait 15
+key 83 45
+wait 50
+shot sayaka_tree.png
+hudvar 1007 0
+wait 10
+
+mark === 2. Learn Sayaka (132), verify companion (135), Cutlass (310) ===
+learnclass 132
+wait 35
+wpngive 4
+wait 15
+wpnlog
+ifind Cutlass 0 1 2 3 113
+wpndmg 310
+desc 380
+desc 381
+desc 382
+desc 389
+
+mark === 3. Test Aqua Tempo (389) stat conversion (STR/DEF/SPD/CON) & reach ===
+setvar 710 30
+setvar 944 20
+setrank 135 0 2
+wait 15
+desc 389
+callv gml_Script_GetSTR P
+callv gml_Script_GetDEF P
+callv gml_Script_GetSPD P
+callv gml_Script_GetCON P
+wpndmg 310
+kittog 389
+wait 15
+desc 389
+callv gml_Script_GetSTR P
+callv gml_Script_GetDEF P
+callv gml_Script_GetSPD P
+callv gml_Script_GetCON P
+wpndmg 310
+kitlog
+
+mark === 4. Cast Sayaka spells (380, 381, 382, 391) ===
+rank 2
+cast 380
+cast 381
+wait 10
+wpnattack
+wait 20
+cast 382
+status
+cast 391
+rat 50000
+castq 380
+wait 12
+shot sayaka_cast.png
+wait 30
+
+mark === 5. Learn Oktavia (133) + Wheel wall-pierce (383), Orchestra (384), Cleave (385), Hall (392), Finale 16-hit (394) ===
+learnclass 133
+wait 35
+setrank 136 0 2
+desc 380
+desc 381
+desc 382
+desc 383
+desc 394
+kittog 392
+wait 10
+kitlog
+ratspot 1
+cast 383
+ratspot 2
+cast 384
+cast 385
+cast 394
+rat 50000
+castq 394
+wait 22
+shot oktavia_finale.png
+wait 80
+
+mark === 6. Learn Envoy Sayaka (134) + Cross (386), Concerto (387), Tide (388), Aria (395), Symphony (397) ===
+learnclass 134
+wait 35
+setrank 137 0 2
+kittog 395
+wait 10
+kitlog
+cast 386
+cast 387
+cast 388
+cast 397
+wpnattack
+wait 20
+wpnform 4 0
+wait 20
+wpndmg 310
+wpnform 4 1
+wait 20
+wpndmg 310
+wpnform 4 2
+wait 20
+wpndmg 310
+wpnlog
+kitlog
+girldress
+wait 10
+shot sayaka_look.png
+quit

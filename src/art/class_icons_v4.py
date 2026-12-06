@@ -241,8 +241,56 @@ def ri_girl():   # girl race: a girl with twin tails and a flared skirt
     return sil(solid, cut)
 
 
+def ci_sayaka():   # Sayaka: swept-guard cutlass crossed with an eighth note
+    def solid(x, y):
+        blade = seg(x, y, 2.5, 13.5, 11.2, 1.6) < 0.85 - max(0, (11.2 - x) * -0.04)
+        curve = seg(x, y, 9.2, 4.2, 11.5, 1.4) < 0.95
+        guard = abs(math.hypot(x - 4.2, y - 11.2) - 2.3) < 0.55 and (x - 4.2) + (y - 11.2) > -0.6
+        cross = seg(x, y, 1.8, 10.2, 5.6, 13.2) < 0.55
+        grip = seg(x, y, 1.6, 14.8, 3.5, 12.0) < 0.65
+        note_head = ell(x, y, 9.2, 12.6, 1.7, 1.25) < 1.0
+        note_stem = seg(x, y, 10.5, 12.4, 10.5, 6.8) < 0.45
+        note_flag = seg(x, y, 10.5, 6.8, 12.2, 8.6) < 0.45
+        return blade or curve or guard or cross or grip or note_head or note_stem or note_flag
+    def cut(x, y):
+        fuller = seg(x, y, 4.4, 10.8, 9.6, 3.8) < 0.22
+        return fuller
+    return sil(solid, cut)
+
+
+def ci_envoysayaka():   # Envoy of the Cycles: twin crossed cutlasses beneath a winged cycle halo
+    def solid(x, y):
+        halo = abs(math.hypot(x - 6.5, y - 3.6) - 2.4) < 0.48
+        wings = any(seg(x, y, 6.5 + s * 2.2, 3.6, 6.5 + s * 5.8, 1.6) < 0.55 or seg(x, y, 6.5 + s * 2.4, 4.2, 6.5 + s * 5.2, 3.4) < 0.45 for s in (-1, 1))
+        b1 = seg(x, y, 2.0, 14.6, 10.8, 5.4) < 0.72
+        b2 = seg(x, y, 11.0, 14.6, 2.2, 5.4) < 0.72
+        g1 = seg(x, y, 1.4, 12.2, 4.4, 15.0) < 0.5
+        g2 = seg(x, y, 11.6, 12.2, 8.6, 15.0) < 0.5
+        star = star4(x, y, 6.5, 3.6, 1.5, 0.3)
+        return halo or wings or b1 or b2 or g1 or g2 or star
+    def cut(x, y):
+        return math.hypot(x - 6.5, y - 10.0) < 0.55
+    return sil(solid, cut)
+
+
+def ci_oktavia():   # Oktavia: plumed knight helm in front of a spoked wheel of fate
+    def solid(x, y):
+        r = math.hypot(x - 6.5, y - 8.5)
+        wheel = abs(r - 5.8) < 0.55
+        spokes = any(seg(x, y, 6.5, 8.5, 6.5 + math.cos(k * math.pi / 4) * 5.8, 8.5 + math.sin(k * math.pi / 4) * 5.8) < 0.35 for k in range(8))
+        helm = ell(x, y, 6.5, 9.2, 3.1, 3.8) < 1.0
+        plume = seg(x, y, 6.5, 5.2, 9.8, 1.4) < 0.9 or seg(x, y, 7.5, 3.4, 11.2, 2.6) < 0.7
+        return wheel or spokes or helm or plume
+    def cut(x, y):
+        visor = any(abs(y - yy) < 0.32 and abs(x - 6.5) < 2.1 for yy in (8.4, 9.6, 10.8))
+        vsplit = abs(x - 6.5) < 0.28 and 7.6 < y < 11.5
+        return visor and not vsplit
+    return sil(solid, cut)
+
+
 CLASS_ICONS = [ci_magicalgirl, ci_madoka, ci_homura, ci_fate, ci_witch, ci_halfwitch,
-               ci_ultmadoka, ci_devilhomura, ci_kriemhild, ci_homulilly, ri_witch, ri_girl]
+               ci_ultmadoka, ci_devilhomura, ci_kriemhild, ci_homulilly, ri_witch, ri_girl,
+               ci_sayaka, ci_envoysayaka, ci_oktavia]
 
 if __name__ == "__main__":
     import sys

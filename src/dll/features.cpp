@@ -15,6 +15,7 @@ enum {
     C_MAGICALGIRL = 63, C_NANOHA = 112, C_MADOKA = 113, C_HOMURA = 108, C_FATE = 109,   // 0..55 are races/creatures: EligableForClass treats them as such
     C_WITCH = 110, C_HALFWITCH = 111,
     C_ULTMADOKA = 115, C_DEVILHOMURA = 116, C_KRIEMHILD = 117, C_HOMULILLY = 118, C_EXCEED = 114, C_SONIC = 119,   // 33 = permanent-witch race (magic.cpp)
+    C_SAYAKA = 132, C_OKTAVIA = 133, C_ENVOYSAYAKA = 134,
     AB_SHOOTER = 194, AB_BUSTER = 195, AB_PROTECTION = 196,
 };
 static bool s_active[256];
@@ -26,12 +27,12 @@ int NanohaClassId() { return s_active[C_MAGICALGIRL] ? C_MAGICALGIRL : -1; }   /
 bool ModClassActive(int id) { return id >= 0 && id < 256 && s_active[id]; }
 int WitchClassId() { return s_active[C_WITCH] ? C_WITCH : -1; }
 int HalfWitchClassId() { return s_active[C_HALFWITCH] ? C_HALFWITCH : -1; }
-// v3 advanced classes: 0 = UltMadoka, 1 = DevilHomura, 2 = Kriemhild, 3 = Homulilly, 4.. = branches Nanoha Madoka Homura Fate
+// v3+ advanced & branch classes: 0..3 UltMadoka/DevilHomura/Kriemhild/Homulilly, 4..7 Nanoha..Fate, 8..9 Exceed/Sonic, 10..12 Sayaka/Oktavia/EnvoySayaka
 int ModClassId(int which) {
-    static const int ids[] = {C_ULTMADOKA, C_DEVILHOMURA, C_KRIEMHILD, C_HOMULILLY, C_NANOHA, C_MADOKA, C_HOMURA, C_FATE, C_EXCEED, C_SONIC};
-    return which >= 0 && which < 10 && s_active[ids[which]] ? ids[which] : -1;
+    static const int ids[] = {C_ULTMADOKA, C_DEVILHOMURA, C_KRIEMHILD, C_HOMULILLY, C_NANOHA, C_MADOKA, C_HOMURA, C_FATE, C_EXCEED, C_SONIC, C_SAYAKA, C_OKTAVIA, C_ENVOYSAYAKA};
+    return which >= 0 && which < 13 && s_active[ids[which]] ? ids[which] : -1;
 }
-bool IsMagicalGirlBranch(int id) { return (id == C_NANOHA || id == C_MADOKA || id == C_HOMURA || id == C_FATE) && s_active[id]; }
+bool IsMagicalGirlBranch(int id) { return (id == C_NANOHA || id == C_MADOKA || id == C_HOMURA || id == C_FATE || id == C_SAYAKA) && s_active[id]; }
 static std::map<std::string, int> s_spr;
 int NanohaSprite(const char* n) { auto it = s_spr.find(n); return it == s_spr.end() ? -1 : it->second; }
 static int Spr(const char* n, int def) { auto it = s_spr.find(n); return it == s_spr.end() ? def : it->second; }
@@ -232,6 +233,30 @@ static const AbilityDef kAbils[] = {
     {378, 23, "SoAfterimage", "Afterimage", "Passive. With Sonic, 20% chance to dodge a hit completely,#leaving an afterimage that taunts enemies for 1 s.", "20%.", "30%.", -1, -1, 0, true},
     {379, 290, "SoZamberBreaker", "Plasma Zamber Breaker", "A giant blade of lightning falls toward the cursor:#8 hits, 400% INT in all, paralyse 2 s (through walls).", "400% INT.", "520% INT.", -1, -1, 35, true},
     {343, 293, "GirlGearShow", "Show Equipment", "Toggle: draw your worn armour over your outfit#(off: only the outfit is shown).", nullptr, nullptr, -1, -1, 1, true},
+    // Sayaka Miki (melee swordfighter & regeneration)
+    {380, 290, "SykPresto", "Presto Slash", "Step forward and unleash 3 rapid aqua cutlass slashes#(55% INT each) in a front arc; each slash heals 1% max HP.#Blocked by walls.", "3 slashes.", "4 slashes.", -1, -1, 3, true},
+    {381, 290, "SykRondo", "Sword Rondo", "Project 4 cutlasses orbiting you for 8 s: they slice adjacent#enemies (35% INT/s), and each melee swing fires 1 blade#toward your aim (65% INT).", "4 cutlasses.", "6 cutlasses.", -1, -1, 10, true},
+    {382, 290, "SykPain", "Pain Suppression", "Shut off pain for 8 s: damage +25%, DEF +3, SPD +3,#regenerate 4% max HP/s, immune to slow and bind.#Costs +6% corruption on cast.", nullptr, nullptr, -1, -1, 28, true},
+    // Oktavia von Seckendorff (Witch of the Mermaid)
+    {383, 290, "OktWheel", "Wheel of Fate", "Roll a giant dark-gold wheel straight through walls,#crushing and knocking back enemies: 6 hits of 30% INT#(180% INT total).", "1 wheel (180% INT).", "2 intersecting wheels (150% INT each).", -1, -1, 7, true},
+    {384, 290, "OktOrchestra", "Orchestra", "Summon 3 Orchestra familiars at once and gain#Sonic haste for 6 s.", "3 familiars, 6 s.", "Stronger familiars, 9 s.", -1, -1, 35, true},
+    {385, 290, "OktCleave", "Lovestruck Cleave", "A phantom mermaid-knight greatsword cleaves a wide arc:#260% INT and Curse for 5 s; +35% damage vs cursed/slowed/bound#enemies, healing 15% of damage dealt.", nullptr, nullptr, -1, -1, 14, true},
+    // Envoy Sayaka (Law of Cycles Envoy)
+    {386, 290, "EnvCross", "Tidal Cross", "Twin sacred cutlasses carve an X-wave ahead:#2 slashes of 85% INT, purifying 2% corruption on hit.", "2 x 85% INT.", "2 x 115% INT + tidal burst.", -1, -1, 5, true},
+    {387, 290, "EnvResonance", "Mermaid Concerto", "Your mastered mermaid knight resonates around you for 160% INT#and summons 2 Orchestra familiars.", "160% INT, 2 familiars.", "220% INT, blesses allies for 8 s.", -1, -1, 22, true},
+    {388, 290, "EnvTide", "Oceanic Redemption", "A sacred ocean vortex (5 tiles): heal 35% max HP,#purify 25% corruption, cleanse debuffs, and deal 220% INT.", nullptr, nullptr, -1, -1, 35, true},
+    // Sayaka companion kit (row 2)
+    {389, 293, "SykTempo", "Aqua Tempo", "Toggle: channel magic into your body: STR/DEF/SPD/CON#each +(15% ENG + 10% INT), melee reach +6.#Drains 1% energy per second.", "15% ENG + 10% INT, reach +6.", "25% ENG + 15% INT, reach +10.", -1, -1, 1, true},
+    {390, 23, "SykShell", "Hollow Shell", "Passive. Per 5% missing HP, melee and spell damage +1.5%#(up to +30%). Direct melee hits restore 1.5% energy#and purify 0.4% corruption.", "+1.5% / 5% (max +30%), +1.5% energy.", "+2.5% / 5% (max +50%), +2.5% energy.", -1, -1, 0, true},
+    {391, 290, "SykTempest", "Cutlass Tempest", "Rain 8 cutlasses into a forward fan (45% INT each),#leaving a 3 s blade field that slows enemies by 30%.", "8 cutlasses, 3 s.", "12 cutlasses, 4 s.", -1, -1, 14, true},
+    // Oktavia companion kit (row 2)
+    {392, 293, "OktHall", "Concert Hall", "Toggle: 5-tile crimson stave hall: enemies in sight slowed 25%,#your damage +15% and damage taken -15%.#Drains 1.5% energy per second.", "5 tiles, +15% / -15%.", "6 tiles, +25% / -25%.", -1, -1, 1, true},
+    {393, 23, "OktArmor", "Rusted Knight Armor", "Passive. Direct damage taken -15%; close attackers take 40% INT#water-and-gear thorns. Each active familiar grants +5% damage#(up to 3).", "-15%, 40% INT, +5% per familiar.", "-25%, 65% INT, +8% per familiar.", -1, -1, 0, true},
+    {394, 290, "OktFinale", "Finale: Rhapsody Maelstrom", "Ultimate (through walls): maelstrom, wheels and knight blades#crash at the cursor: 16 hits of 24% INT (384% INT total),#binding enemies for 2.5 s.", "16 x 24% INT, bind 2.5 s.", "16 x 32% INT, bind 3.5 s.", -1, -1, 38, true},
+    // Envoy Sayaka companion kit (row 2)
+    {395, 293, "EnvAria", "Cycle Aria", "Toggle: allies within 5 tiles heal 1% HP/s, and each melee#swing launches a 30% INT water wave.#Drains 1.5% energy per second.", "1% HP/s, 30% INT wave.", "1.5% HP/s, 45% INT wave.", -1, -1, 1, true},
+    {396, 23, "EnvClear", "Clear Heartbeat", "Passive. Corruption gain -40%, kill purification x1.5.#Below 30% corruption, damage +15%.", "-40%, purify x1.5, +15%.", "-60%, purify x2.0, +25%.", -1, -1, 0, true},
+    {397, 290, "EnvSymphony", "Sword Saint Symphony", "Ultimate (through walls): sacred knight blade and 12 heavenly#cutlasses slash around the cursor: 12 hits of 34% INT,#purifies 15% corruption.", "12 x 34% INT, purify 15%.", "12 x 44% INT, purify 25%.", -1, -1, 36, true},
 };
 static const ClassDef kClasses[] = {
     {C_MAGICALGIRL, 102, 0, 0, 0, 1, "MagicalGirl", "Magical Girl", "MGrl1",
@@ -260,6 +285,12 @@ static const ClassDef kClasses[] = {
         "A barrier jacket made only for battle: speed and economy#traded for absolute power. Needs Nanoha.#Strengthens Nanoha: Shooter +1 volley, Buster x2 hits,#Starlight Breaker wider with 16 hits.", {336, 337, 338}, {2, 2, 1}, "nanoha_icon_spr", 5, 0, 0},
     {C_SONIC, 65, 2, C_FATE, 0, 0, "SonicForm", "Sonic Form", "Sonc1",
         "Armour cut thinner for blinding speed: a double-edged#form for close combat. Needs Fate.#Strengthens Fate: Photon Lancer +1 bolt,#Sonic Move cooldown halved, Thunder Rage +3 strikes.", {339, 340, 341}, {2, 2, 1}, "mg_icon_fate", 5, 0, 0},
+    {C_SAYAKA, 77, 1, C_MAGICALGIRL, 0, 0, "Sayaka", "Sayaka", "Syka1",
+        "A heroic cutlass swordfighter whose wish for healing#gave her peerless regeneration and relentless close combat.", {380, 381, 382}, {2, 2, 1}, "mg_icon_sayaka", 5, 0, 0},
+    {C_ENVOYSAYAKA, 65, 2, C_SAYAKA, 0, 0, "EnvoySayaka", "Envoy of the Cycles", "EnvSy",
+        "Returned from the Law of Cycles with her mermaid knight#fully mastered. Needs Sayaka. Excludes Witch and Half-Witch.", {386, 387, 388}, {2, 2, 1}, "mg_icon_envoysayaka", 5, 0, 0},
+    {C_OKTAVIA, 65, 2, C_SAYAKA, 1, 0, "Oktavia", "Witch of the Mermaid", "Oktva",
+        "Oktavia von Seckendorff: an armoured mermaid knight in a#concert hall of wheels and grief. Needs Sayaka and Witch.", {383, 384, 385}, {2, 2, 1}, "mg_icon_oktavia", 5, 0, 0},
 };
 
 static bool DefineClass(const ClassDef& c, bool force = false) {
@@ -364,6 +395,7 @@ static const CompanionDef kComp[] = {
     {C_NANOHA, 120, {344, 345, 346}}, {C_MADOKA, 121, {347, 348, 349}}, {C_HOMURA, 122, {350, 351, 352}}, {C_FATE, 123, {353, 354, 355}},
     {C_WITCH, 124, {356, 357, 358}}, {C_HALFWITCH, 125, {359, 360, 361}}, {C_ULTMADOKA, 126, {362, 363, 364}}, {C_DEVILHOMURA, 127, {365, 366, 367}},
     {C_KRIEMHILD, 128, {368, 369, 370}}, {C_HOMULILLY, 129, {371, 372, 373}}, {C_EXCEED, 130, {374, 375, 376}}, {C_SONIC, 131, {377, 378, 379}},
+    {C_SAYAKA, 135, {389, 390, 391}}, {C_OKTAVIA, 136, {392, 393, 394}}, {C_ENVOYSAYAKA, 137, {395, 396, 397}},
 };
 int CompanionOf(int mainCls) { for (auto& c : kComp) if (c.main == mainCls && s_active[c.id]) return c.id; return -1; }
 int CompanionMain(int cls) { for (auto& c : kComp) if (c.id == cls && s_active[c.id]) return c.main; return -1; }
@@ -448,7 +480,7 @@ static bool OwnsClass(void* p, int cls) {
 }
 static void AnchorWitchClasses() {
     if (!s_active[C_WITCH] && !s_active[C_HALFWITCH]) return;
-    static const int kBranches[] = {C_NANOHA, C_MADOKA, C_HOMURA, C_FATE};
+    static const int kBranches[] = {C_NANOHA, C_MADOKA, C_HOMURA, C_FATE, C_SAYAKA};
     int anchor = C_NANOHA; void* p = PlayerInst();
     for (int b : kBranches) if (s_active[b] && OwnsClass(p, b)) { anchor = b; break; }
     for (int c : {C_WITCH, C_HALFWITCH}) {

@@ -150,6 +150,16 @@ void SfxCast(int ab) {
     case 329: SfxPlay("tower", 0.9); break;
     case 336: SfxPlay("excellion", 1.0); break;
     case 339: SfxPlay("riot_blink", 0.9); break;
+    case 380: SfxPlay("sayaka_slash", 0.85, 1.05, 0.05); break;
+    case 381: SfxPlay("sayaka_rondo", 0.9); break;
+    case 382: SfxPlay("sayaka_pain", 0.95); break;
+    case 383: SfxPlay("oktavia_wheel", 0.9); break;
+    case 384: SfxPlay("oktavia_hall", 0.9, 1.15); break;
+    case 385: SfxPlay("oktavia_cleave", 0.95); break;
+    case 386: SfxPlay("sayaka_slash", 0.85, 1.15); break;
+    case 387: SfxPlay("sayaka_aria", 0.95); break;
+    case 388: SfxPlay("sayaka_symphony", 0.9, 1.1); break;
+    case 391: SfxPlay("sayaka_rondo", 0.85, 1.2); break;
     }
 }
 bool SfxReady() { return s_ready != 0; }

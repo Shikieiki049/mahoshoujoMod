@@ -31,7 +31,8 @@ void FxCast(int ab, int form, int rank);
 void FxCircleAt(int fam, float x, float y, float scale, int dur, int col, bool top, int delay);
 int FxFamilyOf(const char* n);
 
-enum { C_NANOHA = 112, C_FATE = 109, C_HOMULILLY = 118, C_HALFWITCH = 111, C_EXCEED = 114, C_SONIC = 119 };
+enum { C_NANOHA = 112, C_FATE = 109, C_HOMULILLY = 118, C_HALFWITCH = 111, C_EXCEED = 114, C_SONIC = 119,
+       C_SAYAKA = 132, C_OKTAVIA = 133, C_ENVOYSAYAKA = 134 };
 enum { V_HEALTH = 861, V_HEALTHMAX = 862, V_ENERGY = 698, V_ENERGYMAX = 705, V_TIMEFACTOR = 1210 };
 
 static int s_fang;            // 0 off, 1 STR, 2 DEX, 3 SPD
@@ -40,6 +41,8 @@ static bool s_blaster, s_drive;
 static int MaxRank(int cls) { int m = 0; for (int s = 0; s < 3; s++) { int r = PlayerClassSlotRank(cls, s); if (r > m) m = r; } return m; }
 bool AdvExceed() { return ModClassActive(C_EXCEED) && PlayerOwnsClass(C_EXCEED); }
 bool AdvSonic() { return ModClassActive(C_SONIC) && PlayerOwnsClass(C_SONIC); }
+bool AdvOktavia() { return ModClassActive(C_OKTAVIA) && PlayerOwnsClass(C_OKTAVIA); }
+bool AdvEnvoySayaka() { return ModClassActive(C_ENVOYSAYAKA) && PlayerOwnsClass(C_ENVOYSAYAKA); }
 int AdvExceedPassive() { return ModClassActive(C_EXCEED) ? PlayerClassSlotRank(C_EXCEED, 1) : 0; }
 int AdvSonicPassive() { return ModClassActive(C_SONIC) ? PlayerClassSlotRank(C_SONIC, 1) : 0; }
 bool AdvBlaster() { return s_blaster && PlayerClassSlotRank(C_EXCEED, 2) > 0; }
@@ -87,9 +90,20 @@ bool AdvToggle(int ab) {
     return false;
 }
 
-// ---- stat bonuses: GetSTR / GetDEX / GetSPD ----
-static GmlScript o_GetSTR, o_GetDEX, o_GetSPD;
+// ---- stat bonuses: GetSTR / GetDEX / GetSPD / GetCON / GetDEF + melee reach (GetItemStat) ----
+static GmlScript o_GetSTR, o_GetDEX, o_GetSPD, o_GetCON, o_GetDEF, o_GetItemStat;
+static double Real(void* p, int s, double d) { RValue* v = p ? InstVar(p, s) : nullptr; return v && (v->kind & 0xFFFFFF) == VALUE_REAL ? v->real : d; }
 static int FangBonus() { int r = AdvFangRank(); return r >= 2 ? 5 : 3; }
+int SayakaTempoStatBonus(void* p, int rankOverride = 0) {
+    extern bool KitToggleOn(int); extern int KitRank(int);
+    if (!p) return 0;
+    int r = rankOverride > 0 ? rankOverride : (KitToggleOn(389) ? KitRank(389) : 0);
+    if (r <= 0) return 0;
+    double eng = Real(p, 710, 0), in = Real(p, 944, 0);
+    int b = (int)((r >= 2 ? 0.25 : 0.15) * eng + (r >= 2 ? 0.15 : 0.10) * in);
+    int mn = r >= 2 ? 3 : 2;
+    return b < mn ? mn : b;
+}
 static bool ForPlayer(void* self, int argc, RValue** args) {
     void* p = PlayerInst(); if (!p) return false;
     if (argc >= 1 && (args[0]->kind & 0xFFFFFF) == VALUE_REAL) return (int)args[0]->real == InstId(p);
@@ -98,13 +112,33 @@ static bool ForPlayer(void* self, int argc, RValue** args) {
 static RValue* AddStat(GmlScript o, int stance, double extra, void* self, void* other, RValue* res, int argc, RValue** args) {
     RValue* r = o(self, other, res, argc, args);
     if (r && (r->kind & 0xFFFFFF) == VALUE_REAL && ForPlayer(self, argc, args)) {
-        double add = (AdvFang() == stance ? FangBonus() : 0) + extra;
+        double add = (stance > 0 && AdvFang() == stance ? FangBonus() : 0) + extra;
         if (add) r->real += add;
     }
     return r;
 }
-static RValue* __cdecl h_GetSTR(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetSTR, 1, 0, s, o, r, c, a); }
+static RValue* __cdecl h_GetSTR(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetSTR, 1, SayakaTempoStatBonus(PlayerInst()), s, o, r, c, a); }
 static RValue* __cdecl h_GetDEX(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetDEX, 2, 0, s, o, r, c, a); }
+static RValue* __cdecl h_GetCON(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetCON, 0, SayakaTempoStatBonus(PlayerInst()), s, o, r, c, a); }
+static RValue* __cdecl h_GetDEF(void* s, void* o, RValue* r, int c, RValue** a) {
+    void* p = PlayerInst();
+    return AddStat(o_GetDEF, 0, SayakaTempoStatBonus(p) + (p && StatusHas(p, ST_PAINLESS) ? 3 : 0), s, o, r, c, a);
+}
+static RValue* __cdecl h_GetItemStat(void* s, void* o, RValue* r, int c, RValue** a) {
+    RValue* out = o_GetItemStat(s, o, r, c, a);
+    if (!out || (out->kind & 0xFFFFFF) != VALUE_REAL || c < 2 || (a[1]->kind & 0xFFFFFF) != VALUE_REAL || (int)a[1]->real != 113) return out;
+    void* p = PlayerInst(); if (!p) return out;
+    extern bool KitToggleOn(int); extern int KitRank(int); extern void* FindInstance(int);
+    if (!KitToggleOn(389)) return out;
+    int pid = InstId(p); bool mine = false;
+    if (s) { RValue* fl = InstVar(s, 778); if (fl && (fl->kind & 0xFFFFFF) == VALUE_REAL && (int)fl->real == pid) mine = true; }
+    if (!mine && (a[0]->kind & 0xFFFFFF) == VALUE_REAL && a[0]->real >= 100000) {
+        void* it = FindInstance((int)a[0]->real);
+        if (it && (int)Real(it, 1180, -1) == pid) mine = true;
+    }
+    if (mine && out->real > 0) out->real += KitRank(389) >= 2 ? 10.0 : 6.0;
+    return out;
+}
 // Vanilla bug: Wield_Book announces a miscast with CreateAnouncement(GetString("gui", "miscast")), so the announcement
 // looks up the already translated text as a key and shows "[announce:Miscast{0 args}]". A missing [announce] key
 // now shows the text itself.
@@ -124,7 +158,11 @@ static RValue* __cdecl h_GetString(void* s, void* o, RValue* r, int c, RValue** 
     }
     return res;
 }
-static RValue* __cdecl h_GetSPD(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetSPD, 3, AdvSonicPassive() > 0 ? 2 : 0, s, o, r, c, a); }
+static RValue* __cdecl h_GetSPD(void* s, void* o, RValue* r, int c, RValue** a) {
+    void* p = PlayerInst();
+    double ex = (AdvSonicPassive() > 0 ? 2 : 0) + SayakaTempoStatBonus(p) + (p && StatusHas(p, ST_PAINLESS) ? 3 : 0);
+    return AddStat(o_GetSPD, 3, ex, s, o, r, c, a);
+}
 
 // ---- damage: attackerIsPlayer / targetIsPlayer, spell = a spell source, dot = damage over time ----
 double AdvDamageMul(bool byPlayer, bool toPlayer, bool spell, bool dot) {
@@ -132,6 +170,10 @@ double AdvDamageMul(bool byPlayer, bool toPlayer, bool spell, bool dot) {
     if (toPlayer) {
         if (int r = AdvExceedPassive()) m *= r >= 2 ? 0.8 : 0.85;
         if (AdvSonicPassive() > 0) m *= 1.35;
+    }
+    if (byPlayer && !dot) {
+        void* p = PlayerInst();
+        if (p && StatusHas(p, ST_PAINLESS)) m *= 1.25;
     }
     if (byPlayer && spell) {
         if (int r = AdvExceedPassive()) m *= r >= 2 ? 1.3 : 1.25;
@@ -146,6 +188,10 @@ double AdvDamageMul(bool byPlayer, bool toPlayer, bool spell, bool dot) {
 void AdvOnPlayerHit(void* target, bool spell, bool dot) {
     void* p = PlayerInst(); if (!p || !target || dot) return;
     if (int f = AdvFang()) { (void)f; int r = AdvFangRank(); if (rand() % 100 < (r >= 2 ? 35 : 20)) StatusApply(ST_EROSION, target, p, 180, 0); }
+    if (!spell && AdvOktavia() && StatusHas(p, ST_PAINLESS)) {
+        extern void DealHeal(void*, void*, double);
+        DealHeal(p, p, Real(p, V_HEALTHMAX, 30) * 0.03);
+    }
     static int guard; if (guard) return;
     if (!spell && AdvDrive()) {
         static unsigned last; unsigned now = GetTickCount(); if (now - last < 150) return; last = now;
@@ -186,7 +232,6 @@ double AdvCooldownMul(int ab) { extern double KitCooldownMul(int); extern double
 int AdvThunderExtra() { return AdvSonic() ? 3 : 0; }
 
 // ---- every player step: speed (Sonic), Sonic Drive drain ----
-static double Real(void* p, int s, double d) { RValue* v = InstVar(p, s); return v && (v->kind & 0xFFFFFF) == VALUE_REAL ? v->real : d; }
 double g_playerSpeedMul = 1;   // movement / action speed of the player (Axel Fin, Sonic, Flash...)
 static bool KitToggleOnX(int ab) { extern bool KitToggleOn(int); return KitToggleOn(ab); }
 static GmlScript o_GetSpeed;
@@ -214,9 +259,10 @@ void AdvTick(void* p) {
             if (e && (e->kind & 0xFFFFFF) == VALUE_REAL) { e->real -= em * 0.01; if (e->real <= 0) { e->real = 0; s_drive = false; DLog("ADV: Sonic Drive out of energy"); } }
         }
     }
-    // Axel Fin: immune to slowing (the game's own Slow, and ours)
-    if (KitToggleOnX(344)) { RValue* sl = InstVar(p, 1422); if (sl && (sl->kind & 0xFFFFFF) == VALUE_REAL && sl->real > 0) sl->real = 0; }
-    bool slowed = StatusHas(p, ST_BIND) || StatusHas(p, ST_PARALYZE) || StatusHas(p, ST_TIMESTOP) || (StatusHas(p, ST_SLOW) && !KitToggleOnX(344));
+    // Axel Fin / Pain Suppression: immune to slowing (the game's own Slow, and ours)
+    bool noSlow = KitToggleOnX(344) || StatusHas(p, ST_PAINLESS);
+    if (noSlow) { RValue* sl = InstVar(p, 1422); if (sl && (sl->kind & 0xFFFFFF) == VALUE_REAL && sl->real > 0) sl->real = 0; }
+    bool slowed = (StatusHas(p, ST_BIND) && !StatusHas(p, ST_PAINLESS)) || StatusHas(p, ST_PARALYZE) || StatusHas(p, ST_TIMESTOP) || (StatusHas(p, ST_SLOW) && !noSlow);
     // the game rewrites PersonalTimeFactor every frame: the factor is applied in GetSpeed (h_GetSpeed) instead
     g_playerSpeedMul = slowed ? 1 : f * (StatusHas(p, ST_SONIC) ? 1.35 : 1);
 }
@@ -229,12 +275,13 @@ static void Line(std::string& d, const char* key, const char* en) { d += "#"; d 
 void AdvDescTick() {
     void* p = PlayerInst(); if (!p) return;
     int form = MagicForm();
-    bool ex = AdvExceed(), so = AdvSonic();
-    extern double MagicSpellPowerMul(void*);
+    bool ex = AdvExceed(), so = AdvSonic(), okv = AdvOktavia(), env = AdvEnvoySayaka();
+    extern double MagicSpellPowerMul(void*); extern int KitRank(int); extern bool KitToggleOn(int);
     double eng = Real(p, 710, 0), in = Real(p, 944, 0), spm = MagicSpellPowerMul(p);
-    char key[96]; snprintf(key, sizeof key, "%d%d%d%d%d%d%d%d_%.0f_%.0f_%.2f", form, ex, so, AdvExceedPassive(), AdvSonicPassive(), AdvBlaster(), AdvDrive(), AdvFang(), eng, in, spm);
+    int r389 = KitRank(389); bool on389 = KitToggleOn(389);
+    char key[128]; snprintf(key, sizeof key, "%d%d%d%d%d%d%d%d%d%d_%d%d_%.0f_%.0f_%.2f", form, ex, so, okv, env, AdvExceedPassive(), AdvSonicPassive(), AdvBlaster(), AdvDrive(), AdvFang(), r389, on389, eng, in, spm);
     static int frame; if (++frame % 30 && s_lastKey == key) return;   // re-checked twice a second (translations may reset the rows)
-    static const int ids[] = {194, 195, 196, 304, 306, 308, 310, 312, 313, 314, 317, 320, 322, 329, 331};
+    static const int ids[] = {194, 195, 196, 304, 306, 308, 310, 312, 313, 314, 317, 320, 322, 329, 331, 380, 381, 382, 389};
     s_lastKey = key;
     for (int id : ids) {
         const char* cur = GGetStr(20, 2, id);
@@ -244,6 +291,14 @@ void AdvDescTick() {
         std::string d = it->second;
         switch (id) {
         case 304: { char b[192]; snprintf(b, sizeof b, "#当前法术/专属武器倍率: x%.2f#公式: (1 + 4%%×ENG + 1%%×INT) × 共鸣/污浊#(当前 ENG %.0f, INT %.0f)", spm, eng, in); d += b; break; }
+        case 389: { int rk = r389 >= 2 ? 2 : 1, sb = SayakaTempoStatBonus(p, rk), rb = rk >= 2 ? 10 : 6;
+                    char b[192]; snprintf(b, sizeof b, "#当前换算 (%d级%s): STR/DEF/SPD/CON 各 +%d, 近战范围 +%d", rk, on389 ? " 已开启" : "", sb, rb); d += b; break; }
+        case 380: if (okv) Line(d, "adv_okt_380", "[Mermaid Witch] Wider arc + 80% INT abyssal finisher.");
+                  else if (env) Line(d, "adv_env_380", "[Envoy] Wider arc + 80% INT sacred tidal finisher."); break;
+        case 381: if (okv) Line(d, "adv_okt_381", "[Mermaid Witch] +2 orbiting blades, blades slow 2 s.");
+                  else if (env) Line(d, "adv_env_381", "[Envoy] +2 orbiting blades, blades purify 0.5% corruption."); break;
+        case 382: if (okv) Line(d, "adv_okt_382", "[Mermaid Witch] Lasts 10 s, melee hits steal 3% HP.");
+                  else if (env) Line(d, "adv_env_382", "[Envoy] Lasts 10 s, no corruption cost."); break;
         case 194: if (ex) Line(d, "adv_exceed_194", "[Exceed] One more volley of spheres."); break;
         case 195: if (ex) Line(d, "adv_exceed_195", "[Exceed] Twice the hits."); break;
         case 196: if (ex) Line(d, "adv_exceed_196", "[Exceed] Beam 30% wider, 16 hits."); break;
@@ -270,10 +325,11 @@ void AdvDescTick() {
 void AdvInit() {
     struct { const char* n; void* h; GmlScript* o; } hk[] = {
         {"gml_Script_GetSTR", (void*)h_GetSTR, &o_GetSTR}, {"gml_Script_GetDEX", (void*)h_GetDEX, &o_GetDEX}, {"gml_Script_GetSPD", (void*)h_GetSPD, &o_GetSPD},
+        {"gml_Script_GetCON", (void*)h_GetCON, &o_GetCON}, {"gml_Script_GetDEF", (void*)h_GetDEF, &o_GetDEF}, {"gml_Script_GetItemStat", (void*)h_GetItemStat, &o_GetItemStat},
         {"gml_Script_GetString", (void*)h_GetString, &o_GetString}};
     int ok = 0;
     for (auto& h : hk) { void* t = FindScript(h.n); if (t && MH_CreateHook(t, h.h, (void**)h.o) == MH_OK && MH_EnableHook(t) == MH_OK) ok++; else *h.o = nullptr; }
-    Log("ADV: %d/4 stat/string hooks", ok);
+    Log("ADV: %d/7 stat/item/string hooks", ok);
     AdvSpeedInit();
     extern void GirlInit(); GirlInit();
 }

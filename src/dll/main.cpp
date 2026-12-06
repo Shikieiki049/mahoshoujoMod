@@ -632,8 +632,8 @@ int PlayerClassSlotRank(int id, int slot) {
 }
 bool PlayerOwnsClass(int id) {
     void* p = PlayerInst();
-    if (!p || id <= 0 || id >= 128) return false;
-    bool has[128] = {}; ClassesOf(p, has, 128);
+    if (!p || id <= 0 || id >= 192) return false;
+    bool has[192] = {}; ClassesOf(p, has, 192);
     return has[id];
 }
 // The player character = the Character instance that owns the Magical Girl class.
@@ -649,9 +649,9 @@ static void __cdecl h_CharStep(void* self, void* other) {
     o_CharStep(self, other);
     { extern void WorldNote(void*); WorldNote(self); }
     int mg = NanohaClassId();
-    if (!self || mg <= 0 || mg >= 128) return;
-    bool has[128] = {};
-    ClassesOf(self, has, 128);
+    if (!self || mg <= 0 || mg >= 192) return;
+    bool has[192] = {};
+    ClassesOf(self, has, 192);
     {   // the player character, whatever its race and classes (AI 1; the others are 2): looks and bound keys (girl.cpp)
         RValue* ai = InstVar(self, 240);
         if (ai && (ai->kind & 0xFFFFFF) == VALUE_REAL && ai->real == 1) { extern void GirlPlayerStep(void*); GirlPlayerStep(self); }
@@ -690,23 +690,23 @@ DECL_HOOK(EligableForClass) {
     { extern bool IsCompanionClass(int); if (IsCompanionClass((int)args[1]->real) && r->real == 1) { r->real = 0; return r; } }   // companions come with their class
     int cls = (int)args[1]->real, w = WitchClassId(), hw = HalfWitchClassId();
     extern int ModClassId(int);
-    int um = ModClassId(0), dh = ModClassId(1), kg = ModClassId(2), hl = ModClassId(3);
-    bool ours = cls > 0 && (cls == w || cls == hw || cls == um || cls == dh || cls == kg || cls == hl);
+    int um = ModClassId(0), dh = ModClassId(1), kg = ModClassId(2), hl = ModClassId(3), okv = ModClassId(11), env = ModClassId(12);
+    bool ours = cls > 0 && (cls == w || cls == hw || cls == um || cls == dh || cls == kg || cls == hl || cls == okv || cls == env);
     if (r->real == 1 && ours) {
         void* p = PlayerInst();
         bool ok = false;
         if (p && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && *(int*)((char*)p + 0x78) == (int)args[0]->real) {
-            bool has[128] = {};
-            ClassesOf(p, has, 128);
-            auto own = [&](int c) { return c > 0 && c < 128 && has[c]; };
+            bool has[192] = {};
+            ClassesOf(p, has, 192);
+            auto own = [&](int c) { return c > 0 && c < 192 && has[c]; };
             bool branch = false;
-            for (int i = 0; i < 128; i++) if (has[i] && IsMagicalGirlBranch(i)) branch = true;
-            bool pure = own(um) || own(dh);            // Ultimate Madoka / Devil Homura
-            bool fallen = own(w) || own(hw);           // Witch / Half-Witch
+            for (int i = 0; i < 192; i++) if (has[i] && IsMagicalGirlBranch(i)) branch = true;
+            bool pure = own(um) || own(dh) || own(env);   // Ultimate Madoka / Devil Homura / Envoy Sayaka
+            bool fallen = own(w) || own(hw);              // Witch / Half-Witch
             if (cls == w) ok = branch && !own(hw) && !pure;
             else if (cls == hw) ok = branch && !own(w) && !pure;
-            else if (cls == um || cls == dh) ok = !fallen;
-            else if (cls == kg || cls == hl) ok = own(w);   // Witch of Salvation / of the Nutcracker: need Witch
+            else if (cls == um || cls == dh || cls == env) ok = !fallen;
+            else if (cls == kg || cls == hl || cls == okv) ok = own(w);   // Witch of Salvation / Nutcracker / Mermaid: need Witch
         }
         if (!ok) r->real = 0;
     }
@@ -959,7 +959,7 @@ static void Boot() {
     { extern void CrashInit(); CrashInit(); }
     { extern void BuffUiInit(); BuffUiInit(); }
     if (g_helpers) { extern void ParticleGuardInit(); ParticleGuardInit(); }
-    { extern void CapsInit(int, int); CapsInit(132, 380); }   // highest class id 131 (companions), ability 379: a loop past the last row reads out of bounds
+    { extern void CapsInit(int, int); CapsInit(138, 398); }   // highest class id 137 (companions), ability 397: a loop past the last row reads out of bounds
     Hook("gml_Script_InitClasses", (void*)h_InitClasses, (void**)&o_InitClasses);
     Hook("gml_Script_InitAbilities", (void*)h_InitAbilities, (void**)&o_InitAbilities);
     Hook("gml_Script_LoadLanguageFiles", (void*)h_LoadLanguageFiles, (void**)&o_LoadLanguageFiles);

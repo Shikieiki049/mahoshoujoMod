@@ -44,10 +44,12 @@ extern int g_curCastAb;
 enum { V_HEALTH = 861, V_HEALTHMAX = 862, V_ENERGY = 698, V_ENERGYMAX = 705, V_INT = 944, V_TIMEFACTOR = 1210, V_BOSSBAR = 367, G_FLOOR = 65 };
 enum { PK_STAR, PK_PETAL, PK_FEATHER, PK_BOLT, PK_SHARD };
 enum { C_NANOHA = 112, C_MADOKA = 113, C_HOMURA = 108, C_FATE = 109, C_WITCH = 110, C_HALFWITCH = 111, C_EXCEED = 114,
-       C_ULTMADOKA = 115, C_DEVILHOMURA = 116, C_KRIEMHILD = 117, C_HOMULILLY = 118, C_SONIC = 119 };
+       C_ULTMADOKA = 115, C_DEVILHOMURA = 116, C_KRIEMHILD = 117, C_HOMULILLY = 118, C_SONIC = 119,
+       C_SAYAKA = 132, C_OKTAVIA = 133, C_ENVOYSAYAKA = 134 };
 // colours (0xBBGGRR)
 enum : int { K_PINK = 0xC878FF, K_NANOHA = 0xB464FF, K_GOLD = 0x46D7FF, K_BLUE = 0xFFC864, K_HOMURA = 0xE66EA0, K_SILVER = 0xDCD2C8,
-             K_MADOKA = 0xC08CFF, K_WHITE = 0xFFFFFF, K_DARK = 0x8C3C78, K_RED = 0x3C28C8, K_WHITEGOLD = 0xC8F0FF, K_BLACKPURPLE = 0x501E46 };
+             K_MADOKA = 0xC08CFF, K_WHITE = 0xFFFFFF, K_DARK = 0x8C3C78, K_RED = 0x3C28C8, K_WHITEGOLD = 0xC8F0FF, K_BLACKPURPLE = 0x501E46,
+             K_AQUA = 0xFFE664, K_SEA = 0xDC8C28, K_NAVY = 0x6E2814 };
 static const float TILE = 16.f;
 
 // ---- which kit: the main class, the slot in its companion row ----
@@ -59,6 +61,8 @@ static const Kit kKits[] = {
     {362, C_ULTMADOKA, 0}, {363, C_ULTMADOKA, 1}, {364, C_ULTMADOKA, 2}, {365, C_DEVILHOMURA, 0}, {366, C_DEVILHOMURA, 1}, {367, C_DEVILHOMURA, 2},
     {368, C_KRIEMHILD, 0}, {369, C_KRIEMHILD, 1}, {370, C_KRIEMHILD, 2}, {371, C_HOMULILLY, 0}, {372, C_HOMULILLY, 1}, {373, C_HOMULILLY, 2},
     {374, C_EXCEED, 0}, {375, C_EXCEED, 1}, {376, C_EXCEED, 2}, {377, C_SONIC, 0}, {378, C_SONIC, 1}, {379, C_SONIC, 2},
+    {389, C_SAYAKA, 0}, {390, C_SAYAKA, 1}, {391, C_SAYAKA, 2}, {392, C_OKTAVIA, 0}, {393, C_OKTAVIA, 1}, {394, C_OKTAVIA, 2},
+    {395, C_ENVOYSAYAKA, 0}, {396, C_ENVOYSAYAKA, 1}, {397, C_ENVOYSAYAKA, 2},
 };
 int g_kitForceRank;   // autotest "kitrank N": every kit counts as rank N (0 = real ranks)
 int KitRank(int ab) {
@@ -72,9 +76,11 @@ int KitRank(int ab) {
 static bool R2(int ab) { return KitRank(ab) >= 2; }
 
 // ---- toggles ----
-static const int kTogAb[12] = {344, 347, 350, 353, 356, 359, 362, 365, 368, 371, 374, 377};
-static bool s_on[12];
-static int TogIdx(int ab) { for (int i = 0; i < 12; i++) if (kTogAb[i] == ab) return i; return -1; }
+enum { N_KTOG = 15 };
+static const int kTogAb[N_KTOG] = {344, 347, 350, 353, 356, 359, 362, 365, 368, 371, 374, 377, 389, 392, 395};
+static bool s_on[N_KTOG];
+static int TogIdx(int ab) { for (int i = 0; i < N_KTOG; i++) if (kTogAb[i] == ab) return i; return -1; }
+bool KitIsToggle(int ab) { return TogIdx(ab) >= 0; }
 bool KitToggleOn(int ab) { int i = TogIdx(ab); return i >= 0 && s_on[i] && KitRank(ab) > 0; }
 static double Real(void* p, int s, double d = 0) { RValue* v = p ? InstVar(p, s) : nullptr; return v && (v->kind & 0xFFFFFF) == VALUE_REAL ? v->real : d; }
 static double Int(void* p) { return Real(p, V_INT, 5) * MagicSpellPowerMul(p); }
@@ -124,9 +130,24 @@ static void ToggleFx(int ab, bool on, void* p) {
     case 377:   // Flash: golden lightning bursts behind you
         if (on) { for (int k = 0; k < 4; k++) FxBeam(x - 12 + k * 8.f, y - 40, x - 14 + k * 8.f + Rnd(-3, 3), y, 2, 10, K_GOLD, k * 2); FxSparks(x, cy, 14, 2.6f, 16, K_GOLD, 0, 0.03f); SfxPlay("flash_on", 0.85); }
         break;
+    case 389:   // Aqua Tempo: water rings and silver sword glints spiral upward
+        if (on) { FxCircleAt(FxFamilyOf("sayaka"), x, y, 1.0f, 38, K_AQUA, false, 0); FxRing(x, y, 4, 2.5f * TILE, 26, K_AQUA, 0);
+                  for (int k = 0; k < 12; k++) { float a = k * 0.5236f; FxPart(PK_STAR, x + cosf(a) * 10, cy + sinf(a) * 6, cosf(a) * 0.9f, -Rnd(0.6f, 1.3f), 32, 1.0f, k & 1 ? K_AQUA : K_WHITE, k, 0.02f); }
+                  SfxPlay("sayaka_tempo", 0.85); }
+        break;
+    case 392:   // Concert Hall: deep-sea crimson carpet and rotating stave circle
+        if (on) { FxCircleAt(FxFamilyOf("witch"), x, y, 2.4f, 66, K_RED, false, 0); FxRing(x, y, 6, 5 * TILE, 42, K_SEA, 0);
+                  for (int k = 0; k < 12; k++) FxPart(PK_SHARD, x + Rnd(-36, 36), y - Rnd(0, 12), Rnd(-0.3f, 0.3f), -Rnd(0.4f, 0.9f), 50, 1.1f, k & 1 ? K_GOLD : K_RED, k * 2, 0);
+                  SfxPlay("oktavia_hall", 0.9); }
+        break;
+    case 395:   // Cycle Aria: golden-aqua melody rings
+        if (on) { FxCircleAt(FxFamilyOf("sayaka"), x, y, 2.0f, 54, K_WHITEGOLD, false, 0); FxRing(x, y, 6, 4.5f * TILE, 36, K_AQUA, 0);
+                  for (int k = 0; k < 10; k++) { float a = k * 0.6283f; FxPart(PK_STAR, x + cosf(a) * 16, cy + sinf(a) * 10, cosf(a) * 0.6f, -0.5f, 44, 1.1f, k & 1 ? K_WHITEGOLD : K_AQUA, k * 2, 0); }
+                  SfxPlay("sayaka_aria", 0.85); }
+        break;
     }
     if (!on) {   // closing: light gathering back into the body
-        int col = ab == 356 || ab == 365 ? K_DARK : ab == 350 ? K_HOMURA : ab == 353 || ab == 377 ? K_GOLD : K_PINK;
+        int col = ab == 356 || ab == 365 || ab == 392 ? K_DARK : ab == 350 ? K_HOMURA : ab == 353 || ab == 377 ? K_GOLD : ab == 389 || ab == 395 ? K_AQUA : K_PINK;
         for (int k = 0; k < 10; k++) { float a = k * 0.628f, r = 26; FxPart(PK_STAR, x + cosf(a) * r, cy + sinf(a) * r * 0.7f, -cosf(a) * r / 18, -sinf(a) * r * 0.7f / 18, 18, 0.9f, col, k, 0); }
         SfxPlay("toggle_off", 0.7);
     }
@@ -151,7 +172,7 @@ static bool Drain(void* p, double pct) {
     return e->real > 0.01;
 }
 static double TogDrain(int ab) {
-    switch (ab) { case 344: case 365: case 371: case 377: return 1; case 350: case 362: case 374: return 1.5; case 356: case 368: return 2; }
+    switch (ab) { case 344: case 365: case 371: case 377: case 389: return 1; case 350: case 362: case 374: case 392: case 395: return 1.5; case 356: case 368: return 2; }
     return 0;   // 347 / 353 / 359: no drain (they cost in other ways)
 }
 
@@ -165,23 +186,25 @@ static float s_lastX, s_lastY, s_moved;     // Flash Strike
 static int s_frame;
 static int s_guardHits, s_guardUntil;       // Wide Area Protection (mgspells.cpp casts it)
 static int s_barrierUntil; static float s_barrierX, s_barrierY;   // Guardian Barrier
+static int s_rondoBlades, s_rondoUntil; static double s_rondoPow;   // Sword Rondo (381)
 static int Floor() { RValue* f = GlobalSlot(G_FLOOR); return f && (f->kind & 0xFFFFFF) == VALUE_REAL ? (int)f->real : -1; }
 
-void KitReset() { for (bool& b : s_on) b = false; s_residual = 0; s_prayerReady = 1; s_loopFloor = -1; s_invuln = 0; s_devour = 0; s_devourFloor = -1; s_hmWritten = -1; s_guardHits = 0; s_barrierUntil = 0; }
+void KitReset() { for (bool& b : s_on) b = false; s_residual = 0; s_prayerReady = 1; s_loopFloor = -1; s_invuln = 0; s_devour = 0; s_devourFloor = -1; s_hmWritten = -1; s_guardHits = 0; s_barrierUntil = 0; s_rondoBlades = 0; s_rondoUntil = 0; }
 void KitSave(const char* ini) {
-    char b[64]; int m = 0; for (int i = 0; i < 12; i++) b[m++] = s_on[i] ? '1' : '0'; b[m] = 0;
+    char b[64]; int m = 0; for (int i = 0; i < N_KTOG; i++) b[m++] = s_on[i] ? '1' : '0'; b[m] = 0;
     WritePrivateProfileStringA("Kits", "Toggles", b, ini);
     snprintf(b, sizeof b, "%.2f", s_residual); WritePrivateProfileStringA("Kits", "Residual", b, ini);
 }
 void KitLoad(const char* ini) {
-    char b[64] = {}; GetPrivateProfileStringA("Kits", "Toggles", "000000000000", b, sizeof b, ini);
-    for (int i = 0; i < 12; i++) s_on[i] = b[i] == '1';
+    char b[64] = {}; GetPrivateProfileStringA("Kits", "Toggles", "000000000000000", b, sizeof b, ini);
+    for (int i = 0; i < N_KTOG; i++) s_on[i] = b[i] == '1';
     GetPrivateProfileStringA("Kits", "Residual", "0", b, sizeof b, ini); s_residual = atof(b);
     s_hmWritten = -1; s_devour = 0;
 }
 void KitGuardStart(int hits, int frames) { s_guardHits = hits; s_guardUntil = s_frame + frames; }
 void KitBarrierStart(float x, float y, int frames) { s_barrierX = x; s_barrierY = y; s_barrierUntil = s_frame + frames; }
 bool KitBarrierOn() { return s_frame < s_barrierUntil; }
+void KitRondoStart(int blades, int frames, double pow) { s_rondoBlades = blades; s_rondoUntil = s_frame + frames; s_rondoPow = pow; }
 
 // ---- Magic Gathering (345): residual magic for Starlight Breaker ----
 void KitOnEnergySpent(double amount) {
@@ -222,9 +245,18 @@ double KitDamageMul(void* attacker, void* target, bool byP, bool toP, bool spell
         if (int r = KitRank(366)) { double b = MagicCorruption() / 200, mx = r >= 2 ? 0.5 : 0.4; m *= 1 + (b > mx ? mx : b); }   // Love
         if (!spell && !dot && KitToggleOn(377) && s_moved >= 3 * TILE) { m *= R2(377) ? 1.8 : 1.5; s_moved = 0;   // Flash Strike
             FxSparks(PosX(target), PosY(target) - 6, 10, 2.4f, 14, K_GOLD, 0, 0.04f); SfxPlay("riot_slash", 0.6, 1.2); }
+        if (int r = KitRank(390)) {   // Hollow Shell: per 5% missing HP, +1.5% / +2.5% damage (up to +30% / +50%)
+            double mx = Real(p, V_HEALTHMAX, 1), hp = Real(p, V_HEALTH, mx);
+            if (mx > 0 && hp < mx) { int st = (int)((mx - hp) / mx * 20.001); double b = st * (r >= 2 ? 0.025 : 0.015), cap = r >= 2 ? 0.50 : 0.30; m *= 1 + (b > cap ? cap : b); }
+        }
+        if (KitToggleOn(392)) m *= R2(392) ? 1.25 : 1.15;   // Concert Hall
+        if (int r = KitRank(393)) { extern int FamiliarCount(); int fc = FamiliarCount(); if (fc > 3) fc = 3; if (fc > 0) m *= 1 + fc * (r >= 2 ? 0.08 : 0.05); }   // Rusted Knight Armor
+        if (int r = KitRank(396)) if (MagicCorruption() < 30.0) m *= r >= 2 ? 1.25 : 1.15;   // Clear Heartbeat
     }
     if (attacker && attacker != p && IsEnemy(attacker) && KitToggleOn(362) && Near(attacker, p, 6 * TILE)) m *= R2(362) ? 0.75 : 0.85;   // Advent
     if (toP && KitToggleOn(368)) m *= R2(368) ? 0.75 : 0.85;                                   // Heaven of Salvation
+    if (toP && KitToggleOn(392)) m *= R2(392) ? 0.75 : 0.85;                                   // Concert Hall
+    if (toP && !dot) if (int r = KitRank(393)) m *= r >= 2 ? 0.75 : 0.85;                      // Rusted Knight Armor
     if (target && !IsEnemy(target) && KitBarrierOn()) {                                        // Guardian Barrier: allies inside
         float dx = PosX(target) - s_barrierX, dy = PosY(target) - s_barrierY; if (dx * dx + dy * dy <= 3.5f * TILE * 3.5f * TILE) m *= 0.65;
     }
@@ -235,6 +267,20 @@ double KitIncoming(void* attacker, double amount, bool dot) {
     void* p = PlayerInst(); if (!p || amount <= 0) return amount;
     float x = PosX(p), y = PosY(p) - 8;
     if (s_invuln > 0) return 0;
+    // Rusted Knight Armor (393): close-range attackers take water-pressure and gear-shard thorns
+    if (!dot && attacker && attacker != p && IsEnemy(attacker)) if (int r = KitRank(393)) if (Near(attacker, p, 3.0f * TILE)) {
+        static int guard, lastThorn;
+        if (!guard && s_frame - lastThorn >= 18) {
+            lastThorn = s_frame;
+            float ax = PosX(attacker), ay = PosY(attacker) - 6;
+            FxRing(x, y + 4, 4, 28, 14, K_SEA, 0);
+            for (int k = 0; k < 6; k++) { float a = k * 1.0472f; FxPart(PK_SHARD, ax, ay, cosf(a) * 1.6f, sinf(a) * 1.2f, 20, 1.0f, k & 1 ? K_GOLD : K_SEA, 0, 0.04f); }
+            SfxPlay("oktavia_wheel", 0.45, 1.35, 0.08);
+            int o = g_curCastAb; g_curCastAb = 393;
+            guard++; DealDamage(p, attacker, (r >= 2 ? 0.65 : 0.40) * Int(p), 0); guard--;
+            g_curCastAb = o;
+        }
+    }
     // Afterimage (378): with Sonic, a chance to dodge completely
     if (!dot) if (int r = KitRank(378)) if (StatusHas(p, ST_SONIC) && rand() % 100 < (r >= 2 ? 30 : 20)) {
         for (int k = 0; k < 6; k++) FxGlow(x - 4 + k, y, 10 - k, 40 - k * 4, K_GOLD, k);
@@ -288,15 +334,25 @@ void KitOnPlayerHit(void* target, bool spell) {
         FxBeam(x - 10, y - 10, x + 10, y + 8, 2.5f, 8, K_GOLD, 0); FxSparks(x, y, 6, 2.0f, 12, K_BLUE, 0, 0.04f);
         SfxPlay("lancer", 0.35, 1.4, 0.1);
     }
+    if (!spell) if (int r = KitRank(390)) {   // Hollow Shell: melee hits restore energy and purify slight corruption
+        static int lastShell;
+        if (s_frame - lastShell >= 10) {
+            lastShell = s_frame;
+            MagicAddEnergyPct(p, r >= 2 ? 2.5 : 1.5);
+            MagicAddCorruptionPct(-0.4);
+            FxSparks(PosX(target), PosY(target) - 6, 5, 1.6f, 12, K_AQUA, 0, 0.03f);
+        }
+    }
 }
 double KitCorruptionMul() {
     double m = 1;
     if (KitToggleOn(356)) m *= 1.25;
     if (KitToggleOn(359)) m *= R2(359) ? 0.5 : 0.6;
     if (int r = KitRank(363)) m *= r >= 2 ? 0.3 : 0.5;
+    if (int r = KitRank(396)) m *= r >= 2 ? 0.4 : 0.6;
     return m;
 }
-double KitKillPurifyMul() { return KitRank(363) > 0 ? 2 : 1; }
+double KitKillPurifyMul() { return (KitRank(363) > 0 ? 2.0 : 1.0) * (KitRank(396) >= 2 ? 2.0 : KitRank(396) > 0 ? 1.5 : 1.0); }
 bool KitNoCorruptionTier() { return KitRank(366) > 0; }
 double KitHealMul(bool byPlayer, void* target) {
     double m = 1;
@@ -351,7 +407,7 @@ void KitTick(void* p) {
     { float dx = x - s_lastX, dy = y - s_lastY, d = sqrtf(dx * dx + dy * dy); if (d < 12) s_moved += d; s_lastX = x; s_lastY = y; }
     bool sec = s_frame % 60 == 0;
     // drains (and switch off when empty)
-    if (sec) for (int i = 0; i < 12; i++) if (s_on[i]) {
+    if (sec) for (int i = 0; i < N_KTOG; i++) if (s_on[i]) {
         if (KitRank(kTogAb[i]) <= 0) { s_on[i] = false; continue; }
         double d = TogDrain(kTogAb[i]);
         if (d > 0 && !Drain(p, d)) { s_on[i] = false; ToggleFx(kTogAb[i], false, p); DLog("KIT: toggle %d out of energy", kTogAb[i]); }
@@ -447,6 +503,43 @@ void KitTick(void* p) {
     }
     // Flash Strike (377): lightning trail while running
     if (KitToggleOn(377) && s_frame % 4 == 0 && s_moved > 0) FxPart(PK_BOLT, x + Rnd(-3, 3), y - Rnd(0, 6), 0, 0, 10, 0.8f, K_GOLD, 0, 0);
+    // Sword Rondo (381): orbiting cutlasses slice adjacent enemies
+    if (s_rondoBlades > 0 && s_frame < s_rondoUntil) {
+        extern void FxSprite(int, float, float, float, float, float, int, bool); extern int NanohaSprite(const char*);
+        static int cutSpr = -2; if (cutSpr == -2) cutSpr = NanohaSprite("mgfx_cutlass");
+        int n = s_rondoBlades;
+        for (int k = 0; k < n; k++) {
+            float a = s_frame * 0.08f + k * 6.2832f / n, bx = x + cosf(a) * 22, by = (y - 8) + sinf(a) * 14;
+            if (cutSpr >= 0) FxSprite(cutSpr, bx, by, 0.9f, 0.9f, -a * 57.2958f - 45.f, 2, true);
+            else FxBeam(bx - sinf(a) * 5, by + cosf(a) * 5, bx + sinf(a) * 5, by - cosf(a) * 5, 2, 2, K_AQUA, 0);
+            if (s_frame % 6 == k % 6) FxPart(PK_STAR, bx, by, 0, 0, 8, 0.45f, K_AQUA, 0, 0);
+        }
+        if (s_frame % 30 == 0) {
+            void* e[16]; int m = EnemiesNear(x, y - 6, 1.9f * TILE, e, 16);
+            int o = g_curCastAb; g_curCastAb = 381;
+            for (int i = 0; i < m; i++) if (LosTo(x, y - 6, e[i])) {
+                DealDamage(p, e[i], 0.175 * s_rondoPow, 0);
+                FxSparks(PosX(e[i]), PosY(e[i]) - 6, 4, 1.5f, 10, K_AQUA, 0, 0.03f);
+            }
+            g_curCastAb = o;
+            if (m > 0) SfxPlay("sayaka_slash", 0.35, 1.25, 0.08);
+        }
+    } else s_rondoBlades = 0;
+    // Aqua Tempo (389): subtle water ripples while active
+    if (KitToggleOn(389) && s_frame % 10 == 0) FxPart(PK_STAR, x + Rnd(-10, 10), y - Rnd(0, 10), Rnd(-0.2f, 0.2f), -0.35f, 20, 0.6f, K_AQUA, 0, 0);
+    // Concert Hall (392): crimson stave hall slows enemies in sight
+    if (KitToggleOn(392)) {
+        float r = (R2(392) ? 6 : 5) * TILE;
+        if (s_frame % 20 == 0) { void* e[32]; int n = EnemiesNear(x, y, r, e, 32); for (int i = 0; i < n; i++) if (LosTo(x, y, e[i])) StatusApply(ST_SLOW, e[i], p, 32, 0.75); }
+        if (s_frame % 80 == 1) { FxCircleAt(FxFamilyOf("witch"), x, y, R2(392) ? 2.6f : 2.2f, 82, K_RED, false, 0); FxRing(x, y, r * 0.85f, r, 40, K_SEA, 0); }
+        if (s_frame % 12 == 0) FxPart(PK_SHARD, x + Rnd(-r * 0.6f, r * 0.6f), y + Rnd(-24, 24), 0, -0.35f, 40, 0.85f, rand() & 1 ? K_GOLD : K_RED, 0, 0);
+    }
+    // Cycle Aria (395): golden-aqua melody heals nearby allies
+    if (KitToggleOn(395)) {
+        if (sec) { void* a[16]; int n = AlliesNear(x, y, 5 * TILE, a, 16); for (int i = 0; i < n; i++) DealHeal(p, a[i], Real(a[i], V_HEALTHMAX) * (R2(395) ? 0.015 : 0.01));
+                   bool self = false; for (int i = 0; i < n; i++) if (a[i] == p) self = true; if (!self) DealHeal(p, p, Real(p, V_HEALTHMAX) * (R2(395) ? 0.015 : 0.01)); }
+        if (s_frame % 8 == 0) FxPart(PK_STAR, x + Rnd(-64, 64), y + Rnd(-40, 24), Rnd(-0.15f, 0.15f), -0.2f, 34, 0.65f, rand() & 1 ? K_AQUA : K_WHITEGOLD, 0, 0);
+    }
     // Grief That Devours: the extra maximum health (the game may rebuild HealthMax: then add it again)
     {
         int f = Floor(); if (f != s_devourFloor && s_devour) { s_devour = 0; s_devourFloor = f; }
@@ -465,12 +558,32 @@ double KitSpeedMul() {
     if (KitToggleOn(377)) f *= 1.4;
     return f;
 }
+// melee swing callback from Wield_Melee: launches Sword Rondo follow-up blade and Cycle Aria water wave
+void KitOnMeleeSwing(void* p) {
+    if (!p || p != PlayerInst()) return;
+    if (s_rondoBlades > 0 && s_frame < s_rondoUntil) {
+        static int lastRondo;
+        if (s_frame - lastRondo >= 10) {
+            lastRondo = s_frame; s_rondoBlades--;
+            extern void MgFireRondoBlade(void*, double);
+            MgFireRondoBlade(p, 0.65 * s_rondoPow);
+        }
+    }
+    if (KitToggleOn(395)) {
+        static int lastAria;
+        if (s_frame - lastAria >= 18) {
+            lastAria = s_frame;
+            extern void MgFireAriaWave(void*, double);
+            MgFireAriaWave(p, (R2(395) ? 0.45 : 0.30) * Int(p));
+        }
+    }
+}
 // ---- HUD buff rows: which toggles are on ----
-int KitToggleCount() { return 12; }
-int KitToggleAbility(int i) { return i >= 0 && i < 12 ? kTogAb[i] : -1; }
+int KitToggleCount() { return N_KTOG; }
+int KitToggleAbility(int i) { return i >= 0 && i < N_KTOG ? kTogAb[i] : -1; }
 // ---- autotest ----
 void KitDebugLog() {
-    char b[64]; for (int i = 0; i < 12; i++) b[i] = s_on[i] ? '1' : '0'; b[12] = 0;
+    char b[64]; for (int i = 0; i < N_KTOG; i++) b[i] = s_on[i] ? '1' : '0'; b[N_KTOG] = 0;
     void* p = PlayerInst();
     Log("AT: kits: toggles %s, residual %.1f, devour %d, guard %d, invuln %d, energy %.1f, hp %.1f/%.1f", b, s_residual, s_devour, s_guardHits, s_invuln, Real(p, V_ENERGY), Real(p, V_HEALTH), Real(p, V_HEALTHMAX));
 }

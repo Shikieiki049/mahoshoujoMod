@@ -190,7 +190,7 @@ static void Step(void* self, bool inGame) {
     else if (c == "ifind") {   // ifind <key substring> <f1> [f2 ...]: item rows (G78) whose key contains it, with those fields
         char sub[64] = ""; int fs[8], nf = 0, used = 0; sscanf(arg, "%63s%n", sub, &used); const char* q = arg + used;
         while (nf < 8 && sscanf(q, "%d%n", &fs[nf], &used) == 1) { q += used; nf++; }
-        for (int id = 0; id < 310; id++) { const char* k = GGetStr(78, 0, id); if (!k || (strcmp(sub, "*") && !strstr(k, sub))) continue;
+        for (int id = 0; id < 315; id++) { const char* k = GGetStr(78, 0, id); if (!k || (strcmp(sub, "*") && !strstr(k, sub))) continue;
             char b[1200]; int m = snprintf(b, sizeof b, "AT: item %d %s:", id, k);
             for (int i = 0; i < nf; i++) { const RValue* v = GGet(78, fs[i], id);
                 if (!v) m += snprintf(b + m, sizeof b - m, " %d=-", fs[i]);
@@ -343,21 +343,33 @@ static void Step(void* self, bool inGame) {
             f(p, p, &r, n, aa); Log("AT: %s(%d args) -> kind %d %g", sc, n, r.kind & 0xFFFFFF, (r.kind & 0xFFFFFF) == VALUE_REAL ? r.real : 0); }
         else Log("AT: additem: no script/player"); }
     else if (c == "kitrank") { extern int g_kitForceRank; g_kitForceRank = atoi(arg); }   // kitrank N: every second-row kit counts as rank N
-    else if (c == "wpngive") { extern void WpnDebugGive(int); WpnDebugGive(atoi(arg)); }   // wpngive <0 RH | 1 bow | 2 shield | 3 Bardiche>
-    else if (c == "wpnform") { extern int g_wpnForceForm[4]; int w = 0, f = -1; sscanf(arg, "%d %d", &w, &f); if (w >= 0 && w < 4) g_wpnForceForm[w] = f; }   // wpnform <weapon> <form | -1 real>
+    else if (c == "wpngive") { extern void WpnDebugGive(int); WpnDebugGive(atoi(arg)); }   // wpngive <0 RH | 1 bow | 2 shield | 3 Bardiche | 4 Cutlass>
+    else if (c == "wpnform") { extern int g_wpnForceForm[5]; int w = 0, f = -1; sscanf(arg, "%d %d", &w, &f); if (w >= 0 && w < 5) g_wpnForceForm[w] = f; }   // wpnform <weapon> <form | -1 real>
     else if (c == "wpnattack") { extern void WpnDebugAttack(); WpnDebugAttack(); }
     else if (c == "wpnhit") { extern void WpnDebugHit(void*, double); extern void* g_dbgTarget; WpnDebugHit(g_dbgTarget, atof(arg)); }
     else if (c == "wpndrop") { extern void WpnDebugDrop(); WpnDebugDrop(); }
     else if (c == "pos") { void* p = PlayerInst(); RValue* tf = p ? InstVar(p, 1210) : nullptr; Log("AT: pos %s %.1f,%.1f tf %g", arg, p ? *(float*)((char*)p + 0xB4) : -1.f, p ? *(float*)((char*)p + 0xB8) : -1.f, tf && (tf->kind & 0xFFFFFF) == VALUE_REAL ? tf->real : -1); }
     else if (c == "wpncycle") { extern void WpnCycleForm(); WpnCycleForm(); }
     else if (c == "wpnlog") { extern void WpnDebugLog(); WpnDebugLog(); }
-    else if (c == "wpndmg") { int id = atoi(arg); static GmlScript gp = (GmlScript)FindScript("gml_Script_GetItemPhysicalDamage"), ge = (GmlScript)FindScript("gml_Script_GetItemEnergyDamage");
+    else if (c == "wpndmg") { int id = atoi(arg); static GmlScript gp = (GmlScript)FindScript("gml_Script_GetItemPhysicalDamage"), ge = (GmlScript)FindScript("gml_Script_GetItemEnergyDamage"), gs = (GmlScript)FindScript("gml_Script_GetItemStat");
         void* p = PlayerInst();
-        if (gp && ge && p) { RValue a[4] = {}, rp = {}, re = {}; RValue* aa[4]; double v[4] = {(double)InstId(p), 1, (double)id, 1};
+        struct FItem { int id; int inst; } fi = {id, -1};
+        extern int ForInstances(int, void (*)(void*, void*), void*);
+        ForInstances(101, [](void* ins, void* ctx) {
+            auto* f = (FItem*)ctx; if (f->inst >= 0) return;
+            RValue* v = InstVar(ins, 960);
+            if (v && (v->kind & 0xFFFFFF) == VALUE_REAL && (int)v->real == f->id) f->inst = InstId(ins);
+        }, &fi);
+        if (gp && ge && p && fi.inst >= 0) { RValue a[4] = {}, rp = {}, re = {}, rr = {}; RValue* aa[4]; double v[4] = {(double)InstId(p), (double)fi.inst, 1, 1};
             for (int i = 0; i < 4; i++) { a[i].kind = VALUE_REAL; a[i].real = v[i]; aa[i] = &a[i]; }
             gp(p, p, &rp, 4, aa); ge(p, p, &re, 4, aa);
-            Log("AT: wpndmg item %d -> phys=%.2f en=%.2f", id, (rp.kind & 0xFFFFFF) == VALUE_REAL ? rp.real : -1.0, (re.kind & 0xFFFFFF) == VALUE_REAL ? re.real : -1.0);
-            FreeValue(&rp); FreeValue(&re); } }
+            if (gs) { RValue sa[2] = {}; sa[0].kind = sa[1].kind = VALUE_REAL; sa[0].real = fi.inst; sa[1].real = 113; RValue* saa[2] = {&sa[0], &sa[1]}; gs(p, p, &rr, 2, saa); }
+            Log("AT: wpndmg item %d (inst %d) -> phys=%.2f en=%.2f reach=%.1f", id, fi.inst,
+                (rp.kind & 0xFFFFFF) == VALUE_REAL ? rp.real : -1.0,
+                (re.kind & 0xFFFFFF) == VALUE_REAL ? re.real : -1.0,
+                (rr.kind & 0xFFFFFF) == VALUE_REAL ? rr.real : -1.0);
+            FreeValue(&rp); FreeValue(&re); FreeValue(&rr); }
+        else Log("AT: wpndmg item %d: no item instance found", id); }
     else if (c == "kitlog") { extern void KitDebugLog(); KitDebugLog(); }
     else if (c == "kittog") { extern bool KitToggle(int); Log("AT: kit toggle %s -> %d", arg, KitToggle(atoi(arg)) ? 1 : 0); }
     else if (c == "curse") { extern void MagicDebugCurse(double); MagicDebugCurse(atof(arg)); }   // curse <points>: feed (or drain) the curse gauge

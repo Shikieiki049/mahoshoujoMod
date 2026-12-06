@@ -24,7 +24,7 @@ struct St { int type, target, src, frames, total; double power; };
 static St s_st[256];
 static int s_n;
 
-static const char* kName[ST_COUNT] = {"transform", "bind", "paralyze", "timestop", "curse", "bless", "erosion", "sonic", "devilwings", "angelwings", "charge", "slow", "noheal", "restrict"};
+static const char* kName[ST_COUNT] = {"transform", "bind", "paralyze", "timestop", "curse", "bless", "erosion", "sonic", "devilwings", "angelwings", "charge", "slow", "noheal", "restrict", "painless"};
 const char* StatusName(int t) { return t >= 0 && t < ST_COUNT ? kName[t] : "?"; }
 
 // time factor each status imposes (-1: none); the lowest wins, sonic only applies if nothing slows
@@ -33,6 +33,7 @@ static double TimeOf(int t, double power = 1) {
 }
 void StatusApply(int type, void* target, void* src, int frames, double power) {
     if (!target || frames <= 0) return;
+    if ((type == ST_BIND || type == ST_SLOW) && StatusHas(target, ST_PAINLESS)) return;   // Pain Suppression: immune to slow and bind
     if (type == ST_TIMESTOP && src && src == PlayerInst() && target != src) { extern double KitTimeStopMul(); extern int WpnTimeStopExtra(); frames = (int)(frames * KitTimeStopMul()) + WpnTimeStopExtra(); }
     int tid = InstId(target);
     for (int i = 0; i < s_n; i++)
@@ -107,7 +108,7 @@ void StatusTick() {
         if (age % 60 == 0) {
             if (s.type == ST_CURSE && src) DealDamage(src, t, s.power, 0);
             if (s.type == ST_BIND && src && s.power > 0 && age > 0) DealDamage(src, t, s.power, 0);   // Magic Ribbon
-            if (s.type == ST_BLESS) DealHeal(src ? src : t, t, WorldReal(t, V_HEALTHMAX, 10) * s.power);
+            if (s.type == ST_BLESS || s.type == ST_PAINLESS) DealHeal(src ? src : t, t, WorldReal(t, V_HEALTHMAX, 10) * s.power);
             if (s.type == ST_TRANSFORM) {   // energy regeneration
                 RValue* e = InstVar(t, V_ENERGY); double em = WorldReal(t, V_ENERGYMAX, 0);
                 if (e && (e->kind & 0xFFFFFF) == VALUE_REAL && em > 0) e->real = e->real + em * s.power > em ? em : e->real + em * s.power;

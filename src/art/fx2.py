@@ -168,6 +168,50 @@ def film():          # 16x16 frame of film: dark strip, sprocket holes, pale pic
     return im
 
 
+def cutlass_fx():    # 24x24 gleaming aqua-silver cutlass pointing up-right (origin 12, 12)
+    w = h = 24; x, y = _grid(w, h)
+    rgb = np.zeros((h * SS, w * SS, 3)); a = np.zeros((h * SS, w * SS))
+    blade = _poly_in(x, y, [(7.5, 15.5), (9.2, 17.2), (19.5, 6.8), (22.2, 2.0), (17.2, 4.6)])
+    edge = _seg_d(x, y, 8.8, 16.8, 21.8, 2.4) < 0.75
+    guard = (_seg_d(x, y, 5.5, 13.5, 10.8, 18.8) < 0.9) | ((np.abs(np.hypot(x - 7.2, y - 16.8) - 2.6) < 0.7) & ((x - 7.2) + (y - 16.8) > -0.5))
+    grip = _seg_d(x, y, 3.5, 20.5, 7.6, 16.4) < 0.95
+    rgb[grip] = (46, 92, 168); a[grip] = 1
+    rgb[guard] = (242, 198, 92); a[guard] = 1
+    rgb[blade] = (130, 218, 255); a[blade] = 1
+    rgb[blade & edge] = (248, 252, 255)
+    rgb = rgb.reshape(h, SS, w, SS, 3).mean(axis=(1, 3)); a = _down(a, w, h)
+    return _img(rgb, a)
+
+
+def wheel_fx():      # 32x32 Oktavia's dark-gold & crimson 8-spoked Wheel of Fate (origin 16, 16)
+    w = h = 32; x, y = _grid(w, h)
+    rgb = np.zeros((h * SS, w * SS, 3)); a = np.zeros((h * SS, w * SS))
+    dx, dy = x - 16, y - 16
+    r = np.hypot(dx, dy); ang = np.arctan2(dy, dx)
+    rim = (r >= 10.8) & (r <= 14.0)
+    teeth = (r > 13.8) & (r <= 15.4) & (np.cos(ang * 12) > 0.35)
+    hub = r <= 3.8
+    spokes = np.zeros(x.shape, bool)
+    for k in range(8):
+        ka = k * math.pi / 4
+        spokes |= (_seg_d(x, y, 16, 16, 16 + math.cos(ka) * 12.5, 16 + math.sin(ka) * 12.5) < 0.85)
+    rgb[spokes] = (176, 122, 48); a[spokes] = 1
+    rgb[rim] = (224, 166, 64); a[rim] = 1
+    inner_rim = (r >= 11.4) & (r <= 12.6)
+    rgb[inner_rim] = (186, 38, 66)
+    rgb[teeth] = (250, 214, 118); a[teeth] = 1
+    rgb[hub] = (210, 46, 74); a[hub] = 1
+    rgb[r <= 1.8] = (255, 232, 160)
+    rgb = rgb.reshape(h, SS, w, SS, 3).mean(axis=(1, 3)); a = _down(a, w, h)
+    return _img(rgb, a)
+
+
+SAYAKA_FX_SPRITES = [
+    ("mgfx_cutlass", (12, 12), cutlass_fx),
+    ("mgfx_wheel", (16, 16), wheel_fx),
+]
+
+
 FX2_ADD = [   # (name, (w, h) origin, fn) drawn additively, white
     ("mgfx_glow", (16, 16), glow), ("mgfx_beam", (8, 8), beam), ("mgfx_beamcore", (8, 8), beamcore),
     ("mgfx_shockring", (32, 32), shockring), ("mgfx_arrow", (24, 8), arrow), ("mgfx_muzzle", (2, 8), muzzle),

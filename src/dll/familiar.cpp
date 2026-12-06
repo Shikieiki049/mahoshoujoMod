@@ -27,11 +27,11 @@ extern int NanohaSprite(const char* name);
 extern void DrawSpriteExt(void* self, int spr, int sub, double x, double y, double xs, double ys, double rot, int col, double alpha);
 extern bool DrawSpriteAvailable();
 enum { V_HEALTH = 861, V_HEALTHMAX = 862, V_TEAM = 1580, V_OWNER = 1180, V_LEVEL = 1016, V_INT = 944, V_ENG = 710 };
-enum { K_KYUBEY, K_YUUNO, K_ARF, K_CHOIR, K_CLARA, K_COUNT };
-static const char* kSpr[K_COUNT] = {"mgfam_kyubey", "mgfam_yuuno", "mgfam_arf", "mgfam_choir", "mgfam_clara"};
-static const char* kMake[K_COUNT] = {"gml_Script_CreateRat", "gml_Script_CreateFairy", "gml_Script_CreateCrab", "gml_Script_CreateWisp", "gml_Script_CreateSlimling"};
-static const char* kName[K_COUNT] = {"Kyubey", "Yuuno", "Arf", "Choir", "Clara"};
-static const double kHpMul[K_COUNT] = {0.6, 0.9, 2.0, 0.8, 1.0};
+enum { K_KYUBEY, K_YUUNO, K_ARF, K_CHOIR, K_CLARA, K_ORCHESTRA, K_COUNT };
+static const char* kSpr[K_COUNT] = {"mgfam_kyubey", "mgfam_yuuno", "mgfam_arf", "mgfam_choir", "mgfam_clara", "mgfam_orchestra"};
+static const char* kMake[K_COUNT] = {"gml_Script_CreateRat", "gml_Script_CreateFairy", "gml_Script_CreateCrab", "gml_Script_CreateWisp", "gml_Script_CreateSlimling", "gml_Script_CreateWisp"};
+static const char* kName[K_COUNT] = {"Kyubey", "Yuuno", "Arf", "Choir", "Clara", "Orchestra"};
+static const double kHpMul[K_COUNT] = {0.6, 0.9, 2.0, 0.8, 1.0, 1.15};
 
 struct Fam { int id; int kind; bool strong; float lx, ly; int facing, moving; double lastHp, maxHp, baseHp; };
 static Fam s_fam[16]; static int s_n;
@@ -41,10 +41,14 @@ static unsigned s_tick;
 static int KindFor(int ability) {
     // the classes the player owns decide the kind: advanced classes first, then branches
     int kg = ModClassId(2), hl = ModClassId(3), dh = ModClassId(1), na = ModClassId(4), md = ModClassId(5), hm = ModClassId(6), ft = ModClassId(7);
+    int syk = ModClassId(10), okv = ModClassId(11), env = ModClassId(12);
     if (ability == 325 || ability == 330) return K_CLARA;
     if (ability == 328) return K_CHOIR;
+    if (ability == 384) return K_ORCHESTRA;
+    if ((okv > 0 && PlayerOwnsClass(okv)) || (env > 0 && PlayerOwnsClass(env))) return K_ORCHESTRA;
     if (kg > 0 && PlayerOwnsClass(kg)) return K_CHOIR;
     if ((hl > 0 && PlayerOwnsClass(hl)) || (dh > 0 && PlayerOwnsClass(dh))) return K_CLARA;
+    if (syk > 0 && PlayerOwnsClass(syk)) return K_ORCHESTRA;
     if (na > 0 && PlayerOwnsClass(na)) return K_YUUNO;
     if (ft > 0 && PlayerOwnsClass(ft)) return K_ARF;
     if (md > 0 && PlayerOwnsClass(md)) return K_CHOIR;
@@ -119,6 +123,11 @@ void FamiliarTick() {
         f.lx = x; f.ly = y;
         // Yuuno: Healing Wind, 5% of the owner's health every 5 s
         if (f.kind == K_YUUNO && p && s_tick % 300 == (unsigned)(f.id % 300)) DealHeal(in, p, WorldReal(p, V_HEALTHMAX, 0) * 0.05);
+        // Orchestra: floating musical notes around the accompanist
+        if (f.kind == K_ORCHESTRA && s_tick % 36 == (unsigned)(f.id % 36)) {
+            extern void FxPart(int, float, float, float, float, int, float, int, int, float);
+            FxPart(4, x, y - 14, 0, -0.35f, 28, 0.85f, (s_tick / 36) & 1 ? 0x46D7FF : 0xFFE664, 0, 0);
+        }
         s_fam[j++] = f;
     }
     s_n = j;
@@ -139,12 +148,14 @@ double FamiliarDamageMul(int attackerId, void* target) {
             if (target && src) {
                 if (s_fam[i].kind == K_ARF && rand() % 4 == 0) StatusApply(ST_PARALYZE, target, src, 30, 0);
                 if (s_fam[i].kind == K_CLARA) StatusApply(ST_TIMESTOP, target, src, 20, 0);
+                if (s_fam[i].kind == K_ORCHESTRA) StatusApply(ST_SLOW, target, src, 90, 0.75);
             }
         }
-        // the choir weakens enemies around it
-        if (s_fam[i].kind == K_CHOIR && target && IsEnemy(target)) {
+        // the choir / orchestra weakens enemies around it
+        if ((s_fam[i].kind == K_CHOIR || s_fam[i].kind == K_ORCHESTRA) && target && IsEnemy(target)) {
             void* c = WorldInst(s_fam[i].id);
-            if (c) { float dx = PosX(c) - PosX(target), dy = PosY(c) - PosY(target); if (dx * dx + dy * dy < 48.f * 48.f) m *= 1.1; }
+            float rad = s_fam[i].kind == K_ORCHESTRA ? 64.f : 48.f;
+            if (c) { float dx = PosX(c) - PosX(target), dy = PosY(c) - PosY(target); if (dx * dx + dy * dy < rad * rad) m *= s_fam[i].kind == K_ORCHESTRA ? 1.08 : 1.1; }
         }
     }
     return m;

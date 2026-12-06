@@ -172,6 +172,29 @@ def clara(frame):
     return _outline(im)
 
 
+# ---------------------------------------------------------------- Orchestra familiar (Holger / Klarissa): shadowy tailcoat violinist + gold note
+def orchestra(frame):
+    big = _new(); d = ImageDraw.Draw(big)
+    bob = 0.6 if frame in (1, 3) else 0
+    sway = (0.9 if frame == 2 else -0.9) if frame >= 2 else 0
+    coat, sea, gold, red = (26, 30, 52, 255), (56, 98, 152, 255), (242, 198, 92, 255), (210, 48, 76, 255)
+    _p(d, [(8.5, 7 + bob), (3.5 + sway, 16.2), (9.0, 14.5 + bob), (13.5 + sway, 16.2)], coat)   # swallowtail coat
+    _r(d, 7.0, 5.5 + bob, 10.6, 10.5 + bob, sea)                                                 # vest
+    _e(d, 6.2, 1.5 + bob, 11.4, 6.5 + bob, coat)                                                 # shadowy head
+    _p(d, [(5.0, 2.2 + bob), (12.6, 2.2 + bob), (11.0, 0.6 + bob), (6.6, 0.6 + bob)], coat)      # conductor cap
+    _p(d, [(10.2, 6.5 + bob), (15.6, 4.2 + bob - sway * 0.5), (15.8, 5.2 + bob)], gold)          # golden bow / baton
+    im = _down(big)
+    _px(im, 10, int(4 + bob), red[:3])                                                           # glowing crimson eye
+    _px(im, 9, int(7 + bob), gold[:3]); _px(im, 9, int(9 + bob), gold[:3])                       # brass buttons
+    ny = int(2 + (1 if frame % 2 else 0))
+    _px(im, 15, ny + 1, (120, 224, 255)); _px(im, 16, ny + 1, (120, 224, 255))                   # floating aqua note
+    _px(im, 16, ny, (120, 224, 255)); _px(im, 16, ny - 1 if ny > 0 else 0, gold[:3])
+    return _outline(im)
+
+
+SAYAKA_FAMILIAR_SPRITES = [("mgfam_orchestra", [(lambda k=k: orchestra(k)) for k in range(4)])]
+
+
 FAMILIARS = [("mgfam_kyubey", kyubey), ("mgfam_yuuno", yuuno), ("mgfam_arf", arf), ("mgfam_choir", choir), ("mgfam_clara", clara)]
 # (name, frame functions) for gen_art.py
 FAMILIAR_SPRITES = [(n, [(lambda f=f, k=k: f(k)) for k in range(4)]) for n, f in FAMILIARS]

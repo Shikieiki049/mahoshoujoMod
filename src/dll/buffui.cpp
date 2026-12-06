@@ -37,9 +37,10 @@ static const BuffDef kBuffs[ST_COUNT] = {
     {"slow", "Slowed", "Time flows slower around you.", 47, true},
     {"noheal", "No Healing", "Cannot be healed.", 62, true},
     {"restrict", "Restricted", "Bound by Restrict Lock: Divine Buster +25%.", 43, true},
+    {"painless", "Pain Suppression", "Damage +25%, DEF +3, SPD +3, regenerates 4% health/s, immune to slow and bind.", 80, false},
 };
 // cooldowns of the longer mod spells are shown as buffs too (rows after the statuses): "Cooldown: <spell>"
-static const int kCd[] = {196, 303, 308, 309, 311, 314, 316, 319, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 336, 339, 313, 346, 349, 352, 355, 364, 367, 370, 373, 376, 379};
+static const int kCd[] = {196, 303, 308, 309, 311, 314, 316, 319, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 336, 339, 313, 346, 349, 352, 355, 364, 367, 370, 373, 376, 379, 381, 382, 383, 384, 385, 387, 388, 391, 394, 397};
 // lasting states of the soul gem (magic.cpp), shown with a full sweep while they hold
 static const BuffDef kGem[] = {
     {"clouded", "Clouded Soul Gem", "Corruption 60%+: spell power -10%.#Kill enemies to purify the gem.", 1, true},
@@ -55,6 +56,7 @@ static const TogDef kTog[] = {
     {338, "tog_on", "On"}, {341, "tog_on", "On"},
     {344, "tog_on", "On"}, {347, "tog_on", "On"}, {350, "tog_on", "On"}, {353, "tog_on", "On"}, {356, "tog_on", "On"}, {359, "tog_on", "On"},
     {362, "tog_on", "On"}, {365, "tog_on", "On"}, {368, "tog_on", "On"}, {371, "tog_on", "On"}, {374, "tog_on", "On"}, {377, "tog_on", "On"},
+    {389, "tog_on", "On"}, {392, "tog_on", "On"}, {395, "tog_on", "On"},
 };
 enum { N_TOG_ADV = 7 };
 enum { N_CD = sizeof kCd / sizeof *kCd, N_GEM = sizeof kGem / sizeof *kGem, N_TOG = sizeof kTog / sizeof *kTog,

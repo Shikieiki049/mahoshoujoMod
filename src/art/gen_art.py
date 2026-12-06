@@ -11,11 +11,11 @@ from its item ramps, outline from its most common dark tone (20,14,18)).
 import json, math, os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from circles import CIRCLE_SPRITES, PARTICLE_SPRITES
-from familiars import FAMILIAR_SPRITES
-from fx2 import FX2_SPRITES
-from girls import GIRL_SPRITES
-from weapons import WEAPON_SPRITES
+from circles import CIRCLE_SPRITES, PARTICLE_SPRITES, ring_sayaka, inner_sayaka
+from familiars import FAMILIAR_SPRITES, SAYAKA_FAMILIAR_SPRITES
+from fx2 import FX2_SPRITES, SAYAKA_FX_SPRITES
+from girls import GIRL_SPRITES, SAYAKA_GIRL_SPRITES
+from weapons import WEAPON_SPRITES, SAYAKA_WEAPON_SPRITES
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "build", "art")
@@ -584,7 +584,7 @@ MG_ABILITIES = [  # (frame fn, ramp): frame n == ability id 303 + n; frame 30 = 
     (a_hl_legion, "lily"), (a_hl_rail, "lily"), (a_hl_cage, "lily"),
     (a_witch_labyrinth, "grief"), (a_witch_body, "grief"), (a_witch_lord, "grief"),   # 333-335: witch race passives
     (a_starlight, "star"),
-] + [(a_starlight, "star")] * 44   # v4: frames 34..39 = abilities 336..341 (only the count is used: art from icons_v4)
+] + [(a_starlight, "star")] * 62   # v4+: frames 34..95 = abilities 336..397 (only the count is used: art from icons_v4)
 import icons_v4 as _v4
 _V4_16 = _v4.icon_frames(16); _V4_8 = _v4.icon_frames(8)
 assert len(_V4_16) == len(MG_ABILITIES)
@@ -691,7 +691,8 @@ def ri_witch():         # race icon: witch with hat and cape
     return _sil(f)
 
 from class_icons_v4 import (ci_magicalgirl, ci_madoka, ci_homura, ci_fate, ci_witch, ci_halfwitch,
-    ci_ultmadoka, ci_devilhomura, ci_kriemhild, ci_homulilly, ri_witch, ri_girl)   # v4 overrides
+    ci_ultmadoka, ci_devilhomura, ci_kriemhild, ci_homulilly, ri_witch, ri_girl,
+    ci_sayaka, ci_envoysayaka, ci_oktavia)   # v4+ overrides
 SPRITES = [
     # name, origin, frames, template (copy flags from)
     ("Incantation_EnergyMissile_0", (8, 8), [proj_shooter], "energy_missile_spr"),
@@ -721,6 +722,18 @@ SPRITES += [(n, o, [f], "energy_missile_spr") for n, o, f in FX2_SPRITES]   # v4
 SPRITES += [(n, (8, 15), fns, "human_spr") for n, fns in GIRL_SPRITES]   # v5: girl race (src/art/girls.py)
 SPRITES += [("mg_race_girl", (0, 0), [ri_girl], "caster_icon_spr")]
 SPRITES += WEAPON_SPRITES   # v6: exclusive weapons (src/art/weapons.py)
+# ---- v7: Sayaka Miki, Oktavia & Envoy (append only: keep all earlier sprite indices unchanged) ----
+SPRITES += [
+    ("mg_icon_sayaka", (0, 0), [ci_sayaka], "caster_icon_spr"),
+    ("mg_icon_envoysayaka", (0, 0), [ci_envoysayaka], "caster_icon_spr"),
+    ("mg_icon_oktavia", (0, 0), [ci_oktavia], "caster_icon_spr"),
+    ("mgfx_ring_sayaka", (32, 32), [ring_sayaka], "energy_missile_spr"),
+    ("mgfx_inner_sayaka", (32, 32), [inner_sayaka], "energy_missile_spr"),
+]
+SPRITES += [(n, o, [f], "energy_missile_spr") for n, o, f in SAYAKA_FX_SPRITES]
+SPRITES += [(n, (9, 17), fns, "human_spr") for n, fns in SAYAKA_FAMILIAR_SPRITES]
+SPRITES += [(n, (8, 15), fns, "human_spr") for n, fns in SAYAKA_GIRL_SPRITES]
+SPRITES += SAYAKA_WEAPON_SPRITES
 
 def build():
     os.makedirs(os.path.join(OUT, "frames"), exist_ok=True)
@@ -729,8 +742,8 @@ def build():
         for i, fn in enumerate(fns):
             r = fn(); im = ramp_img(r, fn.ramp) if isinstance(fn, Ramped) else (r if isinstance(r, Image.Image) else to_img(r)); im.save(os.path.join(OUT, "frames", f"{name}_{i}.png"))
             frames.append((name, i, im))
-    # shelf pack into 256x256 page with 1px padding
-    PAGE = 512; page = Image.new("RGBA", (PAGE, PAGE), (0, 0, 0, 0)); x = y = 1; rowh = 0; rects = {}
+    # shelf pack into 1024x1024 page with 1px padding
+    PAGE = 1024; page = Image.new("RGBA", (PAGE, PAGE), (0, 0, 0, 0)); x = y = 1; rowh = 0; rects = {}
     for name, i, im in frames:
         if x + im.width + 1 > PAGE: x = 1; y += rowh + 1; rowh = 0
         assert y + im.height < PAGE, 'atlas page full'

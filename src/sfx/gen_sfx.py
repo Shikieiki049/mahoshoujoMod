@@ -547,6 +547,79 @@ def _():  # Zamber Breaker: a giant blade charging with lightning, then the roar
     crack = mix(crackle(d, 800) * env_exp(d, 0.3) * 0.6, thump(120, 40, 0.6, 0.15) * 0.8, whoosh(0.5, 4000, 500, 2) * env_exp(0.5, 0.15) * 0.6)
     return reverb(mix(charge, at(crack, 0.25)), 1.2, 0.35, 0.8)
 
+# ---- Sayaka Miki / Oktavia / Envoy (cutlass steel, water waves, cello/strings, concert-hall percussion)
+@snd('sayaka_slash')
+def _():  # crisp cutlass steel swish + bright water spray
+    d = 0.28
+    sw = whoosh(d, 5600, 1100, 3) * env_lin(d, [(0, 0), (0.03, 1.0), (d, 0)])
+    ring = metal(N(88), 0.24) * env_exp(0.24, 0.05) * 0.45
+    splash = bandpass(noise(0.22), 2600, 2.5) * env_exp(0.22, 0.05) * 0.35
+    return reverb(mix(sw * 0.8, ring, splash), 0.5, 0.2, 0.25)
+
+@snd('sayaka_rondo')
+def _():  # projecting orbiting cutlasses: ascending crystalline chimes + steel draw
+    notes = [N(m) for m in (74, 77, 81, 86, 89, 93)]
+    draw = mix(*[at(mix(metal(f, 0.35) * 0.3, chime(f, 0.5) * 0.45), k * 0.055) for k, f in enumerate(notes)])
+    wave = whoosh(0.5, 900, 4200, 3) * env_lin(0.5, [(0, 0), (0.15, 0.5), (0.5, 0)])
+    return reverb(mix(draw, wave), 1.0, 0.35, 0.6)
+
+@snd('sayaka_pain')
+def _():  # Pain Suppression: deep heartbeat thump + cold crystalline resolve chord
+    d = 1.4
+    hb = mix(thump(95, 36, 0.22, 0.08) * 1.1, at(thump(85, 32, 0.28, 0.1) * 0.9, 0.16))
+    chord = choir([N(m) for m in (57, 62, 65, 69)], d) * env_adsr(d, 0.12, 0.3, 0.65, 0.6) * 0.9
+    shatter = mix(metal(N(92), 0.6) * 0.35, sparkle(0.9, 18, 2200, 6500) * 0.35)
+    return reverb(mix(hb, at(chord, 0.08), at(shatter, 0.14)), 1.3, 0.35, 0.8)
+
+@snd('sayaka_tempo')
+def _():  # Aqua Tempo toggle: flowing water swirl + bright D-minor/major arpeggio
+    swirl = whoosh(0.6, 500, 3400, 2.5) * env_lin(0.6, [(0, 0), (0.2, 0.7), (0.6, 0)])
+    arp = gliss([N(m) for m in (69, 74, 78, 81, 86)], 0.05, 0.6, chime) * 0.5
+    return reverb(mix(swirl, arp, sparkle(0.6, 12, 1800, 5000) * 0.25), 0.9, 0.3, 0.5)
+
+@snd('sayaka_aria')
+def _():  # Cycle Aria / Mermaid Concerto: lyrical harp + soaring soprano strings
+    d = 1.3
+    str_pad = choir([N(m) for m in (62, 69, 74, 78, 81)], d) * env_adsr(d, 0.2, 0.3, 0.65, 0.7) * 1.2
+    harp = gliss([N(m) for m in (74, 78, 81, 86, 90, 93)], 0.05, 0.9, pluck) * 0.4
+    return reverb(mix(str_pad, harp, bell(N(86), 1.1) * 0.35), 1.5, 0.4, 1.0)
+
+@snd('sayaka_symphony')
+def _():  # Sword Saint Symphony (ultimate): orchestral swell + rapid radiant blade chimes
+    d = 2.0
+    swell = choir([N(m) for m in (50, 57, 62, 66, 69, 74)], d) * env_adsr(d, 0.25, 0.35, 0.7, 0.9) * 1.5
+    blades = mix(*[at(mix(whoosh(0.18, 5200, 1400, 3) * 0.45, chime(N(74 + (k % 6) * 2), 0.35) * 0.35), 0.18 + k * 0.09) for k in range(12)])
+    return reverb(mix(thump(110, 36, 0.5, 0.16) * 1.1, swell, blades), 1.6, 0.4, 1.2)
+
+@snd('oktavia_wheel')
+def _():  # Wheel of Fate: heavy iron gear rumble + dark cello grind
+    d = 0.55
+    grind = lp2(drive(saw(sweep(N(38), N(34), d), d) + saw(sweep(N(45), N(41), d), d) * 0.7, 2.5), 1400) * env_adsr(d, 0.03, 0.12, 0.7, 0.2) * 0.55
+    clank = mix(metal(N(50), 0.35) * 0.5, thump(95, 32, 0.35, 0.12) * 0.9)
+    return reverb(mix(grind, clank, whoosh(d, 1600, 350, 2) * 0.4), 0.9, 0.3, 0.5)
+
+@snd('oktavia_hall')
+def _():  # Concert Hall / Orchestra: brooding minor cello chord + timpani roll
+    d = 1.5
+    cello = lp2(mix(*[saw(N(m), d) + saw(N(m) * 1.006, d) * 0.8 for m in (38, 45, 50, 53)]), 1100) * env_adsr(d, 0.25, 0.3, 0.7, 0.7) * 0.45
+    timp = mix(thump(115, 52, 0.5, 0.18) * 1.0, at(thump(105, 48, 0.5, 0.18) * 0.8, 0.22))
+    return reverb(mix(cello, timp, bell(N(62), 1.3, 0.7) * 0.35), 1.6, 0.45, 1.2)
+
+@snd('oktavia_cleave')
+def _():  # Lovestruck Cleave: massive heavy knight sword sweep + tragic bell
+    d = 0.75
+    sw = whoosh(0.45, 3600, 320, 2.5) * env_lin(0.45, [(0, 0), (0.08, 1.0), (0.45, 0)])
+    impact = mix(thump(120, 32, 0.55, 0.16) * 1.2, metal(N(48), 0.6) * 0.55, bell(N(50), 0.9, 0.8) * 0.45)
+    return reverb(mix(sw, at(impact, 0.08)), 1.3, 0.35, 0.9)
+
+@snd('oktavia_finale')
+def _():  # Finale: Rhapsody Maelstrom (ultimate): storm surf, dark orchestra brass/cello & crashing wheels
+    d = 2.6
+    cello = lp2(mix(*[saw(N(m), d) + saw(N(m) * 1.008, d) * 0.7 for m in (38, 41, 45, 50, 53, 57)]), 1600) * env_adsr(d, 0.2, 0.4, 0.75, 1.1) * 0.55
+    surf = svf_band(noise(d), sweep(300, 2600, d), 1.8) * env_adsr(d, 0.3, 0.3, 0.65, 1.0) * 0.6
+    boom = mix(thump(100, 26, 0.9, 0.3) * 1.3, at(metal(N(45), 1.2) * 0.6, 0.2), at(bell(N(50), 1.8, 0.7) * 0.5, 0.25))
+    return reverb(mix(cello, surf, boom), 1.8, 0.45, 1.5)
+
 
 def write(path, x):
     x = np.clip(x, -1, 1)

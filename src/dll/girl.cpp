@@ -19,15 +19,15 @@ void FxSparks(float x, float y, int n, float speed, int dur, int col, int delay,
 void FxRing(float x, float y, float r0, float r1, int dur, int col, int delay);
 void FxGlow(float x, float y, float radius, int dur, int col, int delay);
 
-enum { V_SPRITE = 1496, V_RACESPRITE = 587, LOOKS = 5 };
-static const char* kSprite[LOOKS] = {"girl_spr", "girl_madoka_spr", "girl_nanoha_spr", "girl_homura_spr", "girl_fate_spr"};
-static const int kOwners[LOOKS][4] = {{0}, {113, 115, 117, 0}, {112, 114, 0, 0}, {108, 116, 118, 0}, {109, 119, 0, 0}};
-static const int kColour[LOOKS] = {0xE6E6F0, 0xB48CF0, 0xF0B48C, 0xE070A0, 0x60DCFF};   // BGR: white, pink, blue, violet, gold
+enum { V_SPRITE = 1496, V_RACESPRITE = 587, LOOKS = 6 };
+static const char* kSprite[LOOKS] = {"girl_spr", "girl_madoka_spr", "girl_nanoha_spr", "girl_homura_spr", "girl_fate_spr", "girl_sayaka_spr"};
+static const int kOwners[LOOKS][4] = {{0}, {113, 115, 117, 0}, {112, 114, 0, 0}, {108, 116, 118, 0}, {109, 119, 0, 0}, {132, 133, 134, 0}};
+static const int kColour[LOOKS] = {0xE6E6F0, 0xB48CF0, 0xF0B48C, 0xE070A0, 0x60DCFF, 0xFFE664};   // BGR: white, pink, blue, violet, gold, aqua
 static int s_look = -1;   // -1: the character's own body (a Girl-race character's own body is the plain girl, look 0)
 static bool s_gear;   // Show Equipment: draw worn armour over the outfit
 static void* s_player; static int s_playerId; static int s_race = -1;   // the player character (any race / class), set every step
 
-static int SprOf(int look) { static int ids[LOOKS] = {-2, -2, -2, -2, -2}; if (ids[look] == -2) ids[look] = ModSprite(kSprite[look]); return ids[look]; }
+static int SprOf(int look) { static int ids[LOOKS] = {-2, -2, -2, -2, -2, -2}; if (ids[look] == -2) ids[look] = ModSprite(kSprite[look]); return ids[look]; }
 static bool Owns(void* p, int cls) {   // the player's Class array (slot 485): rows start with the class id
     RValue* v = p ? InstVar(p, 485) : nullptr;
     if (!v || (v->kind & 0xFFFFFF) != VALUE_ARRAY || !v->arr) return false;

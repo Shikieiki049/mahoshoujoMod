@@ -28,6 +28,8 @@ RAMPS = {   # 5 colours, dark -> bright
     "blood":  [(60, 6, 12), (120, 14, 26), (196, 30, 44), (244, 84, 92), (255, 190, 190)],
     "bone":   [(96, 88, 92), (150, 142, 146), (204, 198, 200), (236, 232, 232), (255, 255, 255)],
     "night":  [(10, 8, 16), (20, 16, 30), (30, 24, 44), (44, 36, 62), (60, 50, 84)],
+    "aqua":   [(14, 48, 86), (26, 98, 166), (56, 172, 232), (146, 228, 255), (240, 252, 255)],
+    "mermaid":[(24, 14, 38), (52, 26, 78), (112, 34, 96), (206, 76, 108), (255, 196, 140)],
 }
 
 
@@ -700,6 +702,124 @@ def i_so_breaker():   # Zamber Breaker: a giant lightning greatsword
     return [*plate_disc(), (blade, "volt"), (line(3.6, 13.8, 13, 3.1, 0.4, 1.0), "bone"),
             (line(1.6, 11.6, 5.8, 15.6, 0.9, 0.7), "steel"), (bolt([(9, 9), (11.6, 11), (10.4, 11.6), (13.6, 14.6)], 0.5, 1.0), "bone")]
 
+
+# ---- Sayaka (380..382), Oktavia (383..385), Envoy Sayaka (386..388) + Row-2 Kits (389..397) ----
+def i_syk_presto():   # Presto Slash: three rapid diagonal aqua sword arcs
+    return [*plate_disc(),
+            (line(2.2, 11.4, 10.6, 2.4, 1.0, 0.7), "aqua"),
+            (line(3.8, 13.6, 13.4, 3.6, 1.3, 0.9), "aqua"),
+            (line(6.4, 14.2, 14.2, 6.4, 1.0, 0.75), "sky"),
+            (line(4.4, 13.0, 13.2, 4.0, 0.45, 1.0), "bone"),
+            (star(13.0, 3.6, 2.8, 1.0), "bone")]
+
+def i_syk_rondo():    # Sword Rondo: ring of 6 orbiting cutlasses around a glowing core
+    blades = []
+    for k in range(6):
+        a = k * math.pi / 3
+        x0, y0 = 8 + math.cos(a) * 3.0, 8 + math.sin(a) * 3.0
+        x1, y1 = 8 + math.cos(a + 0.35) * 6.8, 8 + math.sin(a + 0.35) * 6.8
+        blades.append((line(x0, y0, x1, y1, 0.85, 0.9, taper=True), "aqua" if k % 2 == 0 else "sky"))
+    return [(ring(8, 8, 4.8, 0.6, 0.6), "sky"), *blades, (disc(8, 8, 2.0), "gold"), (star(8, 8, 2.4, 1.0), "bone")]
+
+def i_syk_pain():     # Pain Suppression: blue soul gem with bright healing cross and burst sparks
+    return [*plate_disc(),
+            (ellipse(8, 8.6, 4.2, 5.2), "aqua"),
+            (poly([(5.6, 3.2), (10.4, 3.2), (9.6, 4.8), (6.4, 4.8)], 0.9), "gold"),
+            (union(line(8, 5.6, 8, 11.6, 1.0, 1.0), line(5.2, 8.6, 10.8, 8.6, 1.0, 1.0)), "bone"),
+            (star(3.0, 4.0, 2.4, 1.0), "aqua"), (star(13.2, 12.6, 2.2, 1.0), "bone")]
+
+def i_okt_wheel():    # Wheel of Fate: dark-gold 8-spoked wheel with crimson hub
+    spokes = [line(8, 8, 8 + math.cos(k * math.pi / 4) * 6.2, 8 + math.sin(k * math.pi / 4) * 6.2, 0.65, 0.85) for k in range(8)]
+    return [(ring(8, 8, 6.2, 1.25, 0.95), "gold"), (ring(8, 8, 5.6, 0.55, 0.8), "blood"),
+            (union(*spokes), "gold"), (disc(8, 8, 2.4), "blood"), (disc(8, 8, 1.1), "bone")]
+
+def i_okt_orch():     # Orchestra: golden baton and floating musical notes on dark stage
+    n1 = union(ellipse(5.0, 11.6, 1.8, 1.3), line(6.4, 11.4, 6.4, 4.6, 0.8, 0.9))
+    n2 = union(ellipse(10.8, 10.2, 1.8, 1.3), line(12.2, 10.0, 12.2, 3.4, 0.8, 0.9))
+    beam = line(6.4, 4.6, 12.2, 3.4, 1.0, 0.95)
+    return [*plate_disc(), (union(n1, n2, beam), "gold"),
+            (line(2.2, 13.6, 13.8, 7.0, 0.65, 0.95), "mermaid"), (star(13.4, 7.0, 2.2, 1.0), "bone")]
+
+def i_okt_cleave():   # Lovestruck Cleave: heavy knight greatsword with crimson crescent arc
+    blade = poly([(2.8, 13.2), (11.6, 2.2), (14.2, 4.2), (5.2, 14.6)], 0.85, (0.04, -0.04))
+    return [*plate_disc(), (ring(8, 8, 6.4, 1.1, 0.85), "blood"), (blade, "mermaid"),
+            (line(3.8, 13.4, 12.8, 3.2, 0.45, 1.0), "gold"), (line(1.8, 11.4, 5.8, 15.0, 1.0, 0.9), "gold")]
+
+def i_env_cross():    # Tidal Cross: twin luminous X-crossed sacred blades
+    return [*plate_disc(),
+            (line(2.2, 2.4, 13.8, 13.6, 1.3, 0.9), "aqua"),
+            (line(13.8, 2.4, 2.2, 13.6, 1.3, 0.9), "gold"),
+            (line(2.6, 2.8, 13.4, 13.2, 0.45, 1.0), "bone"),
+            (line(13.4, 2.8, 2.6, 13.2, 0.45, 1.0), "bone"),
+            (star(8, 8, 3.4, 1.0), "bone")]
+
+def i_env_res():      # Mermaid Concerto: crowned knight silhouette with golden harmonic rings
+    return [(ring(8, 8, 6.8, 0.75, 0.75), "aqua"), (ring(8, 8, 4.8, 0.6, 0.85), "gold"),
+            (disc(8, 5.2, 2.1), "aqua"), (poly([(4.4, 14.2), (6.0, 7.4), (10.0, 7.4), (11.6, 14.2)], 0.85), "sky"),
+            (star5(8, 3.2, 2.0), "gold"), (star(8, 9.6, 2.2, 1.0), "bone")]
+
+def i_env_tide():     # Oceanic Redemption: swirling sacred ocean vortex around a pure gem
+    return [(ring(8, 8, 6.6, 1.0, 0.8), "aqua"), (ring(8, 8, 4.5, 0.85, 0.9), "sky"),
+            (ellipse(8, 8, 2.5, 3.4), "gold"), (disc(7.4, 7.2, 1.0), "bone"),
+            (star(3.2, 3.2, 2.4, 1.0), "bone"), (star(12.8, 12.8, 2.4, 1.0), "aqua")]
+
+def i_syk_tempo():    # Aqua Tempo (toggle): cutlass blade wrapped in water spiral + upward stat chevrons
+    return [*plate_diamond(),
+            (line(3.2, 13.4, 12.8, 3.0, 1.25, 0.9), "aqua"),
+            (line(3.8, 13.0, 12.6, 3.4, 0.4, 1.0), "bone"),
+            (line(2.2, 10.6, 5.6, 13.8, 0.9, 0.85), "gold"),
+            (union(line(10.0, 11.4, 12.0, 9.2, 0.8, 0.95), line(12.0, 9.2, 14.0, 11.4, 0.8, 0.95)), "gold"),
+            (union(line(10.0, 14.0, 12.0, 11.8, 0.8, 0.95), line(12.0, 11.8, 14.0, 14.0, 0.8, 0.95)), "aqua")]
+
+def i_syk_shell():    # Hollow Shell (passive): cracked silver breastplate glowing with aqua fire
+    return [*plate_disc(),
+            (poly([(3.4, 3.2), (12.6, 3.2), (12.0, 10.0), (8, 14.2), (4.0, 10.0)], 0.85, (0, -0.04)), "steel"),
+            (bolt([(8.0, 3.6), (6.6, 7.2), (9.4, 9.4), (7.6, 13.4)], 0.85, 1.0), "aqua"),
+            (disc(8, 7.8, 1.8), "aqua"), (star(8, 7.8, 2.2, 1.0), "bone")]
+
+def i_syk_tempest():  # Cutlass Tempest: five cutlasses raining down diagonally
+    sw = [line(1.6 + k * 2.8, 2.0 + (k % 2) * 1.4, 4.4 + k * 2.8, 11.4 + (k % 2) * 1.4, 0.75, 0.9, taper=True) for k in range(4)]
+    return [*plate_disc(), *[(s, "aqua" if i % 2 == 0 else "sky") for i, s in enumerate(sw)],
+            (ellipse(8, 13.6, 5.8, 1.3), "sky"), (line(3.2, 13.6, 12.8, 13.6, 0.45, 1.0), "bone")]
+
+def i_okt_hall():     # Concert Hall (toggle): crimson stage curtains and golden stave lines
+    staves = [line(2.0, 4.8 + k * 1.8, 14.0, 4.8 + k * 1.8, 0.45, 0.75) for k in range(4)]
+    return [*plate_disc(), (union(*staves), "gold"),
+            (poly([(1.4, 1.6), (5.2, 1.6), (3.8, 14.4), (1.4, 14.4)], 0.55), "blood"),
+            (poly([(14.6, 1.6), (10.8, 1.6), (12.2, 14.4), (14.6, 14.4)], 0.55), "blood"),
+            (ellipse(8.0, 9.2, 1.9, 1.4), "gold"), (line(9.5, 9.0, 9.5, 3.6, 0.75, 1.0), "bone")]
+
+def i_okt_armor():    # Rusted Knight Armor (passive): visored knight shield with gear teeth
+    return [*plate_disc(),
+            (poly([(3.0, 2.6), (13.0, 2.6), (12.8, 9.0), (8, 14.6), (3.2, 9.0)], 0.85, (0, -0.04)), "mermaid"),
+            (line(4.4, 6.2, 11.6, 6.2, 0.75, 0.95), "gold"),
+            (line(4.8, 8.6, 11.2, 8.6, 0.75, 0.95), "gold"),
+            (line(8.0, 3.4, 8.0, 12.8, 0.7, 0.9), "steel"),
+            (star(8, 6.2, 2.0, 1.0), "blood")]
+
+def i_okt_finale():   # Finale: Rhapsody Maelstrom (ultimate): swirling vortex + wheel + sword
+    return [(ring(8, 8, 6.8, 1.15, 0.85), "mermaid"), (ring(8, 8, 4.4, 0.9, 0.95), "blood"),
+            (line(2.4, 13.6, 13.6, 2.4, 1.2, 1.0), "gold"),
+            (line(2.4, 2.4, 13.6, 13.6, 0.9, 0.9), "aqua"),
+            (disc(8, 8, 2.4), "blood"), (star(8, 8, 3.4, 1.0), "bone")]
+
+def i_env_aria():     # Cycle Aria (toggle): golden melody ring with aqua wave crescent
+    return [(ring(8, 8, 6.4, 0.8, 0.9), "gold"), (ring(8, 8, 4.2, 0.65, 0.85), "aqua"),
+            (ellipse(7.2, 10.6, 2.0, 1.4), "aqua"), (line(8.8, 10.4, 8.8, 3.4, 0.85, 0.95), "gold"),
+            (line(8.8, 3.4, 12.2, 5.2, 0.85, 0.95), "gold"), (star(4.4, 4.8, 2.0, 1.0), "bone")]
+
+def i_env_clear():    # Clear Heartbeat (passive): luminous teardrop soul gem with pulse line
+    return [*plate_disc(),
+            (ellipse(8, 8.6, 4.0, 5.0), "aqua"),
+            (disc(7.0, 7.2, 1.2), "bone"),
+            (bolt([(2.0, 8.6), (5.2, 8.6), (6.8, 5.6), (9.2, 11.4), (10.8, 8.6), (14.0, 8.6)], 0.65, 1.0), "gold")]
+
+def i_env_symph():    # Sword Saint Symphony (ultimate): radiant fan of sacred swords around Law star
+    rays = [line(8, 12.5, 8 + math.cos(-math.pi * (0.15 + k * 0.14)) * 9.5, 12.5 + math.sin(-math.pi * (0.15 + k * 0.14)) * 10.5, 0.75, 0.95, taper=True) for k in range(6)]
+    return [(ring(8, 8, 6.8, 0.65, 0.75), "gold"),
+            *[(r, "aqua" if k % 2 == 0 else "gold") for k, r in enumerate(rays)],
+            (star5(8, 9.6, 3.4), "dawn"), (star(8, 9.6, 2.8, 1.0), "bone")]
+
 ICONS += [
     (i_n_axel, "pink"), (i_n_gather, "star"), (i_n_bind, "pink"),          # 42..44 = 344..346 Nanoha
     (i_m_pierce, "pink"), (i_m_prayer, "pink"), (i_m_barrier, "pink"),     # 345.. Madoka 347..349
@@ -713,6 +833,12 @@ ICONS += [
     (i_hl_march, "lily"), (i_hl_prison, "lily"), (i_hl_guillotine, "lily"),   # Homulilly 371..373
     (i_ex_field, "pink"), (i_ex_bits, "pink"), (i_ex_guard, "pink"),       # Exceed 374..376
     (i_so_flash, "volt"), (i_so_after, "volt"), (i_so_breaker, "volt"),    # Sonic 377..379
+    (i_syk_presto, "aqua"), (i_syk_rondo, "aqua"), (i_syk_pain, "aqua"),   # Sayaka 380..382
+    (i_okt_wheel, "mermaid"), (i_okt_orch, "mermaid"), (i_okt_cleave, "mermaid"),   # Oktavia 383..385
+    (i_env_cross, "aqua"), (i_env_res, "aqua"), (i_env_tide, "aqua"),      # Envoy Sayaka 386..388
+    (i_syk_tempo, "aqua"), (i_syk_shell, "aqua"), (i_syk_tempest, "aqua"), # Sayaka kit 389..391
+    (i_okt_hall, "mermaid"), (i_okt_armor, "mermaid"), (i_okt_finale, "mermaid"),   # Oktavia kit 392..394
+    (i_env_aria, "aqua"), (i_env_clear, "aqua"), (i_env_symph, "aqua"),    # Envoy kit 395..397
 ]
 
 

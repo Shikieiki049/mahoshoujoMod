@@ -9,7 +9,7 @@ void* PlayerInst();
 
 typedef void (__cdecl* BuiltinFn)(RValue* res, void* self, void* other, int argc, RValue* args);
 struct Builtin { const char* name; uintptr_t rva; unsigned char sig[6]; BuiltinFn fn; };
-enum { B_SCREEN_SAVE, B_TEXT_TC, B_GUI_W, B_GUI_H, B_HALIGN, B_VALIGN, B_RECT_C, B_ALPHA, B_EXISTS, B_SET_FONT, B_FONT_EXISTS, B_FONT_FONTNAME, B_FONT_SIZE, B_FONT_NAME, B_INST_CREATE, B_ASSET_INDEX, B_SPRITE_EXT, B_BLENDMODE, B_MOUSE_GX, B_MOUSE_GY, B_VMOUSE_X, B_VMOUSE_Y, B_MOUSE_PRESSED, B_KEY_PRESSED, B_KEY_CLEAR, B_MOUSE_CLEAR, B_KEY_CHECK, B_MOUSE_CHECK, B_COUNT };
+enum { B_SCREEN_SAVE, B_TEXT_TC, B_GUI_W, B_GUI_H, B_HALIGN, B_VALIGN, B_RECT_C, B_ALPHA, B_EXISTS, B_SET_FONT, B_FONT_EXISTS, B_FONT_FONTNAME, B_FONT_SIZE, B_FONT_NAME, B_INST_CREATE, B_INST_DESTROY, B_ASSET_INDEX, B_SPRITE_EXT, B_BLENDMODE, B_MOUSE_GX, B_MOUSE_GY, B_VMOUSE_X, B_VMOUSE_Y, B_MOUSE_PRESSED, B_KEY_PRESSED, B_KEY_CLEAR, B_MOUSE_CLEAR, B_KEY_CHECK, B_MOUSE_CHECK, B_COUNT };
 static Builtin s_b[B_COUNT] = {
     {"screen_save", 0xB59240, {0x83,0xec,0x18,0x8b,0x44,0x24}},
     {"draw_text_transformed_colour", 0xB5B510, {0x51,0x56,0x8b,0x74,0x24,0x1c}},
@@ -26,6 +26,7 @@ static Builtin s_b[B_COUNT] = {
     {"font_get_size", 0xC88D10, {0x8b,0x44,0x24,0x14,0x56,0x33}},
     {"font_get_name", 0xC88CA0, {0x8b,0x44,0x24,0x14,0x6a,0x00}},
     {"instance_create", 0xB54DD0, {0x56,0x8b,0x74,0x24,0x18,0x6a}},
+    {"instance_destroy", 0xB55050, {0x56,0x8b,0x74,0x24,0x14,0x83}},
     {"asset_get_index", 0xC8AA40, {0x8b,0x44,0x24,0x04,0x8b,0x4c}},
     {"draw_sprite_ext", 0xB5BAC0, {0x8b,0x54,0x24,0x08,0x83,0xec}},
     {"gpu_set_blendmode", 0xC67050, {0x83,0x7c,0x24,0x10,0x01,0x8b}},
@@ -200,6 +201,11 @@ int InstanceCreate(void* self, double x, double y, int obj) {
     RValue a[3] = {Num(x), Num(y), Num(obj)}, res = {};
     s_b[B_INST_CREATE].fn(&res, self, self, 3, a);
     return (res.kind & 0xFFFFFF) == VALUE_REAL ? (int)res.real : -1;
+}
+void InstanceDestroy(void* inst) {
+    if (!s_b[B_INST_DESTROY].fn || !inst) return;
+    RValue res = {};
+    s_b[B_INST_DESTROY].fn(&res, inst, inst, 0, nullptr);
 }
 
 bool DrawSpriteAvailable() { return s_b[B_SPRITE_EXT].fn && s_b[B_BLENDMODE].fn && s_b[B_ALPHA].fn; }

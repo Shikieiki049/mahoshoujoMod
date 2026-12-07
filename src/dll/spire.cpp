@@ -506,18 +506,42 @@ void SpireGui(void* camSelf) {
     double vx, vy, vw, vh; GuiVisibleRect(&vx, &vy, &vw, &vh);
     int font = HudFont(true); if (font >= 0) DrawSetFont(font);
     DrawAlign(1, 0);
-    char banner[160];
+    char stateTxt[96];
+    if (g_spire.phase == SP_ARENA_FIGHT) {
+        snprintf(stateTxt, sizeof stateTxt, "波次 %d/%d · 剩余 %d 敌", g_spire.waveCur + 1, g_spire.waveMax, SpireArenaAliveCount());
+    } else if (g_spire.phase == SP_ARENA_PREP) {
+        snprintf(stateTxt, sizeof stateTxt, "敌人即将来袭...");
+    } else if (g_spire.phase == SP_ARENA_CLEAR) {
+        snprintf(stateTxt, sizeof stateTxt, "已清空! 自由加点整理, 走北门或按 M 开图");
+    } else {
+        snprintf(stateTxt, sizeof stateTxt, "抉择中...");
+    }
+    char banner[192];
     snprintf(banner, sizeof banner, "无尽尖塔 第%d幕【%s】F%d/%d · %s  |  %s",
         g_spire.act, SpireBiomeName(g_spire.biome),
-        g_spire.map.curRow + 1, g_spire.map.rows, SpireNodeName(g_spire.curNodeType),
-        g_spire.phase == SP_ARENA_FIGHT ? "清怪解锁出口" :
-        g_spire.phase == SP_ARENA_CLEAR ? "已清空！走入北门或按 M 打开路线图" : "抉择中...");
-    DrawAlpha(0.80); DrawRect(vx + 152, vy + 6, vx + 716, vy + 30, 0x161218, false);
-    DrawAlpha(1.0);  DrawRect(vx + 152, vy + 6, vx + 716, vy + 30, 0x46D7FF, true);
-    DrawText(vx + 434, vy + 10, banner, 1.05, 0xFFFFFF, 1.0);
+        g_spire.map.curRow + 1, g_spire.map.rows, SpireNodeName(g_spire.curNodeType), stateTxt);
+    DrawAlpha(0.84); DrawRect(vx + 152, vy + 6, vx + 724, vy + 30, 0x161218, false);
+    DrawAlpha(1.0);  DrawRect(vx + 152, vy + 6, vx + 724, vy + 30, 0x46D7FF, true);
+    DrawText(vx + 438, vy + 10, banner, 1.0, 0xFFFFFF, 1.0);
     DrawAlign(0, 0);
 
+    // Quick clickable "Open Map (M)" button right under the banner while cleared & roaming
+    if (g_spire.phase == SP_ARENA_CLEAR && InputAvailable()) {
+        double mx = -1, my = -1; MouseGui(&mx, &my);
+        double bx0 = vx + 580, by0 = vy + 34, bx1 = vx + 724, by1 = vy + 58;
+        bool over = (mx >= bx0 && mx <= bx1 && my >= by0 && my <= by1);
+        DrawAlpha(0.92); DrawRect(bx0, by0, bx1, by1, over ? 0x3A3224 : 0x1E1A22, false);
+        DrawAlpha(1.0);  DrawRect(bx0, by0, bx1, by1, over ? 0xFFFFFF : 0x64FF8C, true);
+        DrawAlign(1, 1); DrawText((bx0 + bx1) * 0.5, (by0 + by1) * 0.5, "打开尖塔路线图 (M)", 0.95, over ? 0xFFFFFF : 0x64FF8C, 1.0);
+        DrawAlign(0, 0);
+        if (over && MousePressed(1)) {
+            MouseClear(1);
+            SpireFinishNode();
+        }
+    }
+
     SpireRelicHudDraw(camSelf);
+    if (g_spire.phase == SP_ARENA_FIGHT) SpireBossHudDraw(camSelf);
 
     // Phase-specific modal overlays
     switch (g_spire.phase) {

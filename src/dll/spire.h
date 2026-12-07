@@ -125,6 +125,8 @@ struct SpireElite {
     bool mirageDone;
     bool isBoss;
     bool isWitchBoss;
+    int bossArchetype;      // 0..7 distinct vanilla-based boss types
+    bool phase2Done;        // triggered at 50% HP
     double scaledMaxHp;
     double baseMaxHp;
     double dmgMul;
@@ -288,3 +290,8 @@ void SpireForgeOpen();
 void SpireForgeDraw(void* self);
 void SpireItemUpgradeInit();
 double SpireItemBonusMul(void* itemInst);
+double SpireGetCash();
+bool SpireSpendCash(double copper);
+void SpireAddCash(double copper);
+void SpireFormatCash(double copper, char* buf, int sz);
+void SpireBossHudDraw(void* self);

@@ -50,21 +50,103 @@ enum {
 static std::map<int, int> s_itemUpgrades;
 static std::vector<int> s_goodPrefixes;
 static std::vector<int> s_vanillaGearPool;
+struct CashDenom { int itemId; double worth; const char* name; };
+static std::vector<CashDenom> s_cashDenoms;
 
-static double GetCoins() {
+static void EnsureCashDenoms() {
+    if (!s_cashDenoms.empty()) return;
+    // Verified directly from gml_Script_IsCash & gml_Script_CashInInventory disassembly:
+    // Item 3 = x100, Item 2 = x10, Item 1 = x1 (all real vanilla inventory currency items!)
+    const int kIds[3] = {3, 2, 1};
+    const double kWorth[3] = {100.0, 10.0, 1.0};
+    for (int i = 0; i < 3; i++) {
+        const char* nm = GGetStr(G_ITEMS, 1, kIds[i]);
+        s_cashDenoms.push_back({kIds[i], kWorth[i], (nm && *nm) ? nm : "钱币"});
+    }
+    Log("SPIRE: vanilla cash denominations ready: %d(%s=100) %d(%s=10) %d(%s=1)",
+        s_cashDenoms[0].itemId, s_cashDenoms[0].name,
+        s_cashDenoms[1].itemId, s_cashDenoms[1].name,
+        s_cashDenoms[2].itemId, s_cashDenoms[2].name);
+}
+
+double SpireGetCash() {
+    void* p = PlayerInst(); if (!p) return 0;
+    static GmlScript cashFn = (GmlScript)FindScript("gml_Script_CashInInventory");
+    if (cashFn) {
+        RValue a = {}, r = {}; a.kind = VALUE_REAL; a.real = InstId(p);
+        RValue* aa[1] = {&a};
+        cashFn(p, p, &r, 1, aa);
+        double v = ((r.kind & 0xFFFFFF) == VALUE_REAL) ? r.real : 0;
+        FreeValue(&r);
+        return v;
+    }
     RValue* c = GlobalSlot(G_COINS);
     return (c && (c->kind & 0xFFFFFF) == VALUE_REAL) ? c->real : 0;
 }
-static bool SpendCoins(double cost) {
+
+bool SpireSpendCash(double cost) {
+    if (cost <= 0) return true;
+    void* p = PlayerInst(); if (!p) return false;
+    if (SpireGetCash() + 0.001 < cost) return false;
+    static GmlScript payFn = (GmlScript)FindScript("gml_Script_PayFromInventory");
+    if (payFn) {
+        RValue a[2] = {}, r = {};
+        a[0].kind = a[1].kind = VALUE_REAL;
+        a[0].real = InstId(p); a[1].real = cost;
+        RValue* aa[2] = {&a[0], &a[1]};
+        payFn(p, p, &r, 2, aa);
+        FreeValue(&r);
+        return true;
+    }
     RValue* c = GlobalSlot(G_COINS);
     if (!c || (c->kind & 0xFFFFFF) != VALUE_REAL || c->real < cost) return false;
     c->real -= cost;
     return true;
 }
-static void AddCoins(double amt) {
+
+void SpireAddCash(double amt) {
+    if (amt < 1.0) return;
+    void* p = PlayerInst(); if (!p) return;
+    EnsureCashDenoms();
+    static GmlScript add = (GmlScript)FindScript("gml_Script_AddItemIDToInventory");
+    if (add && !s_cashDenoms.empty()) {
+        int rem = (int)(amt + 0.5);
+        int pid = InstId(p);
+        for (auto& d : s_cashDenoms) {
+            int w = (int)(d.worth + 0.5);
+            if (w <= 0 || rem < w) continue;
+            int cnt = rem / w;
+            if (cnt > 0) {
+                RValue a[3] = {}, r = {};
+                for (int i = 0; i < 3; i++) a[i].kind = VALUE_REAL;
+                a[0].real = pid; a[1].real = d.itemId; a[2].real = cnt;
+                RValue* aa[3] = {&a[0], &a[1], &a[2]};
+                add(p, p, &r, 3, aa);
+                FreeValue(&r);
+                rem -= cnt * w;
+            }
+        }
+        return;
+    }
     RValue* c = GlobalSlot(G_COINS);
     if (c && (c->kind & 0xFFFFFF) == VALUE_REAL) c->real += amt;
 }
+
+void SpireFormatCash(double copper, char* buf, int sz) {
+    int c = (int)(copper + 0.5);
+    EnsureCashDenoms();
+    int d100 = c / 100, d10 = (c % 100) / 10, d1 = c % 10;
+    const char* n100 = s_cashDenoms.size() >= 1 ? s_cashDenoms[0].name : "大币";
+    const char* n10  = s_cashDenoms.size() >= 2 ? s_cashDenoms[1].name : "银币";
+    const char* n1   = s_cashDenoms.size() >= 3 ? s_cashDenoms[2].name : "铜币";
+    if (d100 > 0) snprintf(buf, sz, "%d%s %d%s %d%s (%d铜)", d100, n100, d10, n10, d1, n1, c);
+    else if (d10 > 0) snprintf(buf, sz, "%d%s %d%s (%d铜)", d10, n10, d1, n1, c);
+    else snprintf(buf, sz, "%d %s", c, n1);
+}
+
+static double GetCoins() { return SpireGetCash(); }
+static bool SpendCoins(double cost) { return SpireSpendCash(cost); }
+static void AddCoins(double amt) { SpireAddCash(amt); }
 
 static void GiveVanillaItem(void* p, int itemId) {
     static GmlScript add = (GmlScript)FindScript("gml_Script_AddItemIDToInventory");
@@ -98,7 +180,7 @@ static bool IsGearItem(int id, bool equipped) {
     if (id <= 0) return false;
     const char* nm = GGetStr(G_ITEMS, 1, id);
     const char* key = GGetStr(G_ITEMS, 0, id);
-    if (!nm || !*nm || !key || !strcmp(nm, "UninitialisedStringID")) return false;
+    if (!nm || !*nm || !key || strstr(nm, "Uninitialised") || strstr(key, "Uninitialised")) return false;
     // Always allow exclusive mod weapons (306..310) when owned/equipped
     if (strncmp(key, "DredMod_", 8) == 0) return true;
     // Exclude currency, gems, ores, keys, consumables, crafting mats
@@ -537,8 +619,9 @@ void SpireShopDraw(void* self) {
 
     int font = HudFont(true); if (font >= 0) DrawSetFont(font);
     DrawAlign(1, 0);
-    char hdr[128]; snprintf(hdr, sizeof hdr, "旅商与军械房  |  当前金币: %.0f  (房间内同时有原版旅商可买卖装备)", GetCoins());
-    DrawText(px0 + pw * 0.5, py0 + 16, hdr, 1.45, 0x46D7FF, 1.0);
+    char cashBuf[64]; SpireFormatCash(GetCoins(), cashBuf, sizeof cashBuf);
+    char hdr[160]; snprintf(hdr, sizeof hdr, "旅商与军械房  |  背包钱币: %s  (同步原版货币)", cashBuf);
+    DrawText(px0 + pw * 0.5, py0 + 16, hdr, 1.4, 0x46D7FF, 1.0);
 
     // Row 1: 4 Vanilla Equipment items
     DrawAlign(0, 0);
@@ -553,7 +636,7 @@ void SpireShopDraw(void* self) {
         DrawRect(x, y, x + w, y + h, bought ? 0x444444 : (over ? 0xFFFFFF : 0xFFE650), true);
         DrawAlign(1, 0);
         DrawText(x + w * 0.5, y + 16, nm, 1.15, bought ? 0x666666 : 0xFFFFFF, 1.0);
-        char pr[32]; snprintf(pr, sizeof pr, bought ? "已售罄" : "%d 金币", g_spire.shopGearCost[i]);
+        char pr[32]; snprintf(pr, sizeof pr, bought ? "已售罄" : "%d 铜币", g_spire.shopGearCost[i]);
         DrawText(x + w * 0.5, y + 66, pr, 1.15, bought ? 0x666666 : 0x46D7FF, 1.0);
         if (over && MousePressed(1) && p) {
             MouseClear(1);
@@ -578,7 +661,7 @@ void SpireShopDraw(void* self) {
         DrawAlign(1, 0);
         DrawText(x + w * 0.5, y + 12, SpireRelicName(rid), 1.2, bought ? 0x666666 : 0xFFFFFF, 1.0);
         DrawText(x + w * 0.5, y + 44, SpireRelicDesc(rid), 0.95, bought ? 0x555555 : 0xCCCCCC, 1.0);
-        char pr[32]; snprintf(pr, sizeof pr, bought ? "已购买" : "%d 金币", g_spire.shopRelicCost[i]);
+        char pr[32]; snprintf(pr, sizeof pr, bought ? "已购买" : "%d 铜币", g_spire.shopRelicCost[i]);
         DrawText(x + w * 0.5, y + 92, pr, 1.15, bought ? 0x666666 : 0x46D7FF, 1.0);
         if (over && MousePressed(1)) {
             MouseClear(1);
@@ -591,14 +674,14 @@ void SpireShopDraw(void* self) {
     }
 
     // Row 3: Services + Close
-    char rb[48]; snprintf(rb, sizeof rb, "刷新货架 (%d 金)", g_spire.shopRerollCost);
+    char rb[48]; snprintf(rb, sizeof rb, "刷新货架 (%d 铜)", g_spire.shopRerollCost);
     if (ButtonRect(px0 + 28, py0 + 392, 185, 42, rb, 0xFFE650, mx, my)) {
         if (SpendCoins(g_spire.shopRerollCost)) { g_spire.shopRerollCost += 15; RollShopStock(); }
     }
-    if (ButtonRect(px0 + 228, py0 + 392, 195, 42, "净化污浊+回血 (40金)", 0x64FF8C, mx, my) && p) {
+    if (ButtonRect(px0 + 228, py0 + 392, 195, 42, "净化污浊+回血 (40铜)", 0x64FF8C, mx, my) && p) {
         if (SpendCoins(40)) { MagicAddCorruptionPct(-100); DealHeal(p, p, WorldReal(p, V_HEALTHMAX, 100) * 0.4); }
     }
-    if (ButtonRect(px0 + 438, py0 + 392, 185, 42, "购买 +1 属性点 (55金)", 0x46D7FF, mx, my) && p) {
+    if (ButtonRect(px0 + 438, py0 + 392, 185, 42, "购买 +1 属性点 (55铜)", 0x46D7FF, mx, my) && p) {
         if (SpendCoins(55)) { RValue* a = InstVar(p, V_ATTRPTS); if (a && (a->kind & 0xFFFFFF) == VALUE_REAL) a->real += 1; }
     }
     if (ButtonRect(px0 + 648, py0 + 392, 184, 42, "关闭面板 (可找旅商)", 0xAAAAAA, mx, my)) {
@@ -635,9 +718,10 @@ void SpireForgeDraw(void* self) {
 
     int font = HudFont(true); if (font >= 0) DrawSetFont(font);
     DrawAlign(1, 0);
-    char hdr[160];
-    snprintf(hdr, sizeof hdr, "铁匠与附魔工坊  |  金币: %.0f  |  免费附魔/强化额度: %d", GetCoins(), g_spire.freeEnchants);
-    DrawText(px0 + pw * 0.5, py0 + 16, hdr, 1.45, 0xFFAA46, 1.0);
+    char cashBuf[64]; SpireFormatCash(GetCoins(), cashBuf, sizeof cashBuf);
+    char hdr[192];
+    snprintf(hdr, sizeof hdr, "铁匠与附魔工坊  |  背包钱币: %s  |  免费附魔额度: %d", cashBuf, g_spire.freeEnchants);
+    DrawText(px0 + pw * 0.5, py0 + 16, hdr, 1.4, 0xFFAA46, 1.0);
 
     std::vector<OwnedItem> items;
     ScanPlayerItems(p, items);
@@ -666,9 +750,9 @@ void SpireForgeDraw(void* self) {
         int enchCost = g_spire.freeEnchants > 0 ? 0 : 45;
         char b1[96], b2[96];
         snprintf(b1, sizeof b1, "强化 %s 至 +%d (+15%%威力) (%s)", it.name, it.upg + 1,
-            upgCost == 0 ? "免费!" : (std::to_string(upgCost) + "金").c_str());
+            upgCost == 0 ? "免费!" : (std::to_string(upgCost) + "铜").c_str());
         snprintf(b2, sizeof b2, "附魔 %s 注入优质前缀 (%s)", it.name,
-            enchCost == 0 ? "免费!" : "45金");
+            enchCost == 0 ? "免费!" : "45铜");
 
         if (ButtonRect(rx, py0 + 82, rw, 52, b1, 0x64FF8C, mx, my)) {
             bool ok = (upgCost == 0) ? (g_spire.freeEnchants--, true) : SpendCoins(upgCost);
@@ -691,12 +775,12 @@ void SpireForgeDraw(void* self) {
     DrawAlign(0, 0);
     DrawText(rx, py0 + 220, "定向锻造高阶原版装备：", 1.15, 0x46D7FF, 1.0);
     if (!g_spire.forgeCraftReady) {
-        if (ButtonRect(rx, py0 + 250, rw, 48, "花费 50 金锻造 3 件装备并任选 1 件", 0x46D7FF, mx, my)) {
+        if (ButtonRect(rx, py0 + 250, rw, 48, "花费 50 铜锻造 3 件装备并任选 1 件", 0x46D7FF, mx, my)) {
             if (SpendCoins(50) && !s_vanillaGearPool.empty()) {
                 for (int k = 0; k < 3; k++) g_spire.forgeCraftIds[k] = s_vanillaGearPool[rand() % s_vanillaGearPool.size()];
                 g_spire.forgeCraftReady = true;
                 SfxPlay("spire_enchant", 0.85, 0.95, 0.0);
-            } else snprintf(g_spire.eventResultText, sizeof g_spire.eventResultText, "金币不足 50！");
+            } else snprintf(g_spire.eventResultText, sizeof g_spire.eventResultText, "钱币不足 50 铜！");
         }
     } else {
         for (int k = 0; k < 3; k++) {

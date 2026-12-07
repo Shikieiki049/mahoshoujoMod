@@ -24,11 +24,20 @@ double WorldReal(void* inst, int slot, double def);
 void DealDamage(void* attacker, void* target, double amount, int type);
 void DealHeal(void* healer, void* target, double amount);
 int InstanceCreate(void* self, double x, double y, int objIndex);
+void InstanceDestroy(void* inst);
 static int MakeObj(double x, double y, int objIndex) { return InstanceCreate(PlayerInst(), x, y, objIndex); }
 int AssetIndex(const char* name);
 int NanohaSprite(const char* name);
 void DrawSpriteExt(void* self, int spr, int sub, double x, double y, double xs, double ys, double rot, int col, double alpha);
 bool DrawSpriteAvailable();
+void DrawAlpha(double a);
+void DrawAlign(int h, int v);
+void DrawRect(double x1, double y1, double x2, double y2, int col, bool outline);
+void DrawText(double x, double y, const char* s, double scale, int col, double alpha);
+void DrawSetFont(int id);
+int HudFont(bool cjk);
+void GuiVisibleRect(double* x0, double* y0, double* w, double* h);
+bool GmlDrawAvailable();
 void FxRing(float x, float y, float r0, float r1, int dur, int col, int delay);
 void FxGlow(float x, float y, float radius, int dur, int col, int delay);
 void FxBeam(float x0, float y0, float x1, float y1, float width, int dur, int col, int delay);
@@ -43,10 +52,12 @@ bool PlayerOwnsClass(int id);
 int NanohaClassId();
 
 enum {
-    G_COINS = 44, G_FLOOR = 65, G_FLOOR_DATA = 66, G_FLOOR_FLOODED = 67, G_FLOOR_SLIME = 68,
-    G_NEXTZONE = 126, G_WALL_DATA = 199, G_WALL_IDX = 200, G_WALL_VIS = 202,
+    G_CLASS_DATA = 35, G_COINS = 44, G_FLOOR = 65, G_FLOOR_DATA = 66, G_FLOOR_FLOODED = 67, G_FLOOR_SLIME = 68,
+    G_JOB_NAME = 80, G_NEXTZONE = 126, G_RACE_AMT = 161, G_WALL_DATA = 199, G_WALL_IDX = 200, G_WALL_VIS = 202,
     G_WATER_CACHE = 207, G_WORLD_DATA = 208, G_WORLD_H = 209, G_WORLD_W = 211,
     V_ATTACK_TARGET = 308, V_BRAIN_REST = 386, V_CHASE_TARGET = 464,
+    V_CON = 540, V_DEF = 612, V_DEX = 624, V_ENG = 710, V_EQUIPPED = 718, V_INT = 944, V_INV_SLOT = 951,
+    V_SPD = 1446, V_STR = 1528,
     V_FLOOR_SURFACE = 764, V_FLOOR_SURFS_H = 765, V_FLOOR_SURFS_W = 766,
     V_HEALTH = 861, V_HEALTHMAX = 862, V_RESTING = 1319, V_TEAM = 1580, V_OWNER = 1180, V_LEVEL = 1016,
     V_EXP = 721, V_ENERGY = 698, V_ENERGYMAX = 705, V_ITEMID = 960,
@@ -173,17 +184,18 @@ static void SetFloorTile(int tx, int ty, int val) {
     GSetReal(G_WATER_CACHE, tx, ty, 0);
 }
 
-// Completely wipe ALL old vanilla dungeon enemies, furniture, herbs, doors, lights, traps, stairs & loose items
-// across the ENTIRE map so our Spire arena is 100% independent with ZERO vanilla leftovers or invisible collisions!
+// Completely wipe & PERMANENTLY DESTROY ALL old vanilla dungeon generators, enemies, chests, merchants,
+// furniture, herbs, doors, lights, traps, stairs & loose items across the ENTIRE map!
 static void ClearEntireDungeonWorld(void* player) {
     int pid = player ? InstId(player) : -1;
     double pTeam = player ? WorldReal(player, V_TEAM, 0) : 0;
-    struct ClearCtx { int pid; double pTeam; } ctx = {pid, pTeam};
+    std::vector<void*> toDestroy;
+    struct ClearCtx { int pid; double pTeam; std::vector<void*>* kill; } ctx = {pid, pTeam, &toDestroy};
 
-    // 1. Concrete enemy / character / critter / boss object types (ForInstances does NOT recurse parent objects!)
+    // 1. Concrete enemy / character / critter / boss object types
     static const char* kCharObjs[] = {
         "Character", "MeleeCritter", "CasterCritter", "HelpfulCritter", "Critter",
-        "Boss", "Boss_King", "Boss_Smiles", "Boss_Priest", "Statue", "Stats"
+        "Boss", "Boss_King", "Boss_Smiles", "Boss_Priest", "Statue"
     };
     for (const char* oname : kCharObjs) {
         int obj = AssetIndex(oname);
@@ -199,11 +211,13 @@ static void ClearEntireDungeonWorld(void* player) {
             }
             SetPos(inst, 16.f, 16.f);
             SetR(inst, V_HEALTH, 0);
+            k->kill->push_back(inst);
         }, &ctx);
     }
 
-    // 2. Concrete furniture, doors, herbs/mushrooms, lights, stairs, floor hazards & merchant props
+    // 2. Stop leftover vanilla dungeon generators & destroy ALL old chests, merchants, furniture, herbs, lights, stairs
     static const char* kPropObjs[] = {
+        "RoomGen", "FloorGen", "PipeBuilder", "WireBuilder",
         "Furniture", "InvincibleFurniture", "Lever", "Door", "Crate", "Rubble", "WasteCrate",
         "Anvil", "RockStatue", "Pillar", "Chair", "PowerCrystal", "Barrel", "SideTable",
         "WasteBarrel", "FlowerPot", "Shelf", "Rack", "Workbench", "BanquetTable", "Jar",
@@ -211,7 +225,7 @@ static void ClearEntireDungeonWorld(void* player) {
         "HerbParent", "SpringOnion", "Poppers", "Fizshrum", "HotStalks", "Zestpods", "Yesterday", "DryHaze",
         "LightParent", "FlameLight", "Lamp", "LampPlant", "Torch", "EnergyLight", "SoulBurnFlame",
         "MossPatch", "AcidPuddle", "BloodSpikeFloor", "Debris", "FloorSand", "Stardust_Pile",
-        "GemWire", "Trap", "MerchantBag", "Coin",
+        "GemWire", "Trap", "MerchantBag", "Coin", "ItemPickUp", "EXPOrb",
         "Stairs", "CastleStairs", "Manhole", "SewerManhole", "StairsDown", "EscapeStairs", "LadderUp",
         "Peddler", "QuoozCrafter", "PeddlersMat", "PeddlerSellSpots", "PeddlerMat", "PeddlerTable", "PeddlerJar"
     };
@@ -219,17 +233,40 @@ static void ClearEntireDungeonWorld(void* player) {
         int obj = AssetIndex(oname);
         if (obj < 0) continue;
         ForInstances(obj, [](void* inst, void* c) {
-            (void)c;
+            auto* k = (ClearCtx*)c;
             SetPos(inst, 16.f, 16.f);
+            k->kill->push_back(inst);
         }, &ctx);
     }
 
-    // 3. Move all unowned loose floor items to corner (16, 16) — NEVER touch player inventory/equipped items!
+    // 3. NEVER destroy OBJ_ITEM (protects player inventory, cash & equipped gear 100%!).
+    // Only relocate strictly unowned ground drops (Owner < 0 && Equipped == 0 && not in InventorySlot) out of the arena.
+    std::vector<int> keepItems;
+    if (player) {
+        RValue* inv = InstVar(player, V_INV_SLOT);
+        if (inv && (inv->kind & 0xFFFFFF) == VALUE_ARRAY && inv->arr) {
+            for (int r = 0; r < inv->arr->numRows; r++) {
+                ArrayRow& row = inv->arr->rows[r];
+                for (int c = 0; c < row.length; c++) {
+                    if ((row.arr[c].kind & 0xFFFFFF) == VALUE_REAL && row.arr[c].real >= 100000)
+                        keepItems.push_back((int)row.arr[c].real);
+                }
+            }
+        }
+    }
+    struct ItemCtx { int pid; std::vector<int>* keep; } ictx = {pid, &keepItems};
     ForInstances(OBJ_ITEM, [](void* inst, void* c) {
-        auto* k = (ClearCtx*)c;
-        if ((int)WorldReal(inst, V_OWNER, -1) == k->pid) return;
+        auto* k = (ItemCtx*)c;
+        double own = WorldReal(inst, V_OWNER, -4);
+        if (own >= 0 || (int)own == k->pid) return;
+        if (WorldReal(inst, V_EQUIPPED, 0) > 0) return;
+        int iid = InstId(inst);
+        for (int ki : *k->keep) if (ki == iid) return;
         SetPos(inst, 16.f, 16.f);
-    }, &ctx);
+    }, &ictx);
+
+    // Destroy collected instances safely outside ForInstances iteration
+    for (void* inst : toDestroy) InstanceDestroy(inst);
     s_arenaProps.clear();
 }
 
@@ -313,79 +350,237 @@ static uint32_t PickAffixes(int count, int act, bool witchBiome) {
     return mask;
 }
 
+// Dynamic vanilla AI Job roster (scanned once from global.JobName [80] — the exact valid indices for SpawnCharacter's AIClass!)
+struct VanillaRoster {
+    bool ready;
+    int maxRace;
+    int maxJobs;
+    std::vector<int> validJobs;
+};
+static VanillaRoster s_roster;
+
+static void EnsureRoster() {
+    if (s_roster.ready) return;
+    s_roster.ready = true;
+    RValue* ra = GlobalSlot(G_RACE_AMT);
+    int mr = (ra && (ra->kind & 0xFFFFFF) == VALUE_REAL && ra->real >= 6) ? (int)ra->real : 35;
+    if (mr > 36) mr = 36;
+    s_roster.maxRace = mr;
+
+    // Inspect global.JobName (80) to discover exact valid AIClass indices (0..N-1)
+    RValue* jn = GlobalSlot(G_JOB_NAME);
+    int jc = 0;
+    if (jn && (jn->kind & 0xFFFFFF) == VALUE_ARRAY && jn->arr && jn->arr->numRows > 0) {
+        jc = jn->arr->rows[0].length;
+        char buf[512] = ""; int m = 0;
+        for (int i = 0; i < jc && i < 32; i++) {
+            const char* nm = GGetStr(G_JOB_NAME, 0, i);
+            if (nm && *nm && strcmp(nm, "UninitialisedStringID") != 0) {
+                s_roster.validJobs.push_back(i);
+                m += snprintf(buf + m, sizeof buf - m, " %d=%s", i, nm);
+            }
+        }
+        Log("SPIRE: Roster ready: maxRace=%d JobName len=%d valid=%u:%s",
+            s_roster.maxRace, jc, (unsigned)s_roster.validJobs.size(), buf);
+    }
+    if (s_roster.validJobs.empty()) {
+        for (int i = 0; i < 4; i++) s_roster.validJobs.push_back(i);
+        Log("SPIRE: Roster fallback: maxRace=%d jobs=0..3", s_roster.maxRace);
+    }
+    s_roster.maxJobs = (int)s_roster.validJobs.size();
+}
+
+struct BossArchetypeDef {
+    const char* title;
+    int raceA, raceB;
+    int jobPref; // preferred AIClass index (mod validJobs.size())
+    int color;
+};
+// Verified JobName indices: 0=战士 1=弓箭手 2=学者 3=焚炎者 4=织血者 5=牧师 6=执法者 7=乞讨者 8=术士 9=预兆骑士 10=坦克 11=小偷 12=吟游诗人 13=领袖 14=死灵法师
+static const BossArchetypeDef kBossTypes[8] = {
+    {"猩红骑士王",   5, 0,  9,  K_CRIMSON}, // BloodFallen / Human 预兆骑士
+    {"烈阳大祭司",   11, 1, 5,  K_GOLD},    // Celestial / Elf 牧师
+    {"熔炉巨像王",   4, 12, 3,  K_ORANGE},  // Golem / Magnite 焚炎者
+    {"冥渊死灵主",   6, 35, 14, K_PURPLE},  // Skulltist / Corpse 死灵法师
+    {"时穹魔导使",   14, 34,8,  K_CYAN},    // Quooz / EMPU 术士
+    {"深海潮汐领主", 21, 20,1,  K_ICE},     // Crabman / Scilit 弓箭手
+    {"腐化粘液女皇", 28, 31,4,  K_GREEN},   // SlimeGirl / Gloomp 织血者
+    {"结界大魔女",   11, 5, 8,  K_PINK},    // Witch Labyrinth exclusive: 术士
+};
+
+static int PickValidJob(int pref, bool eliteOrBoss) {
+    if (s_roster.validJobs.empty()) return 0;
+    if (pref >= 0) {
+        for (int j : s_roster.validJobs) if (j == pref) return j;
+    }
+    for (int tries = 0; tries < 16; tries++) {
+        int j = s_roster.validJobs[rand() % s_roster.validJobs.size()];
+        if (j == 13) continue; // skip Leader (13) which expects vanilla squad/room state
+        if (eliteOrBoss && j == 7) continue; // never make Elites/Bosses a Beggar (乞讨者)
+        return j;
+    }
+    return s_roster.validJobs[0];
+}
+
+static void PickBiomeEnemySpec(int biome, int tier, int* outRace, int* outJob, int* outBossArch) {
+    EnsureRoster();
+    int mr = s_roster.maxRace > 0 ? s_roster.maxRace : 1;
+    if (tier == 4 || tier == 5) {
+        int arch = (tier == 5 || biome == BM_WITCH_LABYRINTH) ? 7 : ((g_spire.act - 1 + biome) % 7);
+        *outBossArch = arch;
+        const BossArchetypeDef& bd = kBossTypes[arch];
+        *outRace = ((rand() % 2 == 0) ? bd.raceA : bd.raceB) % mr;
+        *outJob = PickValidJob(bd.jobPref, true);
+        return;
+    }
+    *outBossArch = -1;
+    static const int kCastleR[] = {0, 1, 2, 5, 11, 16};
+    static const int kCavernR[] = {3, 7, 8, 9, 10, 15, 19};
+    static const int kForgeR[]  = {2, 4, 12, 16, 17, 18};
+    static const int kWaterR[]  = {20, 21, 22, 23, 24, 25, 26};
+    static const int kSewerR[]  = {27, 28, 29, 30, 31, 32, 33};
+    static const int kLabR[]    = {4, 13, 14, 17, 18, 34};
+    static const int kWitchR[]  = {5, 6, 11, 13, 28, 31, 35};
+    const int* rp = kCastleR; int rn = 6;
+    switch (biome) {
+    case BM_CAVERN:          rp = kCavernR; rn = 7; break;
+    case BM_FORGE:           rp = kForgeR;  rn = 6; break;
+    case BM_WATERWORKS:      rp = kWaterR;  rn = 7; break;
+    case BM_SEWER:           rp = kSewerR;  rn = 7; break;
+    case BM_LAB:             rp = kLabR;    rn = 6; break;
+    case BM_WITCH_LABYRINTH: rp = kWitchR;  rn = 7; break;
+    default: break;
+    }
+    *outRace = rp[rand() % rn] % mr;
+    // Pick varied vanilla AI jobs across all 15 valid JobName slots (excluding Beggar for Elites)
+    *outJob = PickValidJob(-1, tier >= 3);
+}
+
+static int UnifiedEnemyTeam(void* player) {
+    double pTeam = player ? WorldReal(player, V_TEAM, 0) : 0;
+    return ((int)pTeam == 1) ? 2 : 1;
+}
+
 static int SpawnOneEnemy(void* player, float x, float y, int tier, uint32_t affixes) {
     int id = -1;
-    // Scale level & power by Act, Cleared nodes, Loop, Ascension
-    int effFloor = (g_spire.act - 1) * 14 + g_spire.totalCleared + 1;
-    double scale = 1.0 + 0.14 * effFloor + 0.35 * g_spire.loopCount * g_spire.loopCount + 0.12 * g_spire.ascension;
+    int enemyTeam = UnifiedEnemyTeam(player);
+    int playerLv = player ? (int)WorldReal(player, V_LEVEL, 1) : 1;
+    double playerSpd = player ? WorldReal(player, V_SPD, 4) : 4;
+    if (playerLv < 1) playerLv = 1;
+
+    // Effective progression depth & power scaling (tracks BOTH Spire Act/Floor AND player level so fights stay engaging!)
+    int effFloor = (g_spire.act - 1) * 8 + g_spire.totalCleared + 1;
+    int targetLv = 1 + (g_spire.act - 1) * 3 + g_spire.totalCleared / 2;
+    if (targetLv < playerLv - 1 + g_spire.act) targetLv = playerLv - 1 + g_spire.act;
+    if (tier == 3) targetLv += 2;
+    if (tier >= 4) targetLv += 4;
+    if (targetLv > 60) targetLv = 60;
+
+    double scale = 1.0 + 0.22 * effFloor + 0.45 * g_spire.loopCount * g_spire.loopCount + 0.16 * g_spire.ascension;
     if (g_spire.relics[RL_ETERNAL_CROWN] > 0) scale *= 1.0 + 0.20 * g_spire.relics[RL_ETERNAL_CROWN];
-    double dmgScale = 1.0 + 0.06 * effFloor + 0.20 * g_spire.loopCount + 0.08 * g_spire.ascension;
+    double dmgScale = 1.15 + 0.10 * effFloor + 0.25 * g_spire.loopCount + 0.10 * g_spire.ascension;
     if (g_spire.loopAffix == LA_BLOOD_MOON) dmgScale *= 1.25;
     if (g_spire.loopAffix == LA_WITCH_EROSION) dmgScale *= 1.15;
 
     bool isBoss = (tier == 4 || tier == 5);
     bool isWitchBoss = (tier == 5);
+    int raceId = 0, clsId = 0, bossArch = -1;
+    PickBiomeEnemySpec(g_spire.biome, tier, &raceId, &clsId, &bossArch);
 
-    if (tier == 4) {
-        // Vanilla Act Boss cycling: Boss_King, Boss_Smiles, Boss_Priest (resolved safely via AssetIndex)
-        static const char* kBossNames[3] = {"Boss_King", "Boss_Smiles", "Boss_Priest"};
-        int obj = AssetIndex(kBossNames[(g_spire.act - 1) % 3]);
-        id = obj >= 0 ? MakeObj(x, y, obj) : -1;
-        Log("AT: SPIRE: spawned vanilla boss %s (obj %d) -> id %d at %.0f,%.0f", kBossNames[(g_spire.act - 1) % 3], obj, id, x, y);
+    // 1. Prefer vanilla SpawnCharacter(x, y, race, aiClass, level, extraLv, team, 0) for rich multi-race/class enemies & ALL 8 Bosses!
+    static GmlScript spawnChar = (GmlScript)FindScript("gml_Script_SpawnCharacter");
+    static GmlScript genEnemy = (GmlScript)FindScript("gml_Script_GenerateEnemy");
+    static const char* kBiomeCritters[BM_COUNT][3] = {
+        {"gml_Script_CreateRat", "gml_Script_CreateSlimling", "gml_Script_CreateWisp"},
+        {"gml_Script_CreateCrab", "gml_Script_CreateRat", "gml_Script_CreateWisp"},
+        {"gml_Script_CreateFireElemental", "gml_Script_CreateFireElemental", "gml_Script_CreateWisp"},
+        {"gml_Script_CreateCrab", "gml_Script_CreateSprite", "gml_Script_CreateFairy"},
+        {"gml_Script_CreateSlimling", "gml_Script_CreateRat", "gml_Script_CreateWisp"},
+        {"gml_Script_CreateWisp", "gml_Script_CreateFairy", "gml_Script_CreateFireElemental"},
+        {"gml_Script_CreateFairy", "gml_Script_CreateWisp", "gml_Script_CreateSprite"},
+    };
+
+    bool wantCritter = (!isBoss && tier == 0 && (rand() % 100 < 24));
+    if (!wantCritter && spawnChar) {
+        RValue a[8] = {}, r = {};
+        for (int i = 0; i < 8; i++) a[i].kind = VALUE_REAL;
+        a[0].real = x; a[1].real = y;
+        a[2].real = raceId;
+        a[3].real = clsId;
+        a[4].real = targetLv > 20 ? 20 : targetLv;
+        a[5].real = isBoss ? 2 : (tier == 3 ? 1 : 0);
+        a[6].real = enemyTeam;
+        a[7].real = 0;
+        RValue* aa[8] = {&a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7]};
+        spawnChar(player, player, &r, 8, aa);
+        if ((r.kind & 0xFFFFFF) == VALUE_REAL && r.real >= 100000) id = (int)r.real;
+        FreeValue(&r);
     }
-
+    if (id < 0 && !wantCritter && genEnemy) {
+        RValue a[6] = {}, r = {};
+        for (int i = 0; i < 6; i++) a[i].kind = VALUE_REAL;
+        a[0].real = x; a[1].real = y;
+        a[2].real = tier >= 3 ? 3 : (tier >= 1 ? 2 : 1);
+        a[3].real = g_spire.biome % 6;
+        a[4].real = 0; a[5].real = 0;
+        RValue* aa[6] = {&a[0], &a[1], &a[2], &a[3], &a[4], &a[5]};
+        genEnemy(player, player, &r, 6, aa);
+        if ((r.kind & 0xFFFFFF) == VALUE_REAL && r.real >= 100000) id = (int)r.real;
+        FreeValue(&r);
+    }
     if (id < 0) {
-        // Use GenerateEnemy(x, y, tier, zone, 0) for rich humanoid & biome enemy variety, fallback to Create*
-        static GmlScript gen = (GmlScript)FindScript("gml_Script_GenerateEnemy");
-        static const char* kCritters[] = {
-            "gml_Script_CreateRat", "gml_Script_CreateCrab", "gml_Script_CreateSlimling",
-            "gml_Script_CreateWisp", "gml_Script_CreateFireElemental", "gml_Script_CreateSprite", "gml_Script_CreateFairy"
-        };
-        if (gen && (tier >= 1 || (rand() % 100 < 65))) {
-            RValue a[5] = {}, r = {};
-            for (int i = 0; i < 5; i++) a[i].kind = VALUE_REAL;
-            a[0].real = x; a[1].real = y;
-            a[2].real = tier >= 3 ? 3 : (tier >= 1 ? 2 : 1);
-            a[3].real = g_spire.biome % 6;
-            a[4].real = 0;
-            RValue* aa[5] = {&a[0], &a[1], &a[2], &a[3], &a[4]};
-            gen(player, player, &r, 5, aa);
+        int bIdx = (g_spire.biome >= 0 && g_spire.biome < BM_COUNT) ? g_spire.biome : 0;
+        GmlScript mk = (GmlScript)FindScript(kBiomeCritters[bIdx][rand() % 3]);
+        if (mk) {
+            // CreateRat reads up to 4 args ([esi+0xc]); pass 4 zero-padded args for all Create* critter scripts!
+            RValue a[4] = {}, r = {};
+            for (int i = 0; i < 4; i++) a[i].kind = VALUE_REAL;
+            a[0].real = x; a[1].real = y; a[2].real = 0; a[3].real = 0;
+            RValue* aa[4] = {&a[0], &a[1], &a[2], &a[3]};
+            mk(player, player, &r, 4, aa);
             if ((r.kind & 0xFFFFFF) == VALUE_REAL && r.real >= 100000) id = (int)r.real;
             FreeValue(&r);
-        }
-        if (id < 0) {
-            int pick = (tier >= 2) ? (3 + rand() % 4) : (rand() % 5);
-            GmlScript mk = (GmlScript)FindScript(kCritters[pick]);
-            if (mk) {
-                RValue a[2] = {}, r = {};
-                a[0].kind = a[1].kind = VALUE_REAL; a[0].real = x; a[1].real = y;
-                RValue* aa[2] = {&a[0], &a[1]};
-                mk(player, player, &r, 2, aa);
-                if ((r.kind & 0xFFFFFF) == VALUE_REAL && r.real >= 100000) id = (int)r.real;
-                FreeValue(&r);
-            }
         }
     }
 
     void* inst = id >= 100000 ? WorldInst(id) : nullptr;
     if (!inst) return -1;
 
-    // Ensure hostile team (!= player team)
-    double pTeam = player ? WorldReal(player, V_TEAM, 0) : 0;
-    if (WorldReal(inst, V_TEAM, 1) == pTeam) SetR(inst, V_TEAM, pTeam == 0 ? 1 : 0);
+    // 2. UNIFIED HOSTILE TEAM so arena enemies NEVER fight each other!
+    SetR(inst, V_TEAM, (double)enemyTeam);
 
-    double baseHp = WorldReal(inst, V_HEALTHMAX, 20);
-    if (baseHp < 8) baseHp = 8;
+    // 3. REAL FULL-STAT & HP SCALING so enemies hit hard, move fast enough to land hits, and match player power!
+    double baseHp = WorldReal(inst, V_HEALTHMAX, 24);
+    if (baseHp < 16) baseHp = 16;
     double mult = scale;
-    if (tier == 3) mult *= 2.4;      // Elite
-    if (tier == 4) mult *= 2.0;      // Vanilla Boss already has high base HP
-    if (tier == 5) mult *= 6.5;      // Witch Lord Boss
+    if (tier == 3) mult *= 2.6;
+    if (isBoss)    mult *= (isWitchBoss ? 6.8 : 5.8);
     double targetHp = baseHp * mult;
-    if (targetHp < 18 * scale) targetHp = 18 * scale;
-    SetR(inst, V_LEVEL, (double)(1 + effFloor / 2));
+    double floorMinHp = (26.0 + effFloor * 9.0 + playerLv * 7.0) * (isBoss ? 5.2 : (tier == 3 ? 2.4 : 1.0));
+    if (targetHp < floorMinHp) targetHp = floorMinHp;
+    SetR(inst, V_LEVEL, (double)targetLv);
     SetR(inst, V_HEALTHMAX, targetHp);
     SetR(inst, V_HEALTH, targetHp);
-    // Wake & aggro immediately on the player so arena enemies never idle/sleep (Z / ZZ)
+
+    double statBase = 4.0 + effFloor * 1.15 + playerLv * 0.75 + g_spire.loopCount * 6.0;
+    double statMul = isBoss ? 1.70 : (tier == 3 ? 1.35 : 1.0);
+    auto raiseStat = [&](int slot, double want) {
+        double cur = WorldReal(inst, slot, 1.0);
+        if (cur < want) SetR(inst, slot, want);
+    };
+    raiseStat(V_STR, statBase * statMul);
+    raiseStat(V_DEX, statBase * statMul);
+    raiseStat(V_INT, statBase * statMul);
+    raiseStat(V_ENG, statBase * statMul);
+    raiseStat(V_DEF, (2.0 + effFloor * 0.45 + playerLv * 0.35) * statMul);
+    double wantSpd = 4.0 + g_spire.act * 1.1 + g_spire.loopCount * 1.5;
+    if (wantSpd < playerSpd * 0.62) wantSpd = playerSpd * 0.62;
+    if (tier == 3) wantSpd += 1.5;
+    if (isBoss)    wantSpd += 2.5;
+    if (wantSpd > (isBoss ? 22.0 : 17.0)) wantSpd = isBoss ? 22.0 : 17.0;
+    raiseStat(V_SPD, wantSpd);
+
+    // 4. Wake & aggro immediately on the player so arena enemies never idle/sleep (Z / ZZ)
     SetR(inst, V_RESTING, 0);
     SetR(inst, V_BRAIN_REST, 0);
     if (player) {
@@ -394,22 +589,28 @@ static int SpawnOneEnemy(void* player, float x, float y, int tier, uint32_t affi
         SetR(inst, V_CHASE_TARGET, (double)pid);
     }
 
-    // Track every arena enemy (for clear detection, damage scaling, elite affixes & boss phases)
     SpireElite e = {};
     e.instId = id;
     e.affixes = affixes;
-    e.timer1 = 60 + rand() % 60;
-    e.timer2 = 90 + rand() % 90;
+    e.timer1 = 55 + rand() % 55;
+    e.timer2 = 90 + rand() % 80;
     e.isBoss = isBoss;
     e.isWitchBoss = isWitchBoss;
+    e.bossArchetype = bossArch;
+    e.phase2Done = false;
     e.scaledMaxHp = targetHp;
     e.baseMaxHp = baseHp;
-    e.dmgMul = dmgScale * (tier == 3 ? 1.25 : tier == 5 ? 1.45 : 1.0);
+    e.dmgMul = dmgScale * (isBoss ? 1.45 : (tier == 3 ? 1.25 : 1.0));
     e.lx = x; e.ly = y;
     s_tracked.push_back(e);
 
-    FxRing(x, y, 4, isBoss ? 40 : 22, 18, isWitchBoss ? K_CRIMSON : (affixes ? K_GOLD : K_WHITE), 0);
-    FxSparks(x, y - 6, isBoss ? 14 : 6, 2.0f, 16, isWitchBoss ? K_CRIMSON : K_GOLD, 0, 0.04f);
+    int fxCol = (bossArch >= 0) ? kBossTypes[bossArch].color : (affixes ? K_GOLD : K_WHITE);
+    FxRing(x, y, 4, isBoss ? 44 : 22, 20, fxCol, 0);
+    FxSparks(x, y - 6, isBoss ? 16 : 6, 2.2f, 18, fxCol, 0, 0.04f);
+    if (isBoss) {
+        Log("SPIRE: Spawned Boss [%s] arch=%d race=%d cls=%d lv=%d hp=%.0f spd=%.1f team=%d id=%d",
+            bossArch >= 0 ? kBossTypes[bossArch].title : "Boss", bossArch, raceId, clsId, targetLv, targetHp, wantSpd, enemyTeam, id);
+    }
     return id;
 }
 
@@ -536,6 +737,12 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
 
     void* world = FindWorldObj();
     if (!world) { Log("SPIRE: World instance not found!"); return false; }
+
+    // Sync vanilla global.Floor to Spire progression so SpawnCharacter, GenerateEnemy, FreeChest & Peddler scale natively!
+    int spireFloor = 1 + (act - 1) * 3 + (nodeIdx / 4) + g_spire.loopCount * 5 + g_spire.ascension / 2;
+    if (spireFloor < 1) spireFloor = 1;
+    if (spireFloor > 25) spireFloor = 25;
+    if (RValue* flv = GlobalSlot(G_FLOOR)) { flv->kind = VALUE_REAL; flv->real = (double)spireFloor; }
 
     ClearEntireDungeonWorld(player);
 
@@ -774,45 +981,74 @@ void SpireArenaTick(void* player) {
         } else i++;
     }
 
-    // Tick tracked elites & bosses
+    // Tick tracked enemies, elites & bosses (NEVER mutate s_tracked mid-iteration -> queue reinforcements into extraSpawns!)
+    int enemyTeam = UnifiedEnemyTeam(player);
+    double pTeam = WorldReal(player, V_TEAM, 0);
+    int pid = InstId(player);
+    std::vector<SpireWaveSpawn> extraSpawns;
+
     for (size_t i = 0; i < s_tracked.size();) {
-        auto& e = s_tracked[i];
+        SpireElite e = s_tracked[i]; // value copy prevents any reference invalidation
         void* inst = WorldInst(e.instId);
-        if (!inst || !Alive(inst)) {
-            // On-death affixes: Splitter & Vengeance
-            if (e.affixes & (1u << AF_SPLITTER)) {
-                for (int k = 0; k < 2; k++) {
-                    int cid = SpawnOneEnemy(player, e.lx + (k ? 14.f : -14.f), e.ly, 0, 0);
-                    if (void* ci = WorldInst(cid)) { SetR(ci, V_HEALTHMAX, e.scaledMaxHp * 0.30); SetR(ci, V_HEALTH, e.scaledMaxHp * 0.30); }
+        double hp = inst ? WorldReal(inst, V_HEALTH, 0) : 0;
+        double curTeam = inst ? WorldReal(inst, V_TEAM, enemyTeam) : -999;
+        if (!inst || !Alive(inst) || hp <= 0.0 || (int)curTeam == (int)pTeam) {
+            // On-death affixes: Splitter & Vengeance (only if actually killed, not charmed)
+            if ((int)curTeam != (int)pTeam) {
+                if (e.affixes & (1u << AF_SPLITTER)) {
+                    for (int k = 0; k < 2; k++) {
+                        float sx = e.lx + (k ? 14.f : -14.f);
+                        if (sx < minX) sx = minX; if (sx > maxX) sx = maxX;
+                        extraSpawns.push_back({sx, e.ly, 18, 0, 0});
+                    }
+                    FxRing(e.lx, e.ly, 4, 28, 16, K_GREEN, 0);
                 }
-                FxRing(e.lx, e.ly, 4, 28, 16, K_GREEN, 0);
-            }
-            if (e.affixes & (1u << AF_VENGEANCE)) {
-                float ex = e.lx, ey = e.ly;
-                FxRing(ex, ey, 6, 48, 55, K_RED, 0);
-                FxGlow(ex, ey, 22, 55, K_ORANGE, 0);
-                extern void MgLater(int, void*, std::function<void(void*)>);
-                double boomDmg = 6.0 * e.dmgMul;
-                MgLater(55, player, [ex, ey, boomDmg](void* pl) {
-                    FxRing(ex, ey, 6, 52, 16, K_ORANGE, 0);
-                    FxSparks(ex, ey, 14, 2.5f, 20, K_RED, 0, 0.04f);
-                    float dx = PosX(pl) - ex, dy = PosY(pl) - ey;
-                    if (dx * dx + dy * dy <= 52.f * 52.f) DealDamage(pl, pl, boomDmg, 0);
-                });
-            }
-            if (e.affixes & (1u << AF_WITCH_CURSE)) {
-                MagicAddCorruptionPct(-10.0);
-                if (RValue* c = GlobalSlot(G_COINS)) if ((c->kind & 0xFFFFFF) == VALUE_REAL) c->real += 20;
+                if (e.affixes & (1u << AF_VENGEANCE)) {
+                    float ex = e.lx, ey = e.ly;
+                    FxRing(ex, ey, 6, 48, 55, K_RED, 0);
+                    FxGlow(ex, ey, 22, 55, K_ORANGE, 0);
+                    extern void MgLater(int, void*, std::function<void(void*)>);
+                    double boomDmg = 6.0 * e.dmgMul;
+                    MgLater(55, player, [ex, ey, boomDmg](void* pl) {
+                        FxRing(ex, ey, 6, 52, 16, K_ORANGE, 0);
+                        FxSparks(ex, ey, 14, 2.5f, 20, K_RED, 0, 0.04f);
+                        float dx = PosX(pl) - ex, dy = PosY(pl) - ey;
+                        if (dx * dx + dy * dy <= 52.f * 52.f) DealDamage(pl, pl, boomDmg, 0);
+                    });
+                }
+                if (e.affixes & (1u << AF_WITCH_CURSE)) {
+                    MagicAddCorruptionPct(-10.0);
+                    SpireAddCash(20);
+                }
             }
             s_tracked.erase(s_tracked.begin() + i);
             continue;
         }
+
+        // Keep every alive enemy strictly inside the arena & off solid pillars so none can get lost/stuck!
         float ex = PosX(inst), ey = PosY(inst);
+        if (ex < minX || ex > maxX || ey < minY || ey > maxY) {
+            ex = ex < minX ? minX : (ex > maxX ? maxX : ex);
+            ey = ey < minY ? minY : (ey > maxY ? maxY : ey);
+            SetPos(inst, ex, ey);
+        }
+        // Periodically enforce unified hostile team & awake aggro (prevents infighting & sleeping!)
+        if (s_tick % 30 == (int)(i % 30)) {
+            if ((int)curTeam != enemyTeam) SetR(inst, V_TEAM, (double)enemyTeam);
+            SetR(inst, V_RESTING, 0);
+            SetR(inst, V_BRAIN_REST, 0);
+            SetR(inst, V_ATTACK_TARGET, (double)pid);
+            SetR(inst, V_CHASE_TARGET, (double)pid);
+        }
+
         e.lx = ex; e.ly = ey;
         if (e.shieldFrames > 0) e.shieldFrames--;
 
-        // Ambient affix aura visualization
-        if (e.affixes && s_tick % 18 == 0) {
+        // Ambient Boss / Affix aura visualization
+        if (e.isBoss && s_tick % 14 == 0) {
+            int bcol = (e.bossArchetype >= 0 && e.bossArchetype < 8) ? kBossTypes[e.bossArchetype].color : K_CRIMSON;
+            FxRing(ex, ey, 12, 24, 16, bcol, 0);
+        } else if (e.affixes && s_tick % 18 == 0) {
             for (int af = 0; af < AF_COUNT; af++) {
                 if (e.affixes & (1u << af)) {
                     FxRing(ex, ey, 10, 16, 14, AffixColor(af), 0);
@@ -826,7 +1062,7 @@ void SpireArenaTick(void* player) {
         // Periodic active elite affix abilities
         if (e.affixes) {
             if (--e.timer1 <= 0) {
-                e.timer1 = 210; // ~3.5s
+                e.timer1 = 200; // ~3.3s
                 float dx = px - ex, dy = py - ey, dist = sqrtf(dx * dx + dy * dy);
                 if (e.affixes & (1u << AF_BULWARK)) {
                     e.shieldFrames = 150;
@@ -845,7 +1081,7 @@ void SpireArenaTick(void* player) {
                     float tx = px, ty = py;
                     FxRing(tx, ty, 16, 4, 34, K_BOLT, 0);
                     extern void MgLater(int, void*, std::function<void(void*)>);
-                    double bd = 5.0 * e.dmgMul;
+                    double bd = 5.5 * e.dmgMul;
                     MgLater(36, player, [tx, ty, bd](void* pl) {
                         FxBeam(tx, ty - 90, tx, ty, 4.0f, 10, K_BOLT, 0);
                         FxSparks(tx, ty, 8, 2.0f, 14, K_WHITE, 0, 0.05f);
@@ -857,10 +1093,10 @@ void SpireArenaTick(void* player) {
                     FxRing(ex, ey, 4, 24, 16, K_PINK, 0);
                     for (int k = 0; k < 8; k++) {
                         float a = k * 0.7854f + (s_tick * 0.05f);
-                        float bx = ex + cosf(a) * 64.f, by = ey + sinf(a) * 64.f;
+                        float bx = ex + cosf(a) * 68.f, by = ey + sinf(a) * 68.f;
                         FxBeam(ex, ey - 6, bx, by - 6, 2.5f, 14, K_PINK, 0);
                     }
-                    if (dist < 66.f) DealDamage(inst, player, 3.5 * e.dmgMul, 0);
+                    if (dist < 70.f) DealDamage(inst, player, 4.0 * e.dmgMul, 0);
                 }
                 if ((e.affixes & (1u << AF_PHASE_BLINK)) && dist < 200.f) {
                     float ang = atan2f(py - ey, px - ex) + 3.14159f + RndF(-0.5f, 0.5f);
@@ -873,34 +1109,98 @@ void SpireArenaTick(void* player) {
                 }
             }
             if (--e.timer2 <= 0) {
-                e.timer2 = 280;
+                e.timer2 = 270;
                 float dx = ex - px, dy = ey - py, dist = sqrtf(dx * dx + dy * dy);
                 if ((e.affixes & (1u << AF_GRAVITY_WELL)) && dist > 20.f && dist < 130.f) {
                     FxRing(ex, ey, 60, 8, 22, K_INDIGO, 0);
                     SetPos(player, px + dx / dist * 20.f, py + dy / dist * 20.f);
                 }
             }
-            // Mirage at 50% HP
+            // Mirage at 50% HP (deferred safely into extraSpawns!)
             if ((e.affixes & (1u << AF_MIRAGE)) && !e.mirageDone) {
-                double hp = WorldReal(inst, V_HEALTH, 1), hm = WorldReal(inst, V_HEALTHMAX, 1);
+                double hm = WorldReal(inst, V_HEALTHMAX, 1);
                 if (hm > 0 && hp <= hm * 0.5) {
                     e.mirageDone = true;
                     for (int k = 0; k < 2; k++) {
-                        int mid = SpawnOneEnemy(player, ex + (k ? 20.f : -20.f), ey, 0, 0);
-                        if (void* mi = WorldInst(mid)) { SetR(mi, V_HEALTHMAX, hm * 0.22); SetR(mi, V_HEALTH, hm * 0.22); }
+                        float sx = ex + (k ? 20.f : -20.f);
+                        if (sx < minX) sx = minX; if (sx > maxX) sx = maxX;
+                        extraSpawns.push_back({sx, ey, 24, 0, 0});
                     }
                     FxRing(ex, ey, 4, 32, 20, K_WHITE, 0);
                 }
             }
         }
-        // Witch Boss periodic barrage + summon
-        if (e.isWitchBoss && s_tick % 180 == 0) {
-            FxCircleAt(FxFamilyOf("witch"), ex, ey, 2.0f, 40, K_CRIMSON, false, 0);
-            float dx = px - ex, dy = py - ey;
-            if (dx * dx + dy * dy < 110.f * 110.f) DealDamage(inst, player, 4.5 * e.dmgMul, 0);
+
+        // 8 Distinct Boss Archetype Signature Mechanics + Phase 2 Overdrive at 50% HP!
+        if (e.isBoss) {
+            double hm = WorldReal(inst, V_HEALTHMAX, 1);
+            if (!e.phase2Done && hm > 0 && hp <= hm * 0.5) {
+                e.phase2Done = true;
+                e.dmgMul *= 1.25;
+                int bcol = (e.bossArchetype >= 0 && e.bossArchetype < 8) ? kBossTypes[e.bossArchetype].color : K_CRIMSON;
+                FxRing(ex, ey, 8, 64, 28, bcol, 0);
+                FxSparks(ex, ey - 8, 18, 2.8f, 24, bcol, 0, 0.03f);
+                SfxPlay("spire_boss", 0.9, 1.15, 0.0);
+                // Phase 2 summons 2 themed escorts safely
+                for (int k = 0; k < 2; k++) {
+                    float sx = ex + (k ? 34.f : -34.f);
+                    if (sx < minX) sx = minX; if (sx > maxX) sx = maxX;
+                    extraSpawns.push_back({sx, ey, 36, 1, 0});
+                }
+            }
+            int period = e.phase2Done ? 130 : 185;
+            if (s_tick % period == 0) {
+                float dx = px - ex, dy = py - ey, dist = sqrtf(dx * dx + dy * dy);
+                int arch = (e.bossArchetype >= 0 && e.bossArchetype < 8) ? e.bossArchetype : 0;
+                switch (arch) {
+                case 0: // 猩红骑士王: 重剑冲锋震荡波
+                    if (dist > 28.f) {
+                        float nx = ex + dx / dist * 56.f, ny = ey + dy / dist * 56.f;
+                        if (nx > minX && nx < maxX && ny > minY && ny < maxY) { SetPos(inst, nx, ny); ex = nx; ey = ny; }
+                    }
+                    FxRing(ex, ey, 8, 72, 20, K_CRIMSON, 0);
+                    if (sqrtf((px - ex)*(px - ex) + (py - ey)*(py - ey)) < 74.f) DealDamage(inst, player, 6.0 * e.dmgMul, 0);
+                    break;
+                case 1: // 烈阳大祭司: 炽阳射线 + 圣光环
+                    FxBeam(ex, ey - 8, px, py - 6, 6.0f, 18, K_GOLD, 0);
+                    FxRing(px, py, 6, 36, 18, K_GOLD, 0);
+                    DealDamage(inst, player, 4.5 * e.dmgMul, 0);
+                    break;
+                case 2: // 熔炉巨像王: 熔火冲击环
+                    FxRing(ex, ey, 8, 86, 24, K_ORANGE, 0);
+                    FxSparks(ex, ey, 14, 2.5f, 20, K_ORANGE, 0, 0.04f);
+                    if (dist < 88.f) DealDamage(inst, player, 5.5 * e.dmgMul, 0);
+                    break;
+                case 3: // 冥渊死灵主: 冥魂锁链吸取
+                    FxBeam(ex, ey - 6, px, py - 6, 4.0f, 16, K_PURPLE, 0);
+                    if (dist < 160.f) { DealDamage(inst, player, 4.5 * e.dmgMul, 0); DealHeal(inst, inst, hm * 0.03); }
+                    break;
+                case 4: // 时穹魔导使: 相位星环 + 减速领域
+                    FxRing(ex, ey, 6, 92, 24, K_CYAN, 0);
+                    if (dist < 95.f) { StatusApply(ST_SLOW, player, inst, 90, 0.70); DealDamage(inst, player, 4.2 * e.dmgMul, 0); }
+                    break;
+                case 5: // 深海潮汐领主: 潮汐漩涡牵引 + 冰霜连击
+                    FxRing(ex, ey, 90, 12, 22, K_ICE, 0);
+                    if (dist > 22.f && dist < 150.f) SetPos(player, px - dx / dist * 24.f, py - dy / dist * 24.f);
+                    if (dist < 90.f) { StatusApply(ST_SLOW, player, inst, 80, 0.75); DealDamage(inst, player, 4.5 * e.dmgMul, 0); }
+                    break;
+                case 6: // 腐化粘液女皇: 腐化毒浪
+                    FxRing(ex, ey, 8, 82, 24, K_GREEN, 0);
+                    if (dist < 84.f) { DealDamage(inst, player, 4.8 * e.dmgMul, 0); DealHeal(inst, inst, hm * 0.04); }
+                    break;
+                case 7: // 结界大魔女: 绯红魔女大法阵 + 结界轰击
+                    FxCircleAt(FxFamilyOf("witch"), ex, ey, 2.2f, 44, K_CRIMSON, false, 0);
+                    FxBeam(ex, ey - 10, px, py - 6, 5.0f, 16, K_PINK, 0);
+                    if (dist < 130.f) DealDamage(inst, player, 5.5 * e.dmgMul, 0);
+                    break;
+                }
+            }
         }
+
+        s_tracked[i] = e;
         i++;
     }
+    for (auto& sp : extraSpawns) s_spawns.push_back(sp);
 
     // Check wave / room completion
     if (g_spire.phase == SP_ARENA_FIGHT && s_spawns.empty() && s_tracked.empty()) {
@@ -916,9 +1216,9 @@ void SpireArenaTick(void* player) {
             FxRing(g_spire.portalX, g_spire.portalY, 4, 44, 30, K_GOLD, 0);
             SpireRelicOnRoomClear(player);
 
-            // Grant gold + spawn chests + open Relic Draft
+            // Grant REAL vanilla cash (Emeralds + Copper Coins) + spawn chests + open Relic Draft
             int nt = g_spire.curNodeType;
-            int gold = (18 + g_spire.act * 10);
+            int gold = (24 + g_spire.act * 14);
             if (nt == NT_BIG_COMBAT) gold *= 2;
             if (nt == NT_ELITE) gold = (int)(gold * 1.8);
             if (nt == NT_BIG_ELITE) gold *= 3;
@@ -926,7 +1226,7 @@ void SpireArenaTick(void* player) {
             if (g_spire.relics[RL_DOUBLE_POUCH] > 0) gold = (int)(gold * (1.0 + 0.35 * g_spire.relics[RL_DOUBLE_POUCH]));
             if (g_spire.loopAffix == LA_BLOOD_MOON) gold = (int)(gold * 1.3);
             if (g_spire.loopAffix == LA_GOLD_FEVER) gold = (int)(gold * 1.6);
-            if (RValue* c = GlobalSlot(G_COINS)) if ((c->kind & 0xFFFFFF) == VALUE_REAL) c->real += gold;
+            SpireAddCash(gold);
 
             // Bonus EXP towards level up
             RValue* xp = InstVar(player, V_EXP);
@@ -1044,6 +1344,14 @@ void SpireArenaDrawWorld() {
                     sp.tier >= 4 ? K_CRIMSON : (sp.tier == 3 ? K_GOLD : K_CYAN), 0.9);
             }
         }
+        // Highlight last <= 3 surviving enemies so the player can always spot stragglers
+        if (g_spire.phase == SP_ARENA_FIGHT && s_tracked.size() > 0 && s_tracked.size() <= 3 && s_warnSpr >= 0) {
+            for (auto& e : s_tracked) {
+                void* inst = WorldInst(e.instId);
+                if (!inst || !Alive(inst)) continue;
+                DrawSpriteExt(nullptr, s_warnSpr, (s_tick / 8) % 4, PosX(inst), PosY(inst) + 2, 1.15, 1.15, 0, K_RED, 0.55);
+            }
+        }
     } else if (g_spire.riftPlaced) {
         // Floor-1 vanilla Rift Portal
         if (s_portalSpr >= 0) {
@@ -1051,5 +1359,40 @@ void SpireArenaDrawWorld() {
         } else if (s_tick % 20 == 0) {
             FxRing(g_spire.riftX, g_spire.riftY, 6, 22, 20, K_PURPLE, 0);
         }
+    }
+}
+
+// Top Boss HP Bar displaying Boss Chinese title, HP ratio, Phase 2 status & active elite affixes
+void SpireBossHudDraw(void* self) {
+    (void)self;
+    if (!g_spire.active || !GmlDrawAvailable()) return;
+    for (auto& e : s_tracked) {
+        if (!e.isBoss) continue;
+        void* inst = WorldInst(e.instId);
+        if (!inst || !Alive(inst)) continue;
+        double hp = WorldReal(inst, V_HEALTH, 0), hm = WorldReal(inst, V_HEALTHMAX, 1);
+        if (hm < 1) hm = 1;
+        double pct = hp / hm; if (pct < 0) pct = 0; if (pct > 1) pct = 1;
+
+        double vx, vy, vw, vh; GuiVisibleRect(&vx, &vy, &vw, &vh);
+        double bx0 = vx + 220, by0 = vy + 36, bw = 436, bh = 28;
+        int bcol = (e.bossArchetype >= 0 && e.bossArchetype < 8) ? kBossTypes[e.bossArchetype].color : K_CRIMSON;
+        DrawAlpha(0.88); DrawRect(bx0, by0, bx0 + bw, by0 + bh, 0x160C10, false);
+        DrawAlpha(0.95); DrawRect(bx0 + 2, by0 + 2, bx0 + 2 + (bw - 4) * pct, by0 + bh - 2, bcol, false);
+        DrawAlpha(1.0);  DrawRect(bx0, by0, bx0 + bw, by0 + bh, 0x46D7FF, true);
+
+        int font = HudFont(true); if (font >= 0) DrawSetFont(font);
+        char afStr[96] = ""; int m = 0;
+        for (int a = 0; a < AF_COUNT; a++) {
+            if (e.affixes & (1u << a)) m += snprintf(afStr + m, sizeof afStr - m, "%s%s", m ? "·" : "", SpireAffixName(a));
+        }
+        char txt[192];
+        const char* title = (e.bossArchetype >= 0 && e.bossArchetype < 8) ? kBossTypes[e.bossArchetype].title : "幕底领主";
+        snprintf(txt, sizeof txt, "%s%s  %.0f / %.0f  %s",
+            title, e.phase2Done ? " (二阶段暴走)" : "", hp, hm, afStr);
+        DrawAlign(1, 1);
+        DrawText(bx0 + bw * 0.5, by0 + bh * 0.5, txt, 1.0, 0xFFFFFF, 1.0);
+        DrawAlign(0, 0);
+        break;
     }
 }

@@ -7,6 +7,7 @@
 #include <math.h>
 
 void DrawAlpha(double a);
+RValue* GlobalSlot(int slot);
 void DrawAlign(int h, int v);
 void DrawRect(double x1, double y1, double x2, double y2, int col, bool outline);
 void DrawText(double x, double y, const char* s, double scale, int col, double alpha);
@@ -220,7 +221,25 @@ void SpireMapDraw(void* self) {
         g_spire.act, SpireBiomeName(g_spire.biome), g_spire.map.rows,
         g_spire.loopCount > 0 ? " 【无尽轮回】" : "", g_spire.totalCleared);
     DrawText(px0 + pw * 0.5, py0 + 14, hdr, 1.5, 0x46D7FF, 1.0);
-    DrawText(px0 + pw * 0.5, py0 + 38, "点击亮金色节点进入下一关  |  W/S 或右侧按钮上下滚动地图", 1.15, 0xCCCCCC, 0.9);
+    DrawText(px0 + pw * 0.5, py0 + 38, "点击亮金色节点进入下一关  |  W/S 或右侧按钮滚图  |  按 M/ESC 或右上按钮关闭地图以加点整理", 1.05, 0xCCCCCC, 0.92);
+
+    // Close Map button (top-right inside header) so player can allocate stats/classes/gear freely!
+    double cbx0 = px1 - 156, cby0 = py0 + 10, cbx1 = px1 - 14, cby1 = py0 + 38;
+    bool overClose = (mx >= cbx0 && mx <= cbx1 && my >= cby0 && my <= cby1);
+    DrawRect(cbx0, cby0, cbx1, cby1, overClose ? 0x4A2E2E : 0x2A1E20, false);
+    DrawRect(cbx0, cby0, cbx1, cby1, overClose ? 0xFFFFFF : 0x64FF8C, true);
+    DrawAlign(1, 1);
+    DrawText((cbx0 + cbx1) * 0.5, (cby0 + cby1) * 0.5, "关闭地图 · 加点(M)", 1.0, overClose ? 0xFFFFFF : 0x64FF8C, 1.0);
+    if ((overClose && MousePressed(1)) || KeyPressed('M') || KeyPressed(27)) {
+        if (overClose) MouseClear(1);
+        KeyClear('M'); KeyClear(27);
+        g_spire.phase = SP_ARENA_CLEAR;
+        g_spire.portalOpen = true;
+        RValue* pv = GlobalSlot(151); // G_PAUSED
+        if (pv) { pv->kind = VALUE_REAL; pv->real = 0.0; }
+        DrawAlign(0, 0);
+        return;
+    }
 
     // Scroll controls (auto-focus around curRow + manual W/S/Up/Down or buttons)
     SpireMap& m = g_spire.map;

@@ -116,18 +116,18 @@ static int AffixColor(int af) {
     return af >= 0 && af < AF_COUNT ? kC[af] : K_WHITE;
 }
 
-// Biome -> vanilla WallDataToSprite wall id & verified solid DRY Floor_Data tile id (from gml_Script_UpdateFloor!)
-// NOTE: Floor_Data 1/2/3 are Water/Slime/Lava! Solid walkable floors are 4..23 (16=stone_smooth, 22=carpet, 14=cavern, etc.)
-static void BiomeTiles(int biome, int* wallId, int* pillarId, int* floorId, int* accentFloorId) {
+// Biome -> vanilla WallDataToSprite wall id & 3-layer verified solid DRY Floor_Data palette (from gml_Script_UpdateFloor!)
+// NOTE: Floor_Data 1/2/3 are Water/Slime/Lava! Solid walkable floors are 4..23.
+static void BiomeTiles(int biome, int* wallId, int* pillarId, int* floorId, int* borderFloorId, int* accentFloorId) {
     switch (biome) {
-    case BM_CASTLE:          *wallId = 14; *pillarId = 1;  *floorId = 16; *accentFloorId = 22; break; // stone_smooth + carpet
-    case BM_CAVERN:          *wallId = 5;  *pillarId = 4;  *floorId = 14; *accentFloorId = 13; break; // cavern_smooth + cavern_rough
-    case BM_FORGE:           *wallId = 6;  *pillarId = 7;  *floorId = 21; *accentFloorId = 4;  break; // forge_edged + obsidian
-    case BM_WATERWORKS:      *wallId = 8;  *pillarId = 9;  *floorId = 23; *accentFloorId = 5;  break; // waterworks_floor + grate
-    case BM_SEWER:           *wallId = 12; *pillarId = 11; *floorId = 9;  *accentFloorId = 18; break; // sewer_tiles + sewer_pipe_floor
-    case BM_LAB:             *wallId = 10; *pillarId = 13; *floorId = 10; *accentFloorId = 17; break; // metal_plates + pipe_floor
-    case BM_WITCH_LABYRINTH: *wallId = 14; *pillarId = 10; *floorId = 6;  *accentFloorId = 22; break; // hemoslate + crimson carpet
-    default:                 *wallId = 1;  *pillarId = 2;  *floorId = 16; *accentFloorId = 20; break;
+    case BM_CASTLE:          *wallId = 14; *pillarId = 1;  *floorId = 16; *borderFloorId = 20; *accentFloorId = 22; break; // stone_smooth + stone_edged + carpet
+    case BM_CAVERN:          *wallId = 5;  *pillarId = 4;  *floorId = 14; *borderFloorId = 13; *accentFloorId = 19; break; // cavern_smooth + cavern_rough + dirt_edged
+    case BM_FORGE:           *wallId = 6;  *pillarId = 7;  *floorId = 21; *borderFloorId = 15; *accentFloorId = 10; break; // forge_edged + stone_rough + metal_plates
+    case BM_WATERWORKS:      *wallId = 8;  *pillarId = 9;  *floorId = 23; *borderFloorId = 20; *accentFloorId = 16; break; // waterworks_floor + stone_edged + stone_smooth
+    case BM_SEWER:           *wallId = 12; *pillarId = 11; *floorId = 9;  *borderFloorId = 11; *accentFloorId = 18; break; // sewer_tiles + putrid_rough + sewer_pipe
+    case BM_LAB:             *wallId = 10; *pillarId = 13; *floorId = 10; *borderFloorId = 20; *accentFloorId = 17; break; // metal_plates + stone_edged + pipe_floor
+    case BM_WITCH_LABYRINTH: *wallId = 14; *pillarId = 10; *floorId = 6;  *borderFloorId = 15; *accentFloorId = 22; break; // hemoslate + stone_rough + crimson carpet
+    default:                 *wallId = 1;  *pillarId = 2;  *floorId = 16; *borderFloorId = 20; *accentFloorId = 22; break;
     }
 }
 
@@ -189,8 +189,13 @@ static void SetFloorTile(int tx, int ty, int val) {
 static void ClearEntireDungeonWorld(void* player) {
     int pid = player ? InstId(player) : -1;
     double pTeam = player ? WorldReal(player, V_TEAM, 0) : 0;
-    std::vector<void*> toDestroy;
-    struct ClearCtx { int pid; double pTeam; std::vector<void*>* kill; } ctx = {pid, pTeam, &toDestroy};
+    std::vector<int> toDestroyIds;
+    struct ClearCtx { int pid; double pTeam; std::vector<int>* kill; } ctx = {pid, pTeam, &toDestroyIds};
+    auto addKill = [](std::vector<int>* v, int id) {
+        if (id < 100000) return;
+        for (int x : *v) if (x == id) return;
+        v->push_back(id);
+    };
 
     // 1. Concrete enemy / character / critter / boss object types
     static const char* kCharObjs[] = {
@@ -202,16 +207,20 @@ static void ClearEntireDungeonWorld(void* player) {
         if (obj < 0) continue;
         ForInstances(obj, [](void* inst, void* c) {
             auto* k = (ClearCtx*)c;
-            if (InstId(inst) == k->pid) return;
+            int id = InstId(inst);
+            if (id == k->pid) return;
             double team = WorldReal(inst, V_TEAM, -1);
             if (team == k->pTeam) {
                 // Keep allied familiars and bring them cleanly to the arena start
                 SetPos(inst, g_spire.startX + RndF(-14, 14), g_spire.startY + RndF(-8, 8));
                 return;
             }
-            SetPos(inst, 16.f, 16.f);
+            SetPos(inst, 96.f, 96.f);
             SetR(inst, V_HEALTH, 0);
-            k->kill->push_back(inst);
+            if (id >= 100000) {
+                for (int x : *k->kill) if (x == id) return;
+                k->kill->push_back(id);
+            }
         }, &ctx);
     }
 
@@ -234,10 +243,15 @@ static void ClearEntireDungeonWorld(void* player) {
         if (obj < 0) continue;
         ForInstances(obj, [](void* inst, void* c) {
             auto* k = (ClearCtx*)c;
-            SetPos(inst, 16.f, 16.f);
-            k->kill->push_back(inst);
+            SetPos(inst, 96.f, 96.f);
+            int id = InstId(inst);
+            if (id >= 100000) {
+                for (int x : *k->kill) if (x == id) return;
+                k->kill->push_back(id);
+            }
         }, &ctx);
     }
+    (void)addKill;
 
     // 3. NEVER destroy OBJ_ITEM (protects player inventory, cash & equipped gear 100%!).
     // Only relocate strictly unowned ground drops (Owner < 0 && Equipped == 0 && not in InventorySlot) out of the arena.
@@ -262,75 +276,137 @@ static void ClearEntireDungeonWorld(void* player) {
         if (WorldReal(inst, V_EQUIPPED, 0) > 0) return;
         int iid = InstId(inst);
         for (int ki : *k->keep) if (ki == iid) return;
-        SetPos(inst, 16.f, 16.f);
+        SetPos(inst, 96.f, 96.f);
     }, &ictx);
 
-    // Destroy collected instances safely outside ForInstances iteration
-    for (void* inst : toDestroy) InstanceDestroy(inst);
+    // Destroy collected instances safely by re-resolving each ID via WorldInst (prevents use-after-free if a parent's Destroy already freed a child like EnergyLight/PeddlerTable)
+    for (int id : toDestroyIds) {
+        void* live = WorldInst(id);
+        if (live) InstanceDestroy(live);
+    }
     s_arenaProps.clear();
 }
 
-// 14 room templates: returns 0=open, 1=pillar wall, 2=accent floor, 3=trap
+// 18 rich architectural room templates:
+// 0=open primary, 1=interior pillar, 2=accent carpet/mosaic, 3=trap,
+// 4=architectural chamfered wall (non-rectangular room shapes!),
+// 5=destructible barrels/jars/crates in safe side corners, 6=decorative statue/lamp/rack, 7=edged border trim
 static int TemplateCell(int tmpl, int lx, int ly, int w, int h) {
     int cx = w / 2, cy = h / 2;
-    // Always keep south spawn (cx, h-3) and north portal (cx, 2) clear
-    if (abs(lx - cx) <= 2 && (ly <= 3 || ly >= h - 4)) return 0;
-    switch (tmpl % 14) {
-    case 0: // Open colosseum
-        return (abs(lx - cx) <= 3 && abs(ly - cy) <= 2) ? 2 : 0;
-    case 1: // 4-Pillar sanctum
+    // Always keep south spawn (cx, h-3) and north portal (cx, 2) completely clear
+    if (abs(lx - cx) <= 2 && (ly <= 3 || ly >= h - 4)) return (lx == cx) ? 2 : 0;
+    // Perimeter 1-tile stone border trim (unless overridden by template)
+    bool edgeTrim = (lx == 1 || lx == w - 2 || ly == 1 || ly == h - 2);
+    // Corner Manhattan distance for chamfered octagon / cross rooms
+    int cDist = (lx < cx ? lx - 1 : (w - 2 - lx)) + (ly < cy ? ly - 1 : (h - 2 - ly));
+
+    switch (tmpl % 18) {
+    case 0: // Octagonal colosseum with corner barrels
+        if (cDist <= 1) return 4;
+        if (cDist == 2 && (lx == 2 || lx == w - 3)) return 5;
+        if (abs(lx - cx) <= 3 && abs(ly - cy) <= 2) return 2;
+        return edgeTrim ? 7 : 0;
+    case 1: // 4-Pillar cathedral sanctum + side statues
         if ((lx == 4 || lx == w - 5) && (ly == 4 || ly == h - 5)) return 1;
-        return (abs(lx - cx) <= 2 && abs(ly - cy) <= 1) ? 2 : 0;
-    case 2: // Cross carpet / shallow channels
+        if ((lx == 2 || lx == w - 3) && ly == cy) return 6;
+        if ((lx == 1 || lx == w - 2) && (ly == 1 || ly == h - 2)) return 5;
+        if (abs(lx - cx) <= 2 && abs(ly - cy) <= 1) return 2;
+        return edgeTrim ? 7 : 0;
+    case 2: // Cross carpet hall with recessed corner alcoves
+        if (cDist <= 2 && (lx <= 2 || lx >= w - 3) && (ly <= 2 || ly >= h - 3)) return 4;
         if ((lx == cx - 4 || lx == cx + 4) && (ly == cy - 2 || ly == cy + 2)) return 1;
         if (lx == cx || ly == cy) return 2;
-        return 0;
-    case 3: // Hollow ring corridor
+        if ((lx == 3 || lx == w - 4) && (ly == 1 || ly == h - 2)) return 5;
+        return edgeTrim ? 7 : 0;
+    case 3: // Hollow ring gallery + destructible supply corners
         if (abs(lx - cx) == 4 && abs(ly - cy) <= 2 && ly != cy) return 1;
         if (abs(ly - cy) == 3 && abs(lx - cx) <= 3 && lx != cx) return 1;
-        return (abs(lx - cx) <= 2 && abs(ly - cy) <= 1) ? 2 : 0;
-    case 4: // Twin bridges
-        if (ly == cy && (abs(lx - cx) == 1 || abs(lx - cx) == 6)) return 1;
+        if ((lx == 1 || lx == w - 2) && (ly == 2 || ly == h - 3)) return 5;
+        if (abs(lx - cx) <= 2 && abs(ly - cy) <= 1) return 2;
+        return edgeTrim ? 7 : 0;
+    case 4: // Chamfered twin-bridge hall
+        if (cDist <= 1) return 4;
+        if (ly == cy && (abs(lx - cx) == 2 || abs(lx - cx) == 6)) return 1;
         if (abs(lx - cx) <= 2) return 2;
-        return 0;
-    case 5: // 4 corner altars
+        if ((lx == 2 || lx == w - 3) && (ly == cy - 2 || ly == cy + 2)) return 5;
+        return edgeTrim ? 7 : 0;
+    case 5: // Grand altar hall with corner statues & barrels
         if ((lx == 3 || lx == w - 4) && (ly == 3 || ly == h - 4)) return 1;
-        if (abs(lx - cx) == 3 && abs(ly - cy) == 2) return 2;
-        return 0;
-    case 6: // Checkerboard pillars
+        if ((lx == 1 || lx == w - 2) && (ly == 1 || ly == h - 2)) return 5;
+        if ((lx == 2 || lx == w - 3) && ly == cy) return 6;
+        if (abs(lx - cx) <= 3 && abs(ly - cy) <= 2) return 2;
+        return edgeTrim ? 7 : 0;
+    case 6: // Staggered colonnade + side barrels
         if (lx >= 4 && lx <= w - 5 && ly >= 4 && ly <= h - 5 && (lx % 4 == 0) && (ly % 3 == 1)) return 1;
-        return 0;
-    case 7: // Trap matrix
+        if ((lx == 1 || lx == w - 2) && (ly == cy - 1 || ly == cy + 1)) return 5;
+        if (lx == cx) return 2;
+        return edgeTrim ? 7 : 0;
+    case 7: // Spike & trap gauntlet (chamfered)
+        if (cDist <= 1) return 4;
         if ((lx == 5 || lx == w - 6) && (ly == 4 || ly == h - 5)) return 3;
-        if (lx == cx && ly == cy) return 2;
-        return 0;
-    case 8: // Symmetric side cover
+        if ((lx == 2 || lx == w - 3) && ly == cy) return 5;
+        if (abs(lx - cx) <= 2 && abs(ly - cy) <= 1) return 2;
+        return edgeTrim ? 7 : 0;
+    case 8: // Side-bunker arena with wall niches
         if ((lx == 5 || lx == w - 6) && abs(ly - cy) <= 2 && ly != cy) return 1;
-        return (abs(lx - cx) <= 2) ? 2 : 0;
-    case 9: // Witch sanctum
-        if (abs(lx - cx) == 5 && abs(ly - cy) == 3) return 1;
+        if ((lx == 1 || lx == w - 2) && (ly == 1 || ly == h - 2)) return 6;
+        if ((lx == 2 || lx == w - 3) && (ly == 2 || ly == h - 3)) return 5;
+        if (abs(lx - cx) <= 2) return 2;
+        return edgeTrim ? 7 : 0;
+    case 9: // Witch octagon sanctum
+        if (cDist <= 2) return 4;
+        if (abs(lx - cx) == 5 && abs(ly - cy) == 2) return 1;
         if ((lx - cx) * (lx - cx) + (ly - cy) * (ly - cy) <= 16) return 2;
-        return 0;
-    case 10: // Big team-fight colosseum (28x18+)
+        return edgeTrim ? 7 : 0;
+    case 10: // Big team-fight colosseum (28x18+, chamfered corners + side supply crates)
+        if (cDist <= 2) return 4;
         if ((lx == 6 || lx == w - 7 || lx == cx) && (ly == 5 || ly == h - 6)) return 1;
         if ((lx == 10 || lx == w - 11) && ly == cy) return 1;
+        if ((lx == 2 || lx == w - 3) && (ly == cy - 2 || ly == cy + 2)) return 5;
         if (abs(lx - cx) <= 4 && abs(ly - cy) <= 2) return 2;
-        return 0;
-    case 11: // Big twin-altar battlefield (30x18+)
+        return edgeTrim ? 7 : 0;
+    case 11: // Big twin-altar cathedral (30x18+)
+        if (cDist <= 1) return 4;
         if ((abs(lx - cx) == 7) && abs(ly - cy) <= 2 && ly != cy) return 1;
         if ((abs(lx - cx) == 3) && (ly == 4 || ly == h - 5)) return 1;
+        if ((lx == 2 || lx == w - 3) && (ly == 2 || ly == h - 3)) return 5;
+        if ((lx == 2 || lx == w - 3) && ly == cy) return 6;
         if (ly == cy || abs(lx - cx) == 7) return 2;
-        return 0;
-    case 12: // Merchant / Forge hall
-        if ((lx == 3 || lx == w - 4) && (ly == 3 || ly == h - 4)) return 1;
-        if (abs(lx - cx) <= 4 && abs(ly - cy) <= 2) return 2;
-        return 0;
-    case 13: // Boss throne room
+        return edgeTrim ? 7 : 0;
+    case 12: // Cozy Merchant / Forge / Campfire / Event / Treasure hall (chamfered + carpet + decorative edges)
+        if (cDist <= 1) return 4;
+        if ((lx == 2 || lx == w - 3) && (ly == 2 || ly == h - 3)) return 5;
+        if ((lx == 1 || lx == w - 2) && ly == cy) return 6;
+        if (abs(lx - cx) <= 5 && abs(ly - cy) <= 2) return 2;
+        return edgeTrim ? 7 : 0;
+    case 13: // Boss grand throne cathedral
+        if (cDist <= 2) return 4;
         if ((lx == 5 || lx == w - 6) && (ly == 4 || ly == h - 5 || ly == cy)) return 1;
+        if ((lx == 2 || lx == w - 3) && (ly == cy - 2 || ly == cy + 2)) return 6;
         if (abs(lx - cx) <= 3 && ly >= 3 && ly <= h - 4) return 2;
-        return 0;
+        return edgeTrim ? 7 : 0;
+    case 14: // Asymmetric ruins (diagonal cover + barrel caches)
+        if ((lx == cx - 4 && ly == cy - 2) || (lx == cx + 4 && ly == cy + 2) || (lx == cx + 3 && ly == cy - 3) || (lx == cx - 3 && ly == cy + 3)) return 1;
+        if ((lx == 1 || lx == w - 2) && (ly == 2 || ly == h - 3)) return 5;
+        if (abs(lx - cx) + abs(ly - cy) <= 4) return 2;
+        return edgeTrim ? 7 : 0;
+    case 15: // Cross-shaped dungeon chapel (deep corner cut-outs!)
+        if ((lx <= 3 || lx >= w - 4) && (ly <= 2 || ly >= h - 3)) return 4;
+        if ((lx == 4 || lx == w - 5) && ly == cy) return 6;
+        if (abs(lx - cx) <= 2 || abs(ly - cy) <= 1) return 2;
+        return edgeTrim ? 7 : 0;
+    case 16: // Diamond sanctum with 4 supply crates
+        if (cDist <= 2) return 4;
+        if ((lx == cx - 3 || lx == cx + 3) && (ly == cy - 2 || ly == cy + 2)) return 5;
+        if (abs(lx - cx) + abs(ly - cy) <= 5) return 2;
+        return edgeTrim ? 7 : 0;
+    case 17: // Double-wing barracks
+        if ((lx == cx - 5 || lx == cx + 5) && (ly == 3 || ly == h - 4)) return 1;
+        if ((lx == 1 || lx == w - 2) && (ly == 1 || ly == h - 2)) return 5;
+        if (ly == cy || lx == cx) return 2;
+        return edgeTrim ? 7 : 0;
     }
-    return 0;
+    return edgeTrim ? 7 : 0;
 }
 
 static SpireElite* FindTracked(int id) {
@@ -356,8 +432,14 @@ struct VanillaRoster {
     int maxRace;
     int maxJobs;
     std::vector<int> validJobs;
+    std::vector<int> validRaces;
 };
 static VanillaRoster s_roster;
+
+static bool IsValidRaceId(int r) {
+    for (int v : s_roster.validRaces) if (v == r) return true;
+    return false;
+}
 
 static void EnsureRoster() {
     if (s_roster.ready) return;
@@ -366,6 +448,19 @@ static void EnsureRoster() {
     int mr = (ra && (ra->kind & 0xFFFFFF) == VALUE_REAL && ra->real >= 6) ? (int)ra->real : 35;
     if (mr > 36) mr = 36;
     s_roster.maxRace = mr;
+
+    // Validate real 1-based vanilla races from Class_Data (slot 0 & slot 33 are uninitialised / crash SpawnCharacter!)
+    for (int r = 1; r <= mr; r++) {
+        if (r == 33) continue;
+        const char* nm = GGetStr(35, 0, r);
+        double setupFn = GGetReal(35, 5, r);
+        if (nm && *nm && !strstr(nm, "Uninitialised") && !strstr(nm, "Placeholder") && setupFn > 0) {
+            s_roster.validRaces.push_back(r);
+        }
+    }
+    if (s_roster.validRaces.empty()) {
+        for (int r = 1; r <= 32; r++) s_roster.validRaces.push_back(r);
+    }
 
     // Inspect global.JobName (80) to discover exact valid AIClass indices (0..N-1)
     RValue* jn = GlobalSlot(G_JOB_NAME);
@@ -380,12 +475,12 @@ static void EnsureRoster() {
                 m += snprintf(buf + m, sizeof buf - m, " %d=%s", i, nm);
             }
         }
-        Log("SPIRE: Roster ready: maxRace=%d JobName len=%d valid=%u:%s",
-            s_roster.maxRace, jc, (unsigned)s_roster.validJobs.size(), buf);
+        Log("SPIRE: Roster ready: validRaces=%u (max=%d) validJobs=%u:%s",
+            (unsigned)s_roster.validRaces.size(), s_roster.maxRace, (unsigned)s_roster.validJobs.size(), buf);
     }
     if (s_roster.validJobs.empty()) {
         for (int i = 0; i < 4; i++) s_roster.validJobs.push_back(i);
-        Log("SPIRE: Roster fallback: maxRace=%d jobs=0..3", s_roster.maxRace);
+        Log("SPIRE: Roster fallback: validRaces=%u jobs=0..3", (unsigned)s_roster.validRaces.size());
     }
     s_roster.maxJobs = (int)s_roster.validJobs.size();
 }
@@ -396,13 +491,13 @@ struct BossArchetypeDef {
     int jobPref; // preferred AIClass index (mod validJobs.size())
     int color;
 };
-// Verified JobName indices: 0=战士 1=弓箭手 2=学者 3=焚炎者 4=织血者 5=牧师 6=执法者 7=乞讨者 8=术士 9=预兆骑士 10=坦克 11=小偷 12=吟游诗人 13=领袖 14=死灵法师
+// Verified 1-based races & JobName indices (0=战士 1=弓箭手 2=学者 3=焚炎者 4=织血者 5=牧师 6=执法者 8=术士 9=预兆骑士 10=坦克 11=小偷 12=吟游诗人 14=死灵法师)
 static const BossArchetypeDef kBossTypes[8] = {
-    {"猩红骑士王",   5, 0,  9,  K_CRIMSON}, // BloodFallen / Human 预兆骑士
-    {"烈阳大祭司",   11, 1, 5,  K_GOLD},    // Celestial / Elf 牧师
+    {"猩红骑士王",   5, 1,  9,  K_CRIMSON}, // BloodFallen / Human 预兆骑士
+    {"烈阳大祭司",   11, 2, 5,  K_GOLD},    // Celestial / Elf 牧师
     {"熔炉巨像王",   4, 12, 3,  K_ORANGE},  // Golem / Magnite 焚炎者
     {"冥渊死灵主",   6, 35, 14, K_PURPLE},  // Skulltist / Corpse 死灵法师
-    {"时穹魔导使",   14, 34,8,  K_CYAN},    // Quooz / EMPU 术士
+    {"时穹魔导使",   14, 13,8,  K_CYAN},    // Quooz / Cyber 术士
     {"深海潮汐领主", 21, 20,1,  K_ICE},     // Crabman / Scilit 弓箭手
     {"腐化粘液女皇", 28, 31,4,  K_GREEN},   // SlimeGirl / Gloomp 织血者
     {"结界大魔女",   11, 5, 8,  K_PINK},    // Witch Labyrinth exclusive: 术士
@@ -415,44 +510,48 @@ static int PickValidJob(int pref, bool eliteOrBoss) {
     }
     for (int tries = 0; tries < 16; tries++) {
         int j = s_roster.validJobs[rand() % s_roster.validJobs.size()];
-        if (j == 13) continue; // skip Leader (13) which expects vanilla squad/room state
-        if (eliteOrBoss && j == 7) continue; // never make Elites/Bosses a Beggar (乞讨者)
+        if (j == 13 || j == 7) continue; // skip Leader (13, expects vanilla squad/room) & Beggar (7, passive non-combatant)
         return j;
     }
     return s_roster.validJobs[0];
 }
 
+static int SanitizeRace(int cand) {
+    if (IsValidRaceId(cand)) return cand;
+    return s_roster.validRaces.empty() ? 1 : s_roster.validRaces[rand() % s_roster.validRaces.size()];
+}
+
 static void PickBiomeEnemySpec(int biome, int tier, int* outRace, int* outJob, int* outBossArch) {
     EnsureRoster();
-    int mr = s_roster.maxRace > 0 ? s_roster.maxRace : 1;
     if (tier == 4 || tier == 5) {
         int arch = (tier == 5 || biome == BM_WITCH_LABYRINTH) ? 7 : ((g_spire.act - 1 + biome) % 7);
         *outBossArch = arch;
         const BossArchetypeDef& bd = kBossTypes[arch];
-        *outRace = ((rand() % 2 == 0) ? bd.raceA : bd.raceB) % mr;
+        *outRace = SanitizeRace((rand() % 2 == 0) ? bd.raceA : bd.raceB);
         *outJob = PickValidJob(bd.jobPref, true);
         return;
     }
     *outBossArch = -1;
-    static const int kCastleR[] = {0, 1, 2, 5, 11, 16};
+    // Verified 1-based races (never 0 or 33!)
+    static const int kCastleR[] = {1, 2, 3, 5, 11, 16};
     static const int kCavernR[] = {3, 7, 8, 9, 10, 15, 19};
     static const int kForgeR[]  = {2, 4, 12, 16, 17, 18};
     static const int kWaterR[]  = {20, 21, 22, 23, 24, 25, 26};
-    static const int kSewerR[]  = {27, 28, 29, 30, 31, 32, 33};
-    static const int kLabR[]    = {4, 13, 14, 17, 18, 34};
+    static const int kSewerR[]  = {27, 28, 29, 30, 31, 32};
+    static const int kLabR[]    = {4, 13, 14, 17, 18, 24};
     static const int kWitchR[]  = {5, 6, 11, 13, 28, 31, 35};
     const int* rp = kCastleR; int rn = 6;
     switch (biome) {
     case BM_CAVERN:          rp = kCavernR; rn = 7; break;
     case BM_FORGE:           rp = kForgeR;  rn = 6; break;
     case BM_WATERWORKS:      rp = kWaterR;  rn = 7; break;
-    case BM_SEWER:           rp = kSewerR;  rn = 7; break;
+    case BM_SEWER:           rp = kSewerR;  rn = 6; break;
     case BM_LAB:             rp = kLabR;    rn = 6; break;
     case BM_WITCH_LABYRINTH: rp = kWitchR;  rn = 7; break;
     default: break;
     }
-    *outRace = rp[rand() % rn] % mr;
-    // Pick varied vanilla AI jobs across all 15 valid JobName slots (excluding Beggar for Elites)
+    *outRace = SanitizeRace(rp[rand() % rn]);
+    // Pick varied vanilla AI jobs across all verified combat JobName slots
     *outJob = PickValidJob(-1, tier >= 3);
 }
 
@@ -501,6 +600,8 @@ static int SpawnOneEnemy(void* player, float x, float y, int tier, uint32_t affi
     };
 
     bool wantCritter = (!isBoss && tier == 0 && (rand() % 100 < 24));
+    int critIdx = rand() % 3;
+    int bIdx = (g_spire.biome >= 0 && g_spire.biome < BM_COUNT) ? g_spire.biome : 0;
     if (!wantCritter && spawnChar) {
         RValue a[8] = {}, r = {};
         for (int i = 0; i < 8; i++) a[i].kind = VALUE_REAL;
@@ -529,8 +630,7 @@ static int SpawnOneEnemy(void* player, float x, float y, int tier, uint32_t affi
         FreeValue(&r);
     }
     if (id < 0) {
-        int bIdx = (g_spire.biome >= 0 && g_spire.biome < BM_COUNT) ? g_spire.biome : 0;
-        GmlScript mk = (GmlScript)FindScript(kBiomeCritters[bIdx][rand() % 3]);
+        GmlScript mk = (GmlScript)FindScript(kBiomeCritters[bIdx][critIdx]);
         if (mk) {
             // CreateRat reads up to 4 args ([esi+0xc]); pass 4 zero-padded args for all Create* critter scripts!
             RValue a[4] = {}, r = {};
@@ -631,7 +731,8 @@ static void QueueWave(int waveIdx) {
         for (int tries = 0; tries < 24; tries++) {
             float fx = RndF(x0, x1), fy = RndF(y0, y1);
             int lx = (int)(fx / 16.f) - g_spire.tx0, ly = (int)(fy / 16.f) - g_spire.ty0;
-            if (TemplateCell(g_spire.templateId, lx, ly, g_spire.tw, g_spire.th) == 1) continue;
+            int tc = TemplateCell(g_spire.templateId, lx, ly, g_spire.tw, g_spire.th);
+            if (tc == 1 || tc == 4 || tc == 5 || tc == 6) continue;
             float dx = fx - g_spire.startX, dy = fy - g_spire.startY;
             if (dx * dx + dy * dy < 64.f * 64.f) continue; // never spawn on player's face
             *ox = fx; *oy = fy; return;
@@ -711,11 +812,12 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     if (nodeType == NT_BIG_COMBAT) { tw = 28; th = 18; tmpl = 10 + (rand() % 2); }
     else if (nodeType == NT_BIG_ELITE) { tw = 30; th = 18; tmpl = 10 + (rand() % 2); }
     else if (nodeType == NT_BOSS) { tw = 26; th = 16; tmpl = 13; }
-    else if (nodeType == NT_SHOP || nodeType == NT_FORGE) { tw = 18; th = 12; tmpl = 12; }
-    else if (nodeType == NT_CAMPFIRE || nodeType == NT_TREASURE || nodeType == NT_EVENT) { tw = 18; th = 12; tmpl = 0; }
+    else if (nodeType == NT_SHOP || nodeType == NT_FORGE) { tw = 22; th = 14; tmpl = 12; }
+    else if (nodeType == NT_CAMPFIRE || nodeType == NT_TREASURE || nodeType == NT_EVENT) { tw = 20; th = 14; tmpl = 12; }
     else {
         tw = 20 + (rand() % 2) * 2; th = 14;
-        tmpl = (biome == BM_WITCH_LABYRINTH && (rand() % 2 == 0)) ? 9 : (rand() % 10);
+        static const int kCombatTmpls[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17};
+        tmpl = (biome == BM_WITCH_LABYRINTH && (rand() % 3 == 0)) ? 9 : kCombatTmpls[rand() % 14];
     }
     if (tw > W - 8) tw = W - 8;
     if (th > H - 8) th = H - 8;
@@ -744,10 +846,11 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     if (spireFloor > 25) spireFloor = 25;
     if (RValue* flv = GlobalSlot(G_FLOOR)) { flv->kind = VALUE_REAL; flv->real = (double)spireFloor; }
 
+    SpireStationsClear();
     ClearEntireDungeonWorld(player);
 
-    int wallId = 1, pillarId = 2, floorId = 16, accentFloorId = 22;
-    BiomeTiles(biome, &wallId, &pillarId, &floorId, &accentFloorId);
+    int wallId = 1, pillarId = 2, floorId = 16, borderFloorId = 20, accentFloorId = 22;
+    BiomeTiles(biome, &wallId, &pillarId, &floorId, &borderFloorId, &accentFloorId);
 
     // Clear global flooded/slime floor modifiers so the arena is always dry solid ground
     if (RValue* fl = GlobalSlot(G_FLOOR_FLOODED)) { fl->kind = VALUE_REAL; fl->real = 0; }
@@ -770,37 +873,54 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     }
 
     int oTrap = AssetIndex("Trap");
-    // Step 2: Build the brand-new sealed arena from scratch!
-    // Force dirty sentinel (999) in Wall_Data BEFORE ChangeWall so ChangeWall NEVER early-returns and ALWAYS updates
-    // Wall_Data, Wall_IndexCache, Wall_Visible, World_Data (+1 / -1), and WorldPath (mp_grid) cleanly!
+    int oBarrel = AssetIndex("Barrel");
+    int oCrate = AssetIndex("Crate");
+    int oJar = AssetIndex("Jar");
+    int oStatue = AssetIndex("RockStatue");
+    int oLamp = AssetIndex("Lamp");
+    int oPot = AssetIndex("FlowerPot");
+    int oCrystal = AssetIndex("PowerCrystal");
+    int oFlame = AssetIndex("FlameLight");
+
+    // Step 2: Build the brand-new sealed architectural arena from scratch!
     for (int dy = -1; dy <= th; dy++) {
         for (int dx = -1; dx <= tw; dx++) {
             int tx = tx0 + dx, ty = ty0 + dy;
             if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) continue;
             bool border = (dx <= 0 || dx >= tw - 1 || dy <= 0 || dy >= th - 1);
+            int cell = border ? 4 : TemplateCell(tmpl, dx, dy, tw, th);
             GSetReal(G_WALL_DATA, tx, ty, 999);
-            if (border) {
+            if (border || cell == 4) {
                 CallChangeWall(world, tx, ty, wallId);
                 GSetReal(G_WORLD_DATA, tx, ty, 1.0);
                 GSetReal(G_WALL_VIS, tx, ty, 1.0);
-                SetFloorTile(tx, ty, floorId);
+                SetFloorTile(tx, ty, borderFloorId);
+            } else if (cell == 1) {
+                CallChangeWall(world, tx, ty, pillarId);
+                GSetReal(G_WORLD_DATA, tx, ty, 1.0);
+                GSetReal(G_WALL_VIS, tx, ty, 1.0);
+                SetFloorTile(tx, ty, borderFloorId);
             } else {
-                int cell = TemplateCell(tmpl, dx, dy, tw, th);
-                if (cell == 1) {
-                    CallChangeWall(world, tx, ty, pillarId);
-                    GSetReal(G_WORLD_DATA, tx, ty, 1.0);
-                    GSetReal(G_WALL_VIS, tx, ty, 1.0);
-                    SetFloorTile(tx, ty, floorId);
-                } else {
-                    CallChangeWall(world, tx, ty, 0);
-                    GSetReal(G_WALL_DATA, tx, ty, 0);
-                    GSetReal(G_WORLD_DATA, tx, ty, -1.0);
-                    GSetReal(G_WALL_VIS, tx, ty, 1.0);
-                    SetFloorTile(tx, ty, cell == 2 ? accentFloorId : floorId);
-                    if (cell == 3 && oTrap >= 0) {
-                        int tr = MakeObj(tx * 16.f + 8.f, ty * 16.f + 8.f, oTrap);
-                        if (tr >= 100000) s_arenaProps.push_back(tr);
-                    }
+                CallChangeWall(world, tx, ty, 0);
+                GSetReal(G_WALL_DATA, tx, ty, 0);
+                GSetReal(G_WORLD_DATA, tx, ty, -1.0);
+                GSetReal(G_WALL_VIS, tx, ty, 1.0);
+                int fTile = (cell == 2) ? accentFloorId : (cell == 7 ? borderFloorId : floorId);
+                SetFloorTile(tx, ty, fTile);
+                if (cell == 3 && oTrap >= 0) {
+                    int tr = MakeObj(tx * 16.f + 8.f, ty * 16.f + 8.f, oTrap);
+                    if (tr >= 100000) s_arenaProps.push_back(tr);
+                } else if (cell == 5) {
+                    // Destructible native supply barrels / crates / jars in safe corners
+                    int pick = (dx + dy) % 3;
+                    int obj = (pick == 0 && oBarrel >= 0) ? oBarrel : (pick == 1 && oJar >= 0) ? oJar : oCrate;
+                    if (obj >= 0) { int pr = MakeObj(tx * 16.f + 8.f, ty * 16.f + 8.f, obj); if (pr >= 100000) s_arenaProps.push_back(pr); }
+                } else if (cell == 6) {
+                    // Decorative native statues / lamps / flowerpots (keep PowerCrystal strictly in Brass Power Lab!)
+                    int obj = (biome == BM_LAB) ? (oCrystal >= 0 ? oCrystal : oLamp) :
+                              (biome == BM_WITCH_LABYRINTH) ? (oStatue >= 0 ? oStatue : oLamp) :
+                              ((dx % 2 == 0 && oStatue >= 0) ? oStatue : (oPot >= 0 ? oPot : oLamp));
+                    if (obj >= 0) { int pr = MakeObj(tx * 16.f + 8.f, ty * 16.f + 8.f, obj); if (pr >= 100000) s_arenaProps.push_back(pr); }
                 }
             }
         }
@@ -813,7 +933,8 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
         int openTotal = 0, blockedCount = 0;
         for (int dy = 1; dy <= th - 2; dy++) {
             for (int dx = 1; dx <= tw - 2; dx++) {
-                if (TemplateCell(tmpl, dx, dy, tw, th) == 1) continue;
+                int tc = TemplateCell(tmpl, dx, dy, tw, th);
+                if (tc == 1 || tc == 4 || tc == 5 || tc == 6) continue;
                 openTotal++;
                 int tx = tx0 + dx, ty = ty0 + dy;
                 RValue a[2] = {}, r = {};
@@ -825,7 +946,6 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
                 FreeValue(&r);
                 if (sol) {
                     blockedCount++;
-                    // Emergency repair if anything still marked it solid
                     GSetReal(G_WORLD_DATA, tx, ty, -1.0);
                     GSetReal(G_WALL_DATA, tx, ty, 0);
                 }
@@ -837,37 +957,51 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     // Resolve object indices via AssetIndex (fail-safe)
     int oTorch = AssetIndex("Torch");
     int oPeddler = AssetIndex("Peddler");
+    int oPedTable = AssetIndex("PeddlerTable");
     int oAnvil = AssetIndex("Anvil");
     int oWorkbench = AssetIndex("Workbench");
 
-    // Place torches along arena walls for rich native Dredgers lighting
+    // Place torches along interior wall edges (skip chamfered walls!)
     int torchStep = tw >= 26 ? 6 : 5;
-    for (int dx = 2; dx <= tw - 3 && oTorch >= 0; dx += torchStep) {
-        int t1 = MakeObj((tx0 + dx) * 16.f + 8.f, (ty0 + 1) * 16.f + 6.f, oTorch);
-        int t2 = MakeObj((tx0 + dx) * 16.f + 8.f, (ty0 + th - 2) * 16.f + 10.f, oTorch);
-        if (t1 >= 100000) s_arenaProps.push_back(t1);
-        if (t2 >= 100000) s_arenaProps.push_back(t2);
+    for (int dx = 3; dx <= tw - 4 && oTorch >= 0; dx += torchStep) {
+        if (TemplateCell(tmpl, dx, 1, tw, th) != 4) {
+            int t1 = MakeObj((tx0 + dx) * 16.f + 8.f, (ty0 + 1) * 16.f + 6.f, oTorch);
+            if (t1 >= 100000) s_arenaProps.push_back(t1);
+        }
+        if (TemplateCell(tmpl, dx, th - 2, tw, th) != 4) {
+            int t2 = MakeObj((tx0 + dx) * 16.f + 8.f, (ty0 + th - 2) * 16.f + 10.f, oTorch);
+            if (t2 >= 100000) s_arenaProps.push_back(t2);
+        }
     }
 
     // Move player cleanly to south entrance
     SetPos(player, g_spire.startX, g_spire.startY);
     FxRing(g_spire.startX, g_spire.startY, 4, 34, 24, biome == BM_WITCH_LABYRINTH ? K_CRIMSON : K_CYAN, 0);
 
-    // Non-combat room props
-    float midX = (tx0 + tw * 0.5f) * 16.f, midY = (ty0 + th * 0.45f) * 16.f;
-    if (nodeType == NT_SHOP && oPeddler >= 0) {
-        int ped = MakeObj(midX - 48.f, midY - 12.f, oPeddler);
-        if (ped >= 100000) s_arenaProps.push_back(ped);
+    // Physical room furnishings + IN-WORLD interactive stations (ZERO forced modal GUIs!)
+    float midX = (tx0 + tw * 0.5f) * 16.f, midY = (ty0 + th * 0.48f) * 16.f;
+    if (nodeType == NT_SHOP) {
+        if (oPeddler >= 0)  { int id = MakeObj(midX - 104.f, midY - 6.f, oPeddler); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oPedTable >= 0) { int id = MakeObj(midX - 104.f, midY + 14.f, oPedTable); if (id >= 100000) s_arenaProps.push_back(id); }
     } else if (nodeType == NT_FORGE) {
-        int anv = oAnvil >= 0 ? MakeObj(midX - 32.f, midY - 8.f, oAnvil) : -1;
-        int wb  = oWorkbench >= 0 ? MakeObj(midX + 32.f, midY - 8.f, oWorkbench) : -1;
-        if (anv >= 100000) s_arenaProps.push_back(anv);
-        if (wb >= 100000) s_arenaProps.push_back(wb);
+        if (oAnvil >= 0)     { int id = MakeObj(midX - 56.f, midY - 16.f, oAnvil); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oCrystal >= 0)   { int id = MakeObj(midX,        midY - 32.f, oCrystal); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oWorkbench >= 0) { int id = MakeObj(midX + 56.f, midY - 16.f, oWorkbench); if (id >= 100000) s_arenaProps.push_back(id); }
+    } else if (nodeType == NT_CAMPFIRE) {
+        // Use standalone Torch braziers (FlameLight is an internal child object requiring a parent Owner!)
+        if (oTorch >= 0)     { int id = MakeObj(midX, midY + 6.f, oTorch); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oAnvil >= 0)     { int id = MakeObj(midX - 58.f, midY - 14.f, oAnvil); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oStatue >= 0)    { int id = MakeObj(midX + 58.f, midY - 14.f, oStatue); if (id >= 100000) s_arenaProps.push_back(id); }
+    } else if (nodeType == NT_EVENT) {
+        if (oStatue >= 0)    { int id = MakeObj(midX, midY - 22.f, oStatue); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oTorch >= 0)     { int id = MakeObj(midX - 24.f, midY - 18.f, oTorch); if (id >= 100000) s_arenaProps.push_back(id); }
+        if (oTorch >= 0)     { int id = MakeObj(midX + 24.f, midY - 18.f, oTorch); if (id >= 100000) s_arenaProps.push_back(id); }
     } else if (nodeType == NT_TREASURE) {
-        SpireArenaSpawnChest(midX, midY, true);
+        SpireArenaSpawnChest(midX - 18.f, midY - 26.f, true);
     }
+    (void)oFlame;
 
-    // Configure waves
+    // Configure waves vs physical non-combat room stations
     bool isFight = (nodeType == NT_COMBAT || nodeType == NT_BIG_COMBAT || nodeType == NT_ELITE || nodeType == NT_BIG_ELITE || nodeType == NT_BOSS);
     if (isFight) {
         g_spire.waveCur = 0;
@@ -880,16 +1014,23 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
         g_spire.prepTimer = 25;
         g_spire.phase = SP_ARENA_PREP;
         SpireRelicOnRoomStart(player);
+        // Add in-combat interactive Fountain Shrine & Buff Rune Pad!
+        if (nodeType != NT_BOSS) {
+            SpireStationsSetupCombatExtras(midX, midY, (tx0 + 2) * 16.f, (tx0 + tw - 2) * 16.f, (ty0 + 2) * 16.f, (ty0 + th - 2) * 16.f);
+        }
         SfxPlay("spire_lock", 0.85, 1.0, 0.0);
     } else {
         g_spire.waveCur = g_spire.waveMax = 0;
         g_spire.portalOpen = true;
         g_spire.phase = SP_ARENA_CLEAR;
-        if (nodeType == NT_EVENT) SpireEventOpen();
-        else if (nodeType == NT_CAMPFIRE) SpireCampfireOpen();
-        else if (nodeType == NT_SHOP) SpireShopOpen();
-        else if (nodeType == NT_FORGE) SpireForgeOpen();
-        else if (nodeType == NT_TREASURE) SpireRelicOpenDraft(1, 3, 1);
+        if (nodeType == NT_EVENT) SpireStationsSetupEvent(midX, midY);
+        else if (nodeType == NT_CAMPFIRE) SpireStationsSetupCampfire(midX, midY);
+        else if (nodeType == NT_SHOP) SpireStationsSetupShop(midX, midY);
+        else if (nodeType == NT_FORGE) SpireStationsSetupForge(midX, midY);
+        else if (nodeType == NT_TREASURE) {
+            SpireStationsSpawnRelicPedestals(midX, midY + 18.f, 1, 3, 1);
+            SpireShowToast("黄金宝藏房：开启上方原版宝箱，并从中央 3 座遗物底座按 E 任选 1 件！", 220);
+        }
     }
     Log("SPIRE: Arena built node=%d (%s) biome=%d (%s) %dx%d at %d,%d tmpl=%d waves=%d",
         nodeType, SpireNodeName(nodeType), biome, SpireBiomeName(biome), tw, th, tx0, ty0, tmpl, g_spire.waveMax);
@@ -913,7 +1054,6 @@ void SpireArenaClearEnemiesForTest() {
         if (inst && Alive(inst)) {
             if (p) DealDamage(p, inst, 999999.0, 0);
             SetR(inst, V_HEALTH, 0);
-            SetPos(inst, 24.f, 24.f);
         }
     }
 }
@@ -1237,27 +1377,32 @@ void SpireArenaTick(void* player) {
 
             float midX = (g_spire.tx0 + g_spire.tw * 0.5f) * 16.f;
             float midY = (g_spire.ty0 + g_spire.th * 0.48f) * 16.f;
+            // Spawn PHYSICAL IN-WORLD Relic Pedestals + native Chests instead of slamming a modal GUI!
             if (nt == NT_BIG_COMBAT) {
-                SpireArenaSpawnChest(midX, midY, true);
-                SpireRelicOpenDraft(1, 4, 1); // 4-pick-1 boosted rarity
+                SpireArenaSpawnChest(midX - 10.f, midY - 30.f, true);
+                SpireStationsSpawnRelicPedestals(midX, midY + 12.f, 1, 4, 1);
+                SpireShowToast("大房团战通关！获得双倍钱币与宝箱，走近中央 4 座遗物底座按 E 任选 1 件！", 220);
             } else if (nt == NT_ELITE) {
-                SpireArenaSpawnChest(midX, midY, true);
-                SpireRelicOpenDraft(2, 3, 1);
+                SpireArenaSpawnChest(midX - 10.f, midY - 30.f, true);
+                SpireStationsSpawnRelicPedestals(midX, midY + 12.f, 2, 3, 1);
+                SpireShowToast("精英战通关！走近中央 3 座高阶遗物底座按 E 任选 1 件！", 220);
             } else if (nt == NT_BIG_ELITE) {
-                SpireArenaSpawnChest(midX - 20.f, midY, true);
-                SpireArenaSpawnChest(midX + 20.f, midY, true);
+                SpireArenaSpawnChest(midX - 28.f, midY - 32.f, true);
+                SpireArenaSpawnChest(midX + 12.f, midY - 32.f, true);
                 g_spire.freeEnchants++;
-                SpireRelicOpenDraft(2, 4, 2); // 2 relic picks + 1 free enchant!
+                SpireStationsSpawnRelicPedestals(midX, midY + 12.f, 2, 4, 2);
+                SpireShowToast("精英大房通关！获得 +1 免费附魔额度，可从中央 4 座遗物底座连选 2 件！", 240);
             } else if (nt == NT_BOSS) {
-                // Full heal on Act Boss clear + Boss Core Relic draft
                 double hm = WorldReal(player, V_HEALTHMAX, 100);
                 DealHeal(player, player, hm);
-                SpireArenaSpawnChest(midX - 24.f, midY, true);
-                SpireArenaSpawnChest(midX + 24.f, midY, true);
-                SpireRelicOpenDraft(3, 3, 1);
+                SpireArenaSpawnChest(midX - 30.f, midY - 32.f, true);
+                SpireArenaSpawnChest(midX + 12.f, midY - 32.f, true);
+                SpireStationsSpawnRelicPedestals(midX, midY + 12.f, 3, 3, 1);
+                SpireStationsSpawnBossActPortals(midX, g_spire.portalY);
             } else {
-                SpireArenaSpawnChest(midX, midY, false);
-                SpireRelicOpenDraft(0, 3, 1);
+                SpireArenaSpawnChest(midX, midY - 28.f, false);
+                SpireStationsSpawnRelicPedestals(midX, midY + 12.f, 0, 3, 1);
+                SpireShowToast("房间已清空！走近中央 3 座遗物底座按 E 拾取，随后走北门或按 M 选下一关", 220);
             }
             Log("SPIRE: Room cleared! node=%d gold=+%d totalCleared=%d", nt, gold, g_spire.totalCleared);
         }
@@ -1327,16 +1472,21 @@ void SpireArenaDrawWorld() {
         s_warnSpr = NanohaSprite("spire_warn_spr");
     }
     if (g_spire.active) {
-        // Draw north exit portal: subtle dim seal when locked, vivid glowing portal when cleared & open
-        int col = g_spire.portalOpen ? K_GOLD : K_RED;
-        int frame = g_spire.portalOpen ? ((s_tick / 8) % 2) : (2 + ((s_tick / 12) % 2));
-        if (s_portalSpr >= 0) {
-            double sc = g_spire.portalOpen ? 1.15 : 0.75;
-            double al = g_spire.portalOpen ? 0.90 : 0.40;
-            DrawSpriteExt(nullptr, s_portalSpr, frame, g_spire.portalX, g_spire.portalY, sc, sc, 0, g_spire.portalOpen ? K_WHITE : 0x5555AA, al);
-        } else if (s_tick % 16 == 0) {
-            FxRing(g_spire.portalX, g_spire.portalY, 4, 18, 16, col, 0);
+        // Draw north exit portal (skip single center portal on Boss Clear since dual Act portals take its place)
+        bool showSinglePortal = !(g_spire.curNodeType == NT_BOSS && g_spire.phase == SP_ARENA_CLEAR);
+        if (showSinglePortal) {
+            int col = g_spire.portalOpen ? K_GOLD : K_RED;
+            int frame = g_spire.portalOpen ? ((s_tick / 8) % 2) : (2 + ((s_tick / 12) % 2));
+            if (s_portalSpr >= 0) {
+                double sc = g_spire.portalOpen ? 1.15 : 0.75;
+                double al = g_spire.portalOpen ? 0.90 : 0.40;
+                DrawSpriteExt(nullptr, s_portalSpr, frame, g_spire.portalX, g_spire.portalY, sc, sc, 0, g_spire.portalOpen ? K_WHITE : 0x5555AA, al);
+            } else if (s_tick % 16 == 0) {
+                FxRing(g_spire.portalX, g_spire.portalY, 4, 18, 16, col, 0);
+            }
         }
+        // Draw all physical in-world stations (relic pedestals, gear racks, campfire, forge, event runes, dual Act portals)
+        SpireStationsDrawWorld();
         // Draw spawn telegraphs
         if (s_warnSpr >= 0) {
             for (auto& sp : s_spawns) {

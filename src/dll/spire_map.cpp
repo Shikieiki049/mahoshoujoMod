@@ -400,19 +400,7 @@ void SpireActChoiceDraw(void* self) {
     drawCard(c2x, "高危路线：魔女结界幕", "魔女结界侵蚀 · 魔女领主 Boss", "双倍精英率 · 必掉灵魂宝石/结界稀有遗物", 0xC850FF, &pickWitch);
 
     if (pickDungeon || pickWitch) {
-        g_spire.act++;
-        g_spire.loopCount = (g_spire.act - 1) / 5;
-        g_spire.phoenixUsedAct = false;
-        g_spire.biome = pickWitch ? BM_WITCH_LABYRINTH : nextDungeon;
-        if (g_spire.loopCount > 0) g_spire.loopAffix = 1 + (rand() % (LA_COUNT - 1));
-        else g_spire.loopAffix = LA_NONE;
-        if (g_spire.relics[RL_ETERNAL_CROWN] > 0) {
-            // Eternal Crown: +3 random/all stats handled via stat hook scaled by act!
-        }
-        SpireMapGenerate(g_spire.act, (int)GetTickCount() + g_spire.act * 97);
-        g_spire.phase = SP_MAP;
-        SfxPlay(pickWitch ? "spire_witch_act" : "spire_enter", 0.9, 1.0, 0.0);
-        SpireSaveRecords();
+        SpireAdvanceAct(pickWitch ? BM_WITCH_LABYRINTH : nextDungeon);
     }
     DrawAlign(0, 0);
 }

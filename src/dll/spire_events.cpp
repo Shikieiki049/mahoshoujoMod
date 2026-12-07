@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <vector>
 #include <map>
 #include <string>
@@ -17,6 +18,7 @@ int InstId(void* inst);
 void* PlayerInst();
 void* FindInstance(int id);
 int ForInstances(int id, void (*fn)(void* inst, void* ctx), void* ctx);
+float PosX(void* inst); float PosY(void* inst);
 double WorldReal(void* inst, int slot, double def);
 void DealDamage(void* attacker, void* target, double amount, int type);
 void DealHeal(void* healer, void* target, double amount);
@@ -32,12 +34,17 @@ void GuiVisibleRect(double* x0, double* y0, double* w, double* h);
 bool MouseGui(double* x, double* y);
 bool MousePressed(int btn);
 void MouseClear(int btn);
+bool KeyPressed(int vk);
+void KeyClear(int vk);
 bool GmlDrawAvailable();
 bool InputAvailable();
 int NanohaSprite(const char* name);
 void DrawSpriteExt(void* self, int spr, int sub, double x, double y, double xs, double ys, double rot, int col, double alpha);
 bool DrawSpriteAvailable();
 void DrawNativeTip(void* self, const char* text, double x, double y);
+void FxRing(float x, float y, float r0, float r1, int dur, int col, int delay);
+void FxGlow(float x, float y, float radius, int dur, int col, int delay);
+void FxSparks(float x, float y, int n, float speed, int dur, int col, int delay, float grav);
 void SfxPlay(const char* name, double gain, double pitch, double vary);
 
 enum {
@@ -803,4 +810,717 @@ void SpireForgeDraw(void* self) {
         SpireFinishNode();
     }
     DrawAlign(0, 0); (void)self;
+}
+
+// ============================================================
+// 5. IN-WORLD PHYSICAL INTERACTIVE ROOM STATIONS (Isaac-style!)
+//    Zero forced full-screen GUIs: walk up to pedestals, racks,
+//    anvils, campfires, event rune pads & dual Act portals and press E!
+// ============================================================
+static std::vector<SpireStation> s_stations;
+static int s_stationTick;
+static int s_nextGroupId = 1;
+
+void SpireStationsClear() {
+    s_stations.clear();
+    g_spire.roomBuffActive = false;
+}
+
+int SpireStationsCount() {
+    int n = 0;
+    for (auto& st : s_stations) if (!st.used) n++;
+    return n;
+}
+
+static int RarityColorBGR(int rar) {
+    switch (rar) {
+    case 1: return 0xFFE650; // Rare cyan/blue
+    case 2: return 0xDC64FF; // Epic purple
+    case 3: return 0x46D7FF; // Boss gold
+    case 4: return 0x3C28E6; // Curse red
+    default: return 0xE0E0E0;
+    }
+}
+static const char* RarityTag(int rar) {
+    static const char* kR[5] = {"普通", "稀有", "史诗", "Boss核心", "诅咒"};
+    return (rar >= 0 && rar < 5) ? kR[rar] : "普通";
+}
+
+static int RollRelicForTier(int tier) {
+    if (tier == 3) return RL_GLASS_CANNON + rand() % 5; // Boss Core (34..38)
+    int r = rand() % 100;
+    if (tier == 2) { // Elite / Big Elite
+        if (r < 45) return RL_TWIN_GLASS + rand() % 6;
+        return RL_CHAIN_CORE + rand() % 12;
+    }
+    if (tier == 1) { // Big Combat / Treasure
+        if (r < 25) return RL_TWIN_GLASS + rand() % 6;
+        if (r < 80) return RL_CHAIN_CORE + rand() % 12;
+        return rand() % 16;
+    }
+    if (r < 10) return RL_TWIN_GLASS + rand() % 6;
+    if (r < 42) return RL_CHAIN_CORE + rand() % 12;
+    return rand() % 16;
+}
+
+void SpireStationsSpawnRelicPedestals(float cx, float cy, int tier, int count, int picks) {
+    if (count < 1) count = 3;
+    if (count > 4) count = 4;
+    int gid = s_nextGroupId++;
+    float spacing = count == 4 ? 42.f : 48.f;
+    float x0 = cx - spacing * (count - 1) * 0.5f;
+    int picked[4] = {-1, -1, -1, -1};
+    for (int i = 0; i < count; i++) {
+        int rid = 0;
+        for (int tries = 0; tries < 24; tries++) {
+            rid = RollRelicForTier(tier);
+            bool dup = false;
+            for (int j = 0; j < i; j++) if (picked[j] == rid) dup = true;
+            if (!dup) break;
+        }
+        picked[i] = rid;
+        SpireStation st = {};
+        st.x = x0 + i * spacing;
+        st.y = cy;
+        st.kind = ST_RELIC_PEDESTAL;
+        st.param1 = rid;
+        st.param2 = SpireRelicRarity(rid);
+        st.cost = 0;
+        st.groupId = gid;
+        st.picksLeft = picks;
+        st.color = RarityColorBGR(st.param2);
+        snprintf(st.title, sizeof st.title, "遗物底座: %s (%s)", SpireRelicName(rid), RarityTag(st.param2));
+        snprintf(st.desc, sizeof st.desc, "%s%s", SpireRelicDesc(rid), picks > 1 ? "  (本组可选 2 件)" : "");
+        s_stations.push_back(st);
+        FxRing(st.x, st.y, 4, 24, 24, st.color, i * 4);
+    }
+    SfxPlay("spire_relic_open", 0.85, 1.0, 0.0);
+}
+
+static void PopulateShopStations(float cx, float cy) {
+    EnsurePools();
+    double priceMul = g_spire.relics[RL_GREED_BOX] > 0 ? 1.8 : 1.0;
+
+    // Upper row: 3 physical Relic Pedestals for sale
+    for (int i = 0; i < 3; i++) {
+        int rid = (i == 2) ? (RL_CHAIN_CORE + rand() % 18) : (rand() % 28);
+        int rar = SpireRelicRarity(rid);
+        int cost = (int)((rar == 2 ? 120 : (rar == 1 ? 80 : 50)) * priceMul);
+        SpireStation st = {};
+        st.x = cx - 44.f + i * 52.f;
+        st.y = cy - 28.f;
+        st.kind = ST_SHOP_RELIC;
+        st.param1 = rid;
+        st.param2 = rar;
+        st.cost = cost;
+        st.color = RarityColorBGR(rar);
+        snprintf(st.title, sizeof st.title, "展台遗物: %s (%s) [%d铜]", SpireRelicName(rid), RarityTag(rar), cost);
+        snprintf(st.desc, sizeof st.desc, "%s", SpireRelicDesc(rid));
+        s_stations.push_back(st);
+    }
+
+    // Middle row: 3 physical Vanilla Equipment Racks (showing real vanilla weapon/armor sprites!)
+    for (int i = 0; i < 3; i++) {
+        int iid = s_vanillaGearPool.empty() ? 1 : s_vanillaGearPool[rand() % s_vanillaGearPool.size()];
+        const char* nm = GGetStr(G_ITEMS, 1, iid); if (!nm) nm = "原版装备";
+        double baseW = GGetReal(G_ITEMS, 11, iid, 30);
+        int cost = (int)((35 + baseW * 0.4 + g_spire.act * 10) * priceMul);
+        if (cost < 30) cost = 30; if (cost > 180) cost = 180;
+        SpireStation st = {};
+        st.x = cx - 44.f + i * 52.f;
+        st.y = cy + 16.f;
+        st.kind = ST_SHOP_GEAR;
+        st.param1 = iid;
+        st.cost = cost;
+        st.color = 0xFFE650;
+        snprintf(st.title, sizeof st.title, "原版装备架: %s (%d铜)", nm, cost);
+        snprintf(st.desc, sizeof st.desc, "按 E 直接花 %d 铜购买入包（同步原版货币，左侧也可找原版旅商交易）", cost);
+        s_stations.push_back(st);
+    }
+
+    // Service altars on the right side
+    SpireStation rer = {};
+    rer.x = cx + 96.f; rer.y = cy - 26.f; rer.kind = ST_SHOP_REROLL; rer.cost = g_spire.shopRerollCost; rer.color = 0x46D7FF;
+    snprintf(rer.title, sizeof rer.title, "刷新货架台 (%d铜)", rer.cost);
+    snprintf(rer.desc, sizeof rer.desc, "按 E 重新刷新房间内的全部遗物底座与装备展架");
+    s_stations.push_back(rer);
+
+    SpireStation heal = {};
+    heal.x = cx + 96.f; heal.y = cy + 6.f; heal.kind = ST_SHOP_HEAL; heal.cost = 40; heal.color = 0x64FF8C;
+    snprintf(heal.title, sizeof heal.title, "圣泉净化盆 (40铜)");
+    snprintf(heal.desc, sizeof heal.desc, "按 E 净化全部污浊并回复 40%% 最大生命");
+    s_stations.push_back(heal);
+
+    SpireStation attr = {};
+    attr.x = cx + 96.f; attr.y = cy + 38.f; attr.kind = ST_SHOP_ATTR; attr.cost = 55; attr.color = 0xDC64FF;
+    snprintf(attr.title, sizeof attr.title, "启迪石碑 (55铜)");
+    snprintf(attr.desc, sizeof attr.desc, "按 E 立即获得 +1 自由属性点");
+    s_stations.push_back(attr);
+}
+
+void SpireStationsSetupShop(float cx, float cy) {
+    SpireStationsClear();
+    g_spire.shopRerollCost = 30;
+    PopulateShopStations(cx, cy);
+    SpireShowToast("旅商军械房：走近展台按 E 购买遗物/原版装备，左侧可找原版旅商交易", 220);
+}
+
+void SpireStationsSetupForge(float cx, float cy) {
+    SpireStationsClear();
+    EnsurePools();
+    g_spire.forgeSelectedIdx = 0;
+
+    SpireStation upg = {};
+    upg.x = cx - 56.f; upg.y = cy; upg.kind = ST_FORGE_UPGRADE; upg.color = 0x64FF8C;
+    snprintf(upg.title, sizeof upg.title, "淬火铁砧 · 装备强化 (+15%%威力/级)");
+    snprintf(upg.desc, sizeof upg.desc, "按 R 切换要强化的装备，按 E 淬火强化（有免费附魔额度时优先免费）");
+    s_stations.push_back(upg);
+
+    SpireStation enc = {};
+    enc.x = cx; enc.y = cy - 16.f; enc.kind = ST_FORGE_ENCHANT; enc.color = 0xDC64FF;
+    snprintf(enc.title, sizeof enc.title, "符文附魔水晶 · 注入原版优质前缀");
+    snprintf(enc.desc, sizeof enc.desc, "按 R 切换装备，按 E 为装备注入原版高品质前缀（45铜 或 消耗免费额度）");
+    s_stations.push_back(enc);
+
+    SpireStation crf = {};
+    crf.x = cx + 56.f; crf.y = cy; crf.kind = ST_FORGE_CRAFT; crf.cost = 50; crf.color = 0x46D7FF;
+    snprintf(crf.title, sizeof crf.title, "神兵锻造炉 (50铜)");
+    snprintf(crf.desc, sizeof crf.desc, "按 E 花 50 铜直接在房内锻造出 3 件实体原版装备展台，任选 1 件带走");
+    s_stations.push_back(crf);
+
+    SpireShowToast("铁匠附魔工坊：走近铁砧/水晶/锻炉按 E 互动（按 R 切换目标装备）", 220);
+}
+
+void SpireStationsSetupCampfire(float cx, float cy) {
+    SpireStationsClear();
+    int gid = s_nextGroupId++;
+
+    SpireStation s1 = {};
+    s1.x = cx; s1.y = cy + 6.f; s1.kind = ST_CAMP_REST; s1.groupId = gid; s1.picksLeft = 1; s1.color = 0x64FF8C;
+    snprintf(s1.title, sizeof s1.title, "温暖篝火 · 休整回复");
+    snprintf(s1.desc, sizeof s1.desc, "按 E 回复 50%% 生命、回满能量并清零污浊（4 选 1）");
+    s_stations.push_back(s1);
+
+    SpireStation s2 = {};
+    s2.x = cx - 58.f; s2.y = cy; s2.kind = ST_CAMP_SMITH; s2.groupId = gid; s2.picksLeft = 1; s2.color = 0xFFAA46;
+    snprintf(s2.title, sizeof s2.title, "磨刀石砧 · 免费淬炼");
+    snprintf(s2.desc, sizeof s2.desc, "按 E 免费将身上装备强化 +1 (+15%% 威力)（4 选 1）");
+    s_stations.push_back(s2);
+
+    SpireStation s3 = {};
+    s3.x = cx + 58.f; s3.y = cy; s3.kind = ST_CAMP_PRAY; s3.groupId = gid; s3.picksLeft = 1; s3.color = 0x46D7FF;
+    snprintf(s3.title, sizeof s3.title, "星光祷告台 · 祈愿赐福");
+    snprintf(s3.desc, sizeof s3.desc, "按 E 获得 +2 自由属性点与 35 铜币（4 选 1）");
+    s_stations.push_back(s3);
+
+    SpireStation s4 = {};
+    s4.x = cx; s4.y = cy - 36.f; s4.kind = ST_CAMP_MEDITATE; s4.groupId = gid; s4.picksLeft = 1; s4.color = 0xDC64FF;
+    snprintf(s4.title, sizeof s4.title, "冥想蒲团 · 遗物顿悟");
+    snprintf(s4.desc, sizeof s4.desc, "按 E 随机 1 件已有遗物再 +1 层并获 180 经验（4 选 1）");
+    s_stations.push_back(s4);
+
+    SpireShowToast("营火休整地：在房内 4 处营地设施中任选 1 处按 E 互动", 220);
+}
+
+void SpireStationsSetupEvent(float cx, float cy) {
+    SpireStationsClear();
+    int ev = rand() % 16;
+    g_spire.curEventId = ev;
+    const EventDef& d = kEvents[ev];
+    int gid = s_nextGroupId++;
+
+    // Physical choice rune pad 1 (Left = Bold/High-Reward)
+    SpireStation o1 = {};
+    o1.x = cx - 48.f; o1.y = cy + 10.f; o1.kind = ST_EVENT_OPTION; o1.param1 = ev; o1.param2 = 0;
+    o1.groupId = gid; o1.picksLeft = 1; o1.color = 0xDC64FF;
+    snprintf(o1.title, sizeof o1.title, "奇遇【%s】左符文", d.title);
+    snprintf(o1.desc, sizeof o1.desc, "%s", d.opt1);
+    s_stations.push_back(o1);
+
+    // Physical choice rune pad 2 (Right = Safe/Utility)
+    SpireStation o2 = {};
+    o2.x = cx + 48.f; o2.y = cy + 10.f; o2.kind = ST_EVENT_OPTION; o2.param1 = ev; o2.param2 = 1;
+    o2.groupId = gid; o2.picksLeft = 1; o2.color = 0x46D7FF;
+    snprintf(o2.title, sizeof o2.title, "奇遇【%s】右符文", d.title);
+    snprintf(o2.desc, sizeof o2.desc, "%s", d.opt2);
+    s_stations.push_back(o2);
+
+    char msg[192];
+    snprintf(msg, sizeof msg, "奇遇【%s】：%s（站上左右符文按 E 抉择，或直接走北门离开）", d.title, d.body);
+    SpireShowToast(msg, 280);
+}
+
+void SpireStationsSetupCombatExtras(float cx, float cy, float minX, float maxX, float minY, float maxY) {
+    // 50% chance: interactive side Healing/Energy Crystal Shrine (usable mid-fight or after!)
+    if (rand() % 100 < 55) {
+        SpireStation f = {};
+        f.x = (rand() % 2 == 0) ? (minX + 26.f) : (maxX - 26.f);
+        f.y = cy;
+        f.kind = ST_ROOM_FOUNTAIN;
+        f.color = 0x64FF8C;
+        snprintf(f.title, sizeof f.title, "魔力回复结晶（一次性）");
+        snprintf(f.desc, sizeof f.desc, "按 E 立即吸取结晶：回复 25%% 生命与 40%% 能量");
+        s_stations.push_back(f);
+    }
+    // 55% chance: glowing combat Buff Rune Pad on the floor (+25% damage while standing on it!)
+    if (rand() % 100 < 55) {
+        SpireStation b = {};
+        b.x = cx + ((rand() % 2 == 0) ? -40.f : 40.f);
+        b.y = cy + 18.f;
+        if (b.x < minX + 20.f) b.x = minX + 20.f;
+        if (b.x > maxX - 20.f) b.x = maxX - 20.f;
+        if (b.y > maxY - 24.f) b.y = maxY - 24.f;
+        b.kind = ST_ROOM_BUFF_PAD;
+        b.color = 0x46D7FF;
+        snprintf(b.title, sizeof b.title, "战意增幅符文阵（站立生效）");
+        snprintf(b.desc, sizeof b.desc, "站在符文阵内战斗时全伤害 +25%%");
+        s_stations.push_back(b);
+    }
+}
+
+void SpireStationsSpawnBossActPortals(float cx, float portalY) {
+    g_spire.nextNormalBiome = g_spire.act % 6;
+
+    SpireStation p1 = {};
+    p1.x = cx - 44.f; p1.y = portalY + 8.f;
+    p1.kind = ST_ACT_PORTAL_NORM; p1.param1 = g_spire.nextNormalBiome;
+    p1.color = 0xFFE650;
+    snprintf(p1.title, sizeof p1.title, "前往第 %d 幕【%s】", g_spire.act + 1, SpireBiomeName(g_spire.nextNormalBiome));
+    snprintf(p1.desc, sizeof p1.desc, "按 E 踏入青金传送门：进入下一层原版地牢生态");
+    s_stations.push_back(p1);
+
+    SpireStation p2 = {};
+    p2.x = cx + 44.f; p2.y = portalY + 8.f;
+    p2.kind = ST_ACT_PORTAL_WITCH; p2.param1 = BM_WITCH_LABYRINTH;
+    p2.color = 0xC850FF;
+    snprintf(p2.title, sizeof p2.title, "踏入第 %d 幕【魔女结界】", g_spire.act + 1);
+    snprintf(p2.desc, sizeof p2.desc, "按 E 踏入绯红结界门：更高敌人密度、更高掉率与魔女领主 Boss");
+    s_stations.push_back(p2);
+
+    SpireShowToast("幕底 Boss 已击破！先拾取中央 Boss 遗物，再从北方两扇传送门自选下一幕主题！", 260);
+}
+
+static void ConsumeGroup(int groupId) {
+    if (groupId <= 0) return;
+    int left = 0;
+    for (auto& st : s_stations) {
+        if (st.groupId == groupId) {
+            st.picksLeft--;
+            left = st.picksLeft;
+        }
+    }
+    if (left <= 0) {
+        for (auto& st : s_stations) {
+            if (st.groupId == groupId && !st.used) {
+                st.used = true;
+                FxRing(st.x, st.y, 4, 18, 12, 0x888888, 0);
+            }
+        }
+    }
+}
+
+static int FindNearestStation(void* player, float maxDist) {
+    if (!player) return -1;
+    float px = PosX(player), py = PosY(player);
+    int best = -1;
+    float bestD2 = maxDist * maxDist;
+    for (size_t i = 0; i < s_stations.size(); i++) {
+        auto& st = s_stations[i];
+        if (st.used) continue;
+        float dx = px - st.x, dy = py - st.y;
+        float d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) { bestD2 = d2; best = (int)i; }
+    }
+    return best;
+}
+
+static bool ExecuteStation(void* p, int idx) {
+    if (!p || idx < 0 || idx >= (int)s_stations.size()) return false;
+    SpireStation& st = s_stations[idx];
+    if (st.used || st.kind == ST_ROOM_BUFF_PAD) return false;
+
+    double hm = WorldReal(p, V_HEALTHMAX, 100);
+    char msg[192] = "";
+
+    switch (st.kind) {
+    case ST_RELIC_PEDESTAL: {
+        int rid = st.param1, gid = st.groupId;
+        st.used = true;
+        SpireRelicGrant(rid, 1);
+        FxRing(st.x, st.y, 4, 34, 22, st.color, 0);
+        FxSparks(st.x, st.y - 6, 12, 2.2f, 18, st.color, 0, 0.03f);
+        SfxPlay("spire_relic_pick", 0.9, 1.0, 0.0);
+        snprintf(msg, sizeof msg, "已拾取遗物【%s】：%s", SpireRelicName(rid), SpireRelicDesc(rid));
+        SpireShowToast(msg, 180);
+        ConsumeGroup(gid);
+        return true;
+    }
+    case ST_SHOP_RELIC: {
+        if (!SpendCoins(st.cost)) { SpireShowToast("背包钱币不足！", 120); return false; }
+        st.used = true;
+        SpireRelicGrant(st.param1, 1);
+        FxRing(st.x, st.y, 4, 30, 20, st.color, 0);
+        SfxPlay("spire_relic_pick", 0.9, 1.0, 0.0);
+        snprintf(msg, sizeof msg, "已购买遗物【%s】(-%d铜)", SpireRelicName(st.param1), st.cost);
+        SpireShowToast(msg, 180);
+        return true;
+    }
+    case ST_SHOP_GEAR: {
+        if (!SpendCoins(st.cost)) { SpireShowToast("背包钱币不足！", 120); return false; }
+        st.used = true;
+        GiveVanillaItem(p, st.param1);
+        const char* nm = GGetStr(G_ITEMS, 1, st.param1);
+        FxRing(st.x, st.y, 4, 30, 20, st.color, 0);
+        SfxPlay("spire_relic_pick", 0.85, 1.1, 0.0);
+        snprintf(msg, sizeof msg, "已购买原版装备【%s】入包 (-%d铜)", nm ? nm : "装备", st.cost);
+        SpireShowToast(msg, 180);
+        return true;
+    }
+    case ST_SHOP_REROLL: {
+        if (!SpendCoins(st.cost)) { SpireShowToast("背包钱币不足刷新！", 120); return false; }
+        g_spire.shopRerollCost += 15;
+        float cx = (g_spire.tx0 + g_spire.tw * 0.5f) * 16.f;
+        float cy = (g_spire.ty0 + g_spire.th * 0.48f) * 16.f;
+        SpireStationsClear();
+        PopulateShopStations(cx, cy);
+        FxRing(cx, cy, 8, 64, 22, 0x46D7FF, 0);
+        SfxPlay("spire_relic_open", 0.85, 1.1, 0.0);
+        SpireShowToast("已刷新全场遗物底座与原版装备架！", 150);
+        return true;
+    }
+    case ST_SHOP_HEAL: {
+        if (!SpendCoins(st.cost)) { SpireShowToast("背包钱币不足 40 铜！", 120); return false; }
+        MagicAddCorruptionPct(-100);
+        DealHeal(p, p, hm * 0.40);
+        FxRing(st.x, st.y, 4, 36, 22, 0x64FF8C, 0);
+        SfxPlay("spire_relic_pick", 0.85, 1.15, 0.0);
+        SpireShowToast("圣泉净化：污浊清零并回复 40% 生命！", 160);
+        return true;
+    }
+    case ST_SHOP_ATTR: {
+        if (!SpendCoins(st.cost)) { SpireShowToast("背包钱币不足 55 铜！", 120); return false; }
+        RValue* a = InstVar(p, V_ATTRPTS);
+        if (a && (a->kind & 0xFFFFFF) == VALUE_REAL) a->real += 1;
+        FxRing(st.x, st.y, 4, 34, 22, 0xDC64FF, 0);
+        SfxPlay("spire_enchant", 0.85, 1.1, 0.0);
+        SpireShowToast("启迪石碑赐福：获得 +1 自由属性点！", 160);
+        return true;
+    }
+    case ST_FORGE_UPGRADE: {
+        std::vector<OwnedItem> items; ScanPlayerItems(p, items);
+        if (items.empty()) { SpireShowToast("身上与背包暂无可强化装备！", 140); return false; }
+        if (g_spire.forgeSelectedIdx < 0 || g_spire.forgeSelectedIdx >= (int)items.size()) g_spire.forgeSelectedIdx = 0;
+        OwnedItem& it = items[g_spire.forgeSelectedIdx];
+        int cost = g_spire.freeEnchants > 0 ? 0 : (35 + it.upg * 20);
+        bool ok = (cost == 0) ? (g_spire.freeEnchants--, true) : SpendCoins(cost);
+        if (!ok) { snprintf(msg, sizeof msg, "钱币不足（需要 %d 铜）！", cost); SpireShowToast(msg, 140); return false; }
+        s_itemUpgrades[it.instId]++;
+        FxRing(st.x, st.y, 4, 38, 22, 0x64FF8C, 0);
+        FxSparks(st.x, st.y - 6, 12, 2.2f, 18, 0xFFE650, 0, 0.05f);
+        SfxPlay("spire_enchant", 0.9, 1.05, 0.0);
+        snprintf(msg, sizeof msg, "强化成功！【%s】已升至 +%d（威力 x%.2f）", it.name, s_itemUpgrades[it.instId], 1.0 + 0.15 * s_itemUpgrades[it.instId]);
+        SpireShowToast(msg, 180);
+        return true;
+    }
+    case ST_FORGE_ENCHANT: {
+        std::vector<OwnedItem> items; ScanPlayerItems(p, items);
+        if (items.empty()) { SpireShowToast("身上与背包暂无可附魔装备！", 140); return false; }
+        if (g_spire.forgeSelectedIdx < 0 || g_spire.forgeSelectedIdx >= (int)items.size()) g_spire.forgeSelectedIdx = 0;
+        OwnedItem& it = items[g_spire.forgeSelectedIdx];
+        int cost = g_spire.freeEnchants > 0 ? 0 : 45;
+        bool ok = (cost == 0) ? (g_spire.freeEnchants--, true) : SpendCoins(cost);
+        if (!ok) { SpireShowToast("钱币不足 45 铜！", 140); return false; }
+        if (ApplyEnchantPrefix(p, it.instId)) {
+            FxRing(st.x, st.y, 4, 38, 24, 0xDC64FF, 0);
+            FxSparks(st.x, st.y - 6, 14, 2.0f, 20, 0xDC64FF, 0, 0.02f);
+            SfxPlay("spire_enchant", 0.9, 1.2, 0.0);
+            snprintf(msg, sizeof msg, "附魔成功！已为【%s】注入原版高品质前缀！", it.name);
+            SpireShowToast(msg, 180);
+            return true;
+        }
+        return false;
+    }
+    case ST_FORGE_CRAFT: {
+        if (!SpendCoins(st.cost)) { SpireShowToast("背包钱币不足 50 铜！", 140); return false; }
+        EnsurePools();
+        if (s_vanillaGearPool.empty()) return false;
+        int gid = s_nextGroupId++;
+        float cx = (g_spire.tx0 + g_spire.tw * 0.5f) * 16.f;
+        float cy = (g_spire.ty0 + g_spire.th * 0.5f) * 16.f + 34.f;
+        for (int k = 0; k < 3; k++) {
+            int iid = s_vanillaGearPool[rand() % s_vanillaGearPool.size()];
+            const char* nm = GGetStr(G_ITEMS, 1, iid);
+            SpireStation pk = {};
+            pk.x = cx - 48.f + k * 48.f;
+            pk.y = cy;
+            pk.kind = ST_CRAFT_PICK;
+            pk.param1 = iid;
+            pk.groupId = gid;
+            pk.picksLeft = 1;
+            pk.color = 0xFFE650;
+            snprintf(pk.title, sizeof pk.title, "刚锻成的神兵: %s", nm ? nm : "原版装备");
+            snprintf(pk.desc, sizeof pk.desc, "按 E 领取这件刚出炉的原版装备（3 选 1）");
+            s_stations.push_back(pk);
+            FxRing(pk.x, pk.y, 4, 24, 20, 0xFFE650, k * 4);
+        }
+        SfxPlay("spire_enchant", 0.9, 0.95, 0.0);
+        SpireShowToast("神兵出炉！走近下方 3 座锻造展台按 E 任选 1 件带走！", 200);
+        return true;
+    }
+    case ST_CRAFT_PICK: {
+        int iid = st.param1, gid = st.groupId;
+        st.used = true;
+        GiveVanillaItem(p, iid);
+        const char* nm = GGetStr(G_ITEMS, 1, iid);
+        FxRing(st.x, st.y, 4, 30, 20, 0xFFE650, 0);
+        SfxPlay("spire_relic_pick", 0.9, 1.05, 0.0);
+        snprintf(msg, sizeof msg, "已领取锻造装备【%s】放入背包！", nm ? nm : "装备");
+        SpireShowToast(msg, 180);
+        ConsumeGroup(gid);
+        return true;
+    }
+    case ST_CAMP_REST: {
+        int gid = st.groupId; st.used = true;
+        DealHeal(p, p, hm * 0.50); MagicAddEnergyPct(p, 100); MagicAddCorruptionPct(-100);
+        FxRing(st.x, st.y, 6, 48, 26, 0x64FF8C, 0);
+        SfxPlay("spire_relic_pick", 0.9, 1.0, 0.0);
+        SpireShowToast("篝火休整：回复 50% 生命、回满能量并清零污浊！", 180);
+        ConsumeGroup(gid);
+        return true;
+    }
+    case ST_CAMP_SMITH: {
+        int gid = st.groupId; st.used = true;
+        std::vector<OwnedItem> items; ScanPlayerItems(p, items);
+        if (!items.empty()) {
+            s_itemUpgrades[items[0].instId]++;
+            snprintf(msg, sizeof msg, "磨刀淬炼：【%s】已免费强化至 +%d！", items[0].name, s_itemUpgrades[items[0].instId]);
+        } else {
+            AddCoins(50);
+            snprintf(msg, sizeof msg, "整理行囊获得 50 铜币！");
+        }
+        FxRing(st.x, st.y, 4, 36, 22, 0xFFAA46, 0);
+        SfxPlay("spire_enchant", 0.9, 1.1, 0.0);
+        SpireShowToast(msg, 180);
+        ConsumeGroup(gid);
+        return true;
+    }
+    case ST_CAMP_PRAY: {
+        int gid = st.groupId; st.used = true;
+        RValue* a = InstVar(p, V_ATTRPTS); if (a && (a->kind & 0xFFFFFF) == VALUE_REAL) a->real += 2;
+        AddCoins(35);
+        FxRing(st.x, st.y, 4, 40, 24, 0x46D7FF, 0);
+        SfxPlay("spire_relic_pick", 0.9, 1.15, 0.0);
+        SpireShowToast("星光祷告：获得 +2 自由属性点与 35 铜币！", 180);
+        ConsumeGroup(gid);
+        return true;
+    }
+    case ST_CAMP_MEDITATE: {
+        int gid = st.groupId; st.used = true;
+        RValue* xp = InstVar(p, V_EXP); if (xp && (xp->kind & 0xFFFFFF) == VALUE_REAL) xp->real += 180;
+        std::vector<int> owned; for (int i = 0; i < RL_COUNT; i++) if (g_spire.relics[i] > 0) owned.push_back(i);
+        if (!owned.empty()) {
+            int id = owned[rand() % owned.size()]; SpireRelicGrant(id, 1);
+            snprintf(msg, sizeof msg, "冥想顿悟：【%s】强化为 x%d，并获得 180 经验！", SpireRelicName(id), g_spire.relics[id]);
+        } else {
+            int id = rand() % 16; SpireRelicGrant(id, 1);
+            snprintf(msg, sizeof msg, "冥想顿悟：获得遗物【%s】与 180 经验！", SpireRelicName(id));
+        }
+        FxRing(st.x, st.y, 4, 42, 24, 0xDC64FF, 0);
+        SfxPlay("spire_relic_pick", 0.9, 1.05, 0.0);
+        SpireShowToast(msg, 180);
+        ConsumeGroup(gid);
+        return true;
+    }
+    case ST_EVENT_OPTION: {
+        int ev = st.param1, ch = st.param2, gid = st.groupId;
+        st.used = true;
+        ConsumeGroup(gid);
+        RunEventChoice(ev, ch);
+        if (g_spire.eventResultText[0]) SpireShowToast(g_spire.eventResultText, 220);
+        SfxPlay("spire_relic_pick", 0.85, 1.0, 0.0);
+        return true;
+    }
+    case ST_ROOM_FOUNTAIN: {
+        st.used = true;
+        DealHeal(p, p, hm * 0.25);
+        MagicAddEnergyPct(p, 40);
+        FxRing(st.x, st.y, 4, 42, 24, 0x64FF8C, 0);
+        FxSparks(st.x, st.y - 6, 12, 2.0f, 18, 0x64FF8C, 0, -0.02f);
+        SfxPlay("spire_relic_pick", 0.85, 1.2, 0.0);
+        SpireShowToast("吸取回复结晶：回复 25% 生命与 40% 能量！", 160);
+        return true;
+    }
+    case ST_ACT_PORTAL_NORM:
+    case ST_ACT_PORTAL_WITCH: {
+        int nb = st.param1;
+        SpireStationsClear();
+        SpireAdvanceAct(nb);
+        return true;
+    }
+    default: break;
+    }
+    return false;
+}
+
+bool SpireStationsInteractNearest(void* player) {
+    int idx = FindNearestStation(player, 44.f);
+    if (idx < 0) return false;
+    return ExecuteStation(player, idx);
+}
+
+void SpireStationsTick(void* player) {
+    s_stationTick++;
+    if (!g_spire.active || !player) { g_spire.roomBuffActive = false; return; }
+    if (g_spire.toastTimer > 0) g_spire.toastTimer--;
+
+    // Check passive combat buff pad
+    float px = PosX(player), py = PosY(player);
+    bool onBuff = false;
+    for (auto& st : s_stations) {
+        if (st.used) continue;
+        if (st.kind == ST_ROOM_BUFF_PAD) {
+            float dx = px - st.x, dy = py - st.y;
+            if (dx * dx + dy * dy <= 34.f * 34.f) onBuff = true;
+        }
+        // Ambient campfire / fountain / portal particles
+        if (st.kind == ST_CAMP_REST && s_stationTick % 14 == 0) {
+            FxSparks(st.x, st.y - 4, 2, 0.9f, 18, 0x3C96FF, 0, -0.03f);
+        }
+    }
+    g_spire.roomBuffActive = onBuff;
+    if (onBuff && s_stationTick % 20 == 0) FxRing(px, py, 8, 20, 14, 0x46D7FF, 0);
+
+    // Interactive E (activate) and R (cycle target gear at Forge stations)
+    int nearIdx = FindNearestStation(player, 38.f);
+    if (nearIdx >= 0) {
+        auto& st = s_stations[nearIdx];
+        if ((st.kind == ST_FORGE_UPGRADE || st.kind == ST_FORGE_ENCHANT) && KeyPressed('R')) {
+            KeyClear('R');
+            std::vector<OwnedItem> items; ScanPlayerItems(player, items);
+            if (!items.empty()) {
+                g_spire.forgeSelectedIdx = (g_spire.forgeSelectedIdx + 1) % (int)items.size();
+                char tb[128]; snprintf(tb, sizeof tb, "已切换目标装备：【%s (+%d)】", items[g_spire.forgeSelectedIdx].name, items[g_spire.forgeSelectedIdx].upg);
+                SpireShowToast(tb, 110);
+                SfxPlay("spire_relic_pick", 0.6, 1.3, 0.0);
+            }
+        }
+        if (st.kind != ST_ROOM_BUFF_PAD && KeyPressed('E')) {
+            KeyClear('E');
+            ExecuteStation(player, nearIdx);
+        }
+    }
+}
+
+void SpireStationsDrawWorld() {
+    if (!g_spire.active || !DrawSpriteAvailable()) return;
+    static int s_relSpr = -2, s_nodeSpr = -2, s_portSpr = -2, s_warnSpr = -2;
+    if (s_relSpr == -2) {
+        s_relSpr = NanohaSprite("spire_relics_spr");
+        s_nodeSpr = NanohaSprite("spire_nodes_spr");
+        s_portSpr = NanohaSprite("spire_portal_spr");
+        s_warnSpr = NanohaSprite("spire_warn_spr");
+    }
+    void* p = PlayerInst();
+    int nearIdx = FindNearestStation(p, 38.f);
+    double bob = sin(s_stationTick * 0.10) * 3.0;
+
+    for (size_t i = 0; i < s_stations.size(); i++) {
+        auto& st = s_stations[i];
+        if (st.used) continue;
+        bool isNear = ((int)i == nearIdx);
+
+        // Glowing base rune under every physical station
+        if (s_warnSpr >= 0) {
+            double rsc = isNear ? 1.45 : (st.kind == ST_ROOM_BUFF_PAD ? 1.65 : 1.15);
+            double ral = isNear ? 0.90 : 0.55;
+            DrawSpriteExt(nullptr, s_warnSpr, (s_stationTick / 8) % 4, st.x, st.y + 4, rsc, rsc * 0.72, 0, st.color, ral);
+        }
+
+        // Floating physical object icon per station kind
+        if ((st.kind == ST_RELIC_PEDESTAL || st.kind == ST_SHOP_RELIC) && s_relSpr >= 0) {
+            DrawSpriteExt(nullptr, s_relSpr, st.param1, st.x, st.y - 6 + bob, isNear ? 1.35 : 1.15, isNear ? 1.35 : 1.15, 0, 0xFFFFFF, 1.0);
+        } else if (st.kind == ST_SHOP_GEAR || st.kind == ST_CRAFT_PICK) {
+            int ispr = (int)GGetReal(G_ITEMS, 18, st.param1, -1);
+            if (ispr >= 0) DrawSpriteExt(nullptr, ispr, 0, st.x, st.y - 6 + bob, isNear ? 1.3 : 1.1, isNear ? 1.3 : 1.1, 0, 0xFFFFFF, 1.0);
+        } else if ((st.kind == ST_ACT_PORTAL_NORM || st.kind == ST_ACT_PORTAL_WITCH) && s_portSpr >= 0) {
+            int f = (st.kind == ST_ACT_PORTAL_WITCH) ? (2 + ((s_stationTick / 8) % 2)) : ((s_stationTick / 8) % 2);
+            DrawSpriteExt(nullptr, s_portSpr, f, st.x, st.y - 2, isNear ? 1.45 : 1.25, isNear ? 1.45 : 1.25, 0, st.color, 0.95);
+        } else if (s_nodeSpr >= 0) {
+            int sub = 7; // default '?'
+            if (st.kind == ST_CAMP_REST || st.kind == ST_CAMP_SMITH || st.kind == ST_CAMP_PRAY || st.kind == ST_CAMP_MEDITATE) sub = NT_CAMPFIRE;
+            else if (st.kind == ST_FORGE_UPGRADE || st.kind == ST_FORGE_ENCHANT || st.kind == ST_FORGE_CRAFT) sub = NT_FORGE;
+            else if (st.kind == ST_SHOP_REROLL || st.kind == ST_SHOP_HEAL || st.kind == ST_SHOP_ATTR) sub = NT_SHOP;
+            else if (st.kind == ST_EVENT_OPTION) sub = NT_EVENT;
+            else if (st.kind == ST_ROOM_FOUNTAIN) sub = NT_TREASURE;
+            else if (st.kind == ST_ROOM_BUFF_PAD) sub = NT_COMBAT;
+            DrawSpriteExt(nullptr, s_nodeSpr, sub, st.x, st.y - 6 + bob * 0.7, isNear ? 1.3 : 1.05, isNear ? 1.3 : 1.05, 0, 0xFFFFFF, 0.95);
+        }
+    }
+}
+
+void SpireStationsHudDraw(void* camSelf) {
+    (void)camSelf;
+    if (!g_spire.active || !GmlDrawAvailable()) return;
+    double vx, vy, vw, vh; GuiVisibleRect(&vx, &vy, &vw, &vh);
+    int font = HudFont(true); if (font >= 0) DrawSetFont(font);
+
+    // Center non-blocking banners inside the left gameplay viewport (matching top status strip vx+152..vx+724, never touching right HUD!)
+    double playCx = vx + 438.0;
+    if (playCx + 285.0 > vx + vw - 20.0) playCx = vx + vw * 0.5;
+
+    // 1. Sleek non-blocking Top-Center Toast Banner (for pickup/upgrade/event feedback)
+    if (g_spire.toastTimer > 0 && g_spire.toastText[0]) {
+        double a = g_spire.toastTimer < 30 ? (g_spire.toastTimer / 30.0) : 1.0;
+        double tw = 560, th = 28;
+        double tx0 = playCx - tw * 0.5, ty0 = vy + 64;
+        DrawAlpha(0.84 * a); DrawRect(tx0, ty0, tx0 + tw, ty0 + th, 0x16121C, false);
+        DrawAlpha(a);        DrawRect(tx0, ty0, tx0 + tw, ty0 + th, 0x64FF8C, true);
+        DrawAlign(1, 1);
+        DrawText(playCx, ty0 + th * 0.5, g_spire.toastText, 0.94, 0x64FF8C, a);
+        DrawAlign(0, 0);
+    }
+
+    // 2. Sleek non-blocking Bottom-Center Interaction Bar when standing near any physical room station
+    void* p = PlayerInst();
+    int nearIdx = FindNearestStation(p, 38.f);
+    if (nearIdx < 0) return;
+    auto& st = s_stations[nearIdx];
+
+    char line1[192], line2[224];
+    if (st.kind == ST_FORGE_UPGRADE || st.kind == ST_FORGE_ENCHANT) {
+        std::vector<OwnedItem> items; ScanPlayerItems(p, items);
+        if (!items.empty()) {
+            if (g_spire.forgeSelectedIdx < 0 || g_spire.forgeSelectedIdx >= (int)items.size()) g_spire.forgeSelectedIdx = 0;
+            OwnedItem& it = items[g_spire.forgeSelectedIdx];
+            int cost = g_spire.freeEnchants > 0 ? 0 : (st.kind == ST_FORGE_UPGRADE ? (35 + it.upg * 20) : 45);
+            char cb[64]; SpireFormatCash(GetCoins(), cb, sizeof cb);
+            snprintf(line1, sizeof line1, "%s  |  目标: %s (+%d)  |  费用: %s  |  背包: %s",
+                st.title, it.name, it.upg, cost == 0 ? "免费额度!" : (std::to_string(cost) + "铜").c_str(), cb);
+            snprintf(line2, sizeof line2, "按 E 执行%s  |  按 R 切换身上/背包装备 (%d/%d)  |  免费额度: %d",
+                st.kind == ST_FORGE_UPGRADE ? "强化" : "原版前缀附魔",
+                g_spire.forgeSelectedIdx + 1, (int)items.size(), g_spire.freeEnchants);
+        } else {
+            snprintf(line1, sizeof line1, "%s", st.title);
+            snprintf(line2, sizeof line2, "身上与背包暂无可强化装备");
+        }
+    } else if (st.cost > 0) {
+        char cb[64]; SpireFormatCash(GetCoins(), cb, sizeof cb);
+        snprintf(line1, sizeof line1, "%s  |  背包钱币: %s", st.title, cb);
+        snprintf(line2, sizeof line2, "【按 E 购买/使用】 %s", st.desc);
+    } else if (st.kind == ST_ROOM_BUFF_PAD) {
+        snprintf(line1, sizeof line1, "%s  (已生效!)", st.title);
+        snprintf(line2, sizeof line2, "%s", st.desc);
+    } else {
+        snprintf(line1, sizeof line1, "%s", st.title);
+        snprintf(line2, sizeof line2, "【按 E 互动】 %s", st.desc);
+    }
+
+    double bw = 580, bh = 56;
+    double bx0 = playCx - bw * 0.5, by0 = vy + vh - bh - 18;
+    DrawAlpha(0.88); DrawRect(bx0, by0, bx0 + bw, by0 + bh, 0x16121A, false);
+    DrawAlpha(1.0);  DrawRect(bx0, by0, bx0 + bw, by0 + bh, st.color, true);
+    DrawAlign(1, 0);
+    DrawText(playCx, by0 + 8, line1, 1.0, st.color, 1.0);
+    DrawText(playCx, by0 + 31, line2, 0.92, 0xEAEAEA, 1.0);
+    DrawAlign(0, 0);
 }

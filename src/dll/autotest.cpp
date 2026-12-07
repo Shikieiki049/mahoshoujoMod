@@ -384,7 +384,7 @@ static void Step(void* self, bool inGame) {
         else if (ph == 7) SpireCampfireOpen();
         else if (ph == 8) SpireShopOpen();
         else if (ph == 9) SpireForgeOpen(); }
-    else if (c == "spirelog") { extern int SpireArenaAliveCount(); extern void SpireLogRecords(); Log("AT: spire alive=%d", SpireArenaAliveCount()); SpireLogRecords(); }
+    else if (c == "spirelog") { extern int SpireArenaAliveCount(); extern int SpireStationsCount(); extern void SpireLogRecords(); Log("AT: spire alive=%d stations=%d phase=%d", SpireArenaAliveCount(), SpireStationsCount(), g_spire.phase); SpireLogRecords(); }
     else if (c == "curse") { extern void MagicDebugCurse(double); MagicDebugCurse(atof(arg)); }   // curse <points>: feed (or drain) the curse gauge
     else if (c == "mark") Log("AT: MARK %s", arg);
     else if (c == "timeout") s_timeoutSec = atoi(arg);

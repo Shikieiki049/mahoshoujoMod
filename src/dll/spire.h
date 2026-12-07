@@ -133,6 +133,43 @@ struct SpireElite {
     float lx, ly;
 };
 
+enum StationKind {
+    ST_NONE = 0,
+    ST_RELIC_PEDESTAL,    // Free relic pick (groupId links mutually-exclusive picks; picksLeft stored on g_spire)
+    ST_SHOP_RELIC,        // Buy relic (param1=relicId, cost=copper)
+    ST_SHOP_GEAR,         // Buy vanilla gear (param1=itemId, cost=copper)
+    ST_SHOP_REROLL,       // Restock shop stations (cost=copper)
+    ST_SHOP_HEAL,         // Cleanse corruption + heal 40% (cost=copper)
+    ST_SHOP_ATTR,         // Buy +1 attribute point (cost=copper)
+    ST_FORGE_UPGRADE,     // Anvil: upgrade selected gear (+15%/lvl); press R to cycle gear, E to upgrade
+    ST_FORGE_ENCHANT,     // Enchant crystal: vanilla GivePrefix; press R to cycle gear, E to enchant
+    ST_FORGE_CRAFT,       // Furnace: spend 50 copper -> spawns 3 physical ST_CRAFT_PICK gear pedestals
+    ST_CRAFT_PICK,        // Pick 1 of 3 forged vanilla items in-world (param1=itemId, groupId)
+    ST_CAMP_REST,         // Campfire: heal 50% + full energy + purify
+    ST_CAMP_SMITH,        // Whetstone: free +1 upgrade on equipped gear
+    ST_CAMP_PRAY,         // Shrine: +2 attr pts + 35 copper
+    ST_CAMP_MEDITATE,     // Meditation pad: random owned relic +1 stack + 180 exp
+    ST_EVENT_OPTION,      // Physical event choice rune pad (param1=eventId, param2=choiceIdx 0..2, groupId)
+    ST_ROOM_FOUNTAIN,     // In-combat side shrine: 1-time heal 25% HP + 40% Energy
+    ST_ROOM_BUFF_PAD,     // Floor combat rune: passive +25% damage aura while standing inside
+    ST_ACT_PORTAL_NORM,   // Post-Boss left portal: advance to next vanilla dungeon biome (param1=biome)
+    ST_ACT_PORTAL_WITCH,  // Post-Boss right portal: advance to Witch Labyrinth Act
+};
+
+struct SpireStation {
+    float x, y;
+    int kind;             // StationKind
+    int param1;           // relicId / itemId / eventId / biome
+    int param2;           // choiceIdx / rarity
+    int cost;             // copper cost (0 = free)
+    int groupId;          // >0: mutually-exclusive group (e.g. pick 1 of 3 pedestals / campfire / event)
+    int picksLeft;        // for groupId picks (usually 1, or 2 for Big Elite)
+    bool used;
+    int color;
+    char title[64];
+    char desc[160];
+};
+
 struct SpireWaveSpawn {
     float x, y;
     int delay;              // countdown frames (telegraph 48 -> 0)
@@ -203,6 +240,10 @@ struct SpireState {
     int mapScrollY;
     int pendingEnterRow;
     int pendingEnterCol;
+    char toastText[192];
+    int toastTimer;
+    bool roomBuffActive;    // standing on an in-room combat buff rune (+25% damage)
+    int nextNormalBiome;    // offered by left post-Boss portal
 
     // Meta records (persisted in DredMod/spire_records.ini)
     int bestAct;
@@ -295,3 +336,19 @@ bool SpireSpendCash(double copper);
 void SpireAddCash(double copper);
 void SpireFormatCash(double copper, char* buf, int sz);
 void SpireBossHudDraw(void* self);
+void SpireShowToast(const char* msg, int frames = 150);
+// In-world physical room stations (spire_events.cpp)
+void SpireStationsClear();
+void SpireStationsSpawnRelicPedestals(float cx, float cy, int tier, int count, int picks);
+void SpireStationsSetupShop(float cx, float cy);
+void SpireStationsSetupForge(float cx, float cy);
+void SpireStationsSetupCampfire(float cx, float cy);
+void SpireStationsSetupEvent(float cx, float cy);
+void SpireStationsSetupCombatExtras(float cx, float cy, float minX, float maxX, float minY, float maxY);
+void SpireStationsSpawnBossActPortals(float cx, float portalY);
+void SpireStationsTick(void* player);
+void SpireStationsDrawWorld();
+void SpireStationsHudDraw(void* camSelf);
+int  SpireStationsCount();
+bool SpireStationsInteractNearest(void* player);
+void SpireAdvanceAct(int newBiome);

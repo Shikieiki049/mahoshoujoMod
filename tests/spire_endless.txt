@@ -37,13 +37,15 @@ wait 25
 spireclear
 wait 25
 
-mark === 4. Witch Labyrinth Boss Arena (26x16 + Witch Lord) ===
+mark === 4. Witch Labyrinth Boss Arena (26x16 + Witch Lord + Dual Act Portals) ===
 spirearena 4 6
 wait 105
 spirelog
 shot spire_arena_witch.png
 spireclear
-wait 30
+wait 35
+spirelog
+shot spire_boss_clear.png
 
 mark === 5. Relics stat & reach verification ===
 callv gml_Script_GetDEF P
@@ -56,17 +58,21 @@ wait 10
 callv gml_Script_GetDEF P
 spirelog
 
-mark === 6. Shop, Forge, Campfire & Event UI screenshots ===
-spirephase 8
-wait 15
+mark === 6. In-World Physical Shop, Forge, Campfire & Event Rooms (No Forced Modal GUIs!) ===
+spirearena 5 0
+wait 25
+spirelog
 shot spire_shop.png
-spirephase 9
-wait 15
+spirearena 6 2
+wait 25
+spirelog
 shot spire_forge.png
-spirephase 7
-wait 15
+spirearena 7 1
+wait 25
+spirelog
 shot spire_campfire.png
-spirephase 6
-wait 15
+spirearena 8 3
+wait 25
+spirelog
 shot spire_event.png
 quit

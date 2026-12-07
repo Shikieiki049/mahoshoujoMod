@@ -328,6 +328,7 @@ double SpireRelicDamageMul(void* player, bool byPlayer, bool toPlayer, bool spel
             if ((rand() % 100) < chance) m *= 1.6;
         }
         if (g_spire.loopAffix == LA_WITCH_EROSION) m *= 1.15;
+        if (g_spire.roomBuffActive) m *= 1.25;
     }
     if (toPlayer) {
         if (r[RL_LIGHT_CLOAK]) {

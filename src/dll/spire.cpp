@@ -228,6 +228,29 @@ void SpireLoad(const char* sideIni) {
     Log("SPIRE: loaded saved run Act %d, cleared %d, row %d/%d", g_spire.act, g_spire.totalCleared, g_spire.map.curRow + 1, g_spire.map.rows);
 }
 
+void SpireShowToast(const char* msg, int frames) {
+    if (!msg) return;
+    snprintf(g_spire.toastText, sizeof g_spire.toastText, "%s", msg);
+    g_spire.toastTimer = frames > 0 ? frames : 120;
+}
+
+void SpireAdvanceAct(int newBiome) {
+    g_spire.act++;
+    g_spire.loopCount = (g_spire.act - 1) / 5;
+    g_spire.phoenixUsedAct = false;
+    g_spire.biome = newBiome;
+    if (g_spire.loopCount > 0) g_spire.loopAffix = 1 + (rand() % (LA_COUNT - 1));
+    else g_spire.loopAffix = LA_NONE;
+    SpireStationsClear();
+    SpireMapGenerate(g_spire.act, (int)GetTickCount() + g_spire.act * 97);
+    g_spire.mapScrollY = 0;
+    g_spire.phase = SP_MAP;
+    SfxPlay(newBiome == BM_WITCH_LABYRINTH ? "spire_witch_act" : "spire_enter", 0.9, 1.0, 0.0);
+    TriggerIndependentSave();
+    SpireSaveRecords();
+    Log("SPIRE: Advanced to Act %d (biome %d, loop %d, affix %d)", g_spire.act, g_spire.biome, g_spire.loopCount, g_spire.loopAffix);
+}
+
 void SpireReset() {
     g_spire.active = false;
     g_spire.phase = SP_OFF;
@@ -235,12 +258,17 @@ void SpireReset() {
     g_spire.riftConfirmOpen = false;
     g_spire.pendingEnterRow = -1;
     g_spire.pendingEnterCol = -1;
+    g_spire.toastTimer = 0;
+    g_spire.toastText[0] = 0;
+    g_spire.roomBuffActive = false;
+    SpireStationsClear();
     SpireArenaReset();
     SpireItemUpgradeInit();
 }
 
 void SpireStartNewRun(void* player, bool keepPlayer) {
     (void)keepPlayer;
+    SpireStationsClear();
     SpireArenaReset();
     SpireItemUpgradeInit();
     memset(g_spire.relics, 0, sizeof g_spire.relics);
@@ -258,6 +286,9 @@ void SpireStartNewRun(void* player, bool keepPlayer) {
     g_spire.riftConfirmOpen = false;
     g_spire.pendingEnterRow = -1;
     g_spire.pendingEnterCol = -1;
+    g_spire.toastTimer = 0;
+    g_spire.toastText[0] = 0;
+    g_spire.roomBuffActive = false;
     g_spire.mapScrollY = 0;
     g_spire.totalRuns++;
     SpireMapGenerate(1, (int)GetTickCount());
@@ -371,11 +402,16 @@ void SpireTick(void* player) {
 
     SpireArenaTick(player);
     SpireRelicTick(player);
+    SpireStationsTick(player);
 
-    // Quick toggle Spire Map / Shop / Forge when room is cleared (M key or walking into north portal)
+    // Quick toggle Spire Map when room is cleared (M key or walking into north exit portal; Boss rooms use dual physical Act portals)
     if (g_spire.phase == SP_ARENA_CLEAR) {
-        float dx = PosX(player) - g_spire.portalX, dy = PosY(player) - g_spire.portalY;
-        if ((dx * dx + dy * dy < 24.f * 24.f) || KeyPressed('M')) {
+        bool walkExit = false;
+        if (g_spire.curNodeType != NT_BOSS) {
+            float dx = PosX(player) - g_spire.portalX, dy = PosY(player) - g_spire.portalY;
+            walkExit = (dx * dx + dy * dy < 24.f * 24.f);
+        }
+        if (walkExit || KeyPressed('M')) {
             KeyClear('M');
             SpireFinishNode();
         }
@@ -512,7 +548,12 @@ void SpireGui(void* camSelf) {
     } else if (g_spire.phase == SP_ARENA_PREP) {
         snprintf(stateTxt, sizeof stateTxt, "敌人即将来袭...");
     } else if (g_spire.phase == SP_ARENA_CLEAR) {
-        snprintf(stateTxt, sizeof stateTxt, "已清空! 自由加点整理, 走北门或按 M 开图");
+        if (g_spire.curNodeType == NT_BOSS)
+            snprintf(stateTxt, sizeof stateTxt, "首领已击败! 靠近左右传送门按 E 前往下一幕");
+        else if (SpireStationsCount() > 0)
+            snprintf(stateTxt, sizeof stateTxt, "靠近场景互动点按 E 交互 · 走北门或按 M 开图");
+        else
+            snprintf(stateTxt, sizeof stateTxt, "已清空! 自由加点整理 · 走北门或按 M 开图");
     } else {
         snprintf(stateTxt, sizeof stateTxt, "抉择中...");
     }
@@ -542,6 +583,7 @@ void SpireGui(void* camSelf) {
 
     SpireRelicHudDraw(camSelf);
     if (g_spire.phase == SP_ARENA_FIGHT) SpireBossHudDraw(camSelf);
+    if (!IsOverlayPhase()) SpireStationsHudDraw(camSelf);
 
     // Phase-specific modal overlays
     switch (g_spire.phase) {

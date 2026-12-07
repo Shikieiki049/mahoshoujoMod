@@ -230,12 +230,12 @@ void SpireMapDraw(void* self) {
     double totalH = m.rows * rowGap + 60.0;
     double maxScroll = totalH > viewH ? (totalH - viewH) : 0;
 
-    if (KeyDown('W') || KeyDown(38)) g_spire.mapScrollY -= 8;
-    if (KeyDown('S') || KeyDown(40)) g_spire.mapScrollY += 8;
+    if (KeyDown('W') || KeyDown(38)) g_spire.mapScrollY += 10;
+    if (KeyDown('S') || KeyDown(40)) g_spire.mapScrollY -= 10;
     if (g_spire.mapScrollY < 0) g_spire.mapScrollY = 0;
     if (g_spire.mapScrollY > (int)maxScroll) g_spire.mapScrollY = (int)maxScroll;
 
-    // Up / Down scroll buttons on right side
+    // Up / Down scroll buttons on right side (Up = scroll toward higher floors / Boss; Down = scroll toward F1)
     double sbx = px1 - 48, sbu = mapTop + 8, sbd = mapBot - 38;
     bool overUp = (mx >= sbx && mx <= sbx + 34 && my >= sbu && my <= sbu + 30);
     bool overDn = (mx >= sbx && mx <= sbx + 34 && my >= sbd && my <= sbd + 30);
@@ -246,8 +246,8 @@ void SpireMapDraw(void* self) {
     DrawRect(sbx, sbd, sbx + 34, sbd + 30, 0x46D7FF, true);
     DrawText(sbx + 17, sbd + 15, "▼", 1.2, 0xFFFFFF, 1);
     if (MousePressed(1)) {
-        if (overUp) { g_spire.mapScrollY -= 90; if (g_spire.mapScrollY < 0) g_spire.mapScrollY = 0; MouseClear(1); }
-        else if (overDn) { g_spire.mapScrollY += 90; if (g_spire.mapScrollY > (int)maxScroll) g_spire.mapScrollY = (int)maxScroll; MouseClear(1); }
+        if (overUp) { g_spire.mapScrollY += 120; if (g_spire.mapScrollY > (int)maxScroll) g_spire.mapScrollY = (int)maxScroll; MouseClear(1); }
+        else if (overDn) { g_spire.mapScrollY -= 120; if (g_spire.mapScrollY < 0) g_spire.mapScrollY = 0; MouseClear(1); }
     }
 
     // Coordinate helper: row 0 at bottom, boss row at top!
@@ -320,7 +320,7 @@ void SpireMapDraw(void* self) {
             if (sel && over && MousePressed(1)) {
                 MouseClear(1);
                 SfxPlay("spire_enter", 0.85, 1.0, 0.0);
-                SpireEnterNode(r, c);
+                SpireRequestNode(r, c);
                 return;
             }
         }

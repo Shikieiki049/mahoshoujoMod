@@ -199,6 +199,8 @@ struct SpireState {
     bool forgeCraftReady;
     bool campfireDone;
     int mapScrollY;
+    int pendingEnterRow;
+    int pendingEnterCol;
 
     // Meta records (persisted in DredMod/spire_records.ini)
     int bestAct;
@@ -223,6 +225,7 @@ void SpireSave(const char* sideIni);
 void SpireLoad(const char* sideIni);
 void SpireReset();
 void SpireStartNewRun(void* player, bool keepPlayer);
+void SpireRequestNode(int row, int col);
 void SpireEnterNode(int row, int col);
 void SpireFinishNode();
 void SpireOnPlayerDeath(void* player);

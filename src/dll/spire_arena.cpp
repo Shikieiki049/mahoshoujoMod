@@ -43,13 +43,12 @@ bool PlayerOwnsClass(int id);
 int NanohaClassId();
 
 enum {
-    G_COINS = 44, G_FLOOR = 65, G_FLOOR_DATA = 66, G_NEXTZONE = 126, G_WALL_DATA = 199,
-    G_WORLD_DATA = 208, G_WORLD_H = 209, G_WORLD_W = 211,
+    G_COINS = 44, G_FLOOR = 65, G_FLOOR_DATA = 66, G_FLOOR_FLOODED = 67, G_FLOOR_SLIME = 68,
+    G_NEXTZONE = 126, G_WALL_DATA = 199, G_WATER_CACHE = 207, G_WORLD_DATA = 208, G_WORLD_H = 209, G_WORLD_W = 211,
+    V_ATTACK_TARGET = 308, V_CHASE_TARGET = 464, V_FLOOR_SURFACE = 764, V_FLOOR_SURFS_H = 765, V_FLOOR_SURFS_W = 766,
     V_HEALTH = 861, V_HEALTHMAX = 862, V_TEAM = 1580, V_OWNER = 1180, V_LEVEL = 1016,
     V_EXP = 721, V_ENERGY = 698, V_ENERGYMAX = 705, V_ITEMID = 960,
-    OBJ_BOSS_KING = 41, OBJ_BOSS_SMILES = 42, OBJ_BOSS_PRIEST = 43,
-    OBJ_PEDDLER = 71, OBJ_ANVIL = 85, OBJ_PILLAR = 87, OBJ_WORKBENCH = 96,
-    OBJ_CHEST = 99, OBJ_FREECHEST = 100, OBJ_ITEM = 101, OBJ_TORCH = 166, OBJ_TRAP = 178,
+    OBJ_ITEM = 101,
 };
 enum { PK_STAR, PK_PETAL, PK_FEATHER, PK_BOLT, PK_SHARD };
 // BGR colours
@@ -104,17 +103,18 @@ static int AffixColor(int af) {
     return af >= 0 && af < AF_COUNT ? kC[af] : K_WHITE;
 }
 
-// Biome -> vanilla WallDataToSprite wall id & Floor_Data tile id
+// Biome -> vanilla WallDataToSprite wall id & verified solid DRY Floor_Data tile id (from gml_Script_UpdateFloor!)
+// NOTE: Floor_Data 1/2/3 are Water/Slime/Lava! Solid walkable floors are 4..23 (16=stone_smooth, 22=carpet, 14=cavern, etc.)
 static void BiomeTiles(int biome, int* wallId, int* pillarId, int* floorId, int* accentFloorId) {
     switch (biome) {
-    case BM_CASTLE:          *wallId = 14; *pillarId = 1;  *floorId = 1; *accentFloorId = 6; break;  // castle_walls + stone/carpet
-    case BM_CAVERN:          *wallId = 5;  *pillarId = 4;  *floorId = 3; *accentFloorId = 2; break;  // hard_caverns
-    case BM_FORGE:           *wallId = 6;  *pillarId = 7;  *floorId = 4; *accentFloorId = 1; break;  // forge_walls + lava_cave
-    case BM_WATERWORKS:      *wallId = 8;  *pillarId = 9;  *floorId = 5; *accentFloorId = 1; break;  // waterworks_wall
-    case BM_SEWER:           *wallId = 12; *pillarId = 11; *floorId = 2; *accentFloorId = 5; break;  // sewer_walls
-    case BM_LAB:             *wallId = 10; *pillarId = 13; *floorId = 1; *accentFloorId = 4; break;  // brass_pipe_wall
-    case BM_WITCH_LABYRINTH: *wallId = 14; *pillarId = 10; *floorId = 6; *accentFloorId = 1; break;  // dark castle + crimson carpet
-    default:                 *wallId = 1;  *pillarId = 2;  *floorId = 1; *accentFloorId = 1; break;
+    case BM_CASTLE:          *wallId = 14; *pillarId = 1;  *floorId = 16; *accentFloorId = 22; break; // stone_smooth + carpet
+    case BM_CAVERN:          *wallId = 5;  *pillarId = 4;  *floorId = 14; *accentFloorId = 13; break; // cavern_smooth + cavern_rough
+    case BM_FORGE:           *wallId = 6;  *pillarId = 7;  *floorId = 21; *accentFloorId = 4;  break; // forge_edged + obsidian
+    case BM_WATERWORKS:      *wallId = 8;  *pillarId = 9;  *floorId = 23; *accentFloorId = 5;  break; // waterworks_floor + grate
+    case BM_SEWER:           *wallId = 12; *pillarId = 11; *floorId = 9;  *accentFloorId = 18; break; // sewer_tiles + sewer_pipe_floor
+    case BM_LAB:             *wallId = 10; *pillarId = 13; *floorId = 10; *accentFloorId = 17; break; // metal_plates + pipe_floor
+    case BM_WITCH_LABYRINTH: *wallId = 14; *pillarId = 10; *floorId = 6;  *accentFloorId = 22; break; // hemoslate + crimson carpet
+    default:                 *wallId = 1;  *pillarId = 2;  *floorId = 16; *accentFloorId = 20; break;
     }
 }
 
@@ -138,20 +138,37 @@ static void CallChangeWall(void* world, int tx, int ty, int wallVal) {
     FreeValue(&r);
 }
 
-static void CallUpdateFloor(void* world, int cx, int cy, int rad) {
+static void RefreshFloorSurfaces(void* world, int tx0, int ty0, int tw, int th) {
     static GmlScript fn = (GmlScript)FindScript("gml_Script_UpdateFloor");
     if (!fn || !world) return;
-    RValue a[3] = {}, r = {};
-    for (int i = 0; i < 3; i++) a[i].kind = VALUE_REAL;
-    a[0].real = cx; a[1].real = cy; a[2].real = rad;
-    RValue* aa[3] = {&a[0], &a[1], &a[2]};
-    fn(world, world, &r, 3, aa);
-    FreeValue(&r);
+    RValue* fs = InstVar(world, V_FLOOR_SURFACE);
+    if (!fs || (fs->kind & 0xFFFFFF) != VALUE_ARRAY || !fs->arr) return;
+    int cx0 = (tx0 - 2) / 80; if (cx0 < 0) cx0 = 0;
+    int cx1 = (tx0 + tw + 1) / 80;
+    int cy0 = (ty0 - 2) / 80; if (cy0 < 0) cy0 = 0;
+    int cy1 = (ty0 + th + 1) / 80;
+    int refreshed = 0;
+    for (int cx = cx0; cx <= cx1 && cx < fs->arr->numRows; cx++) {
+        ArrayRow& row = fs->arr->rows[cx];
+        for (int cy = cy0; cy <= cy1 && cy < row.length; cy++) {
+            RValue& cell = row.arr[cy];
+            if ((cell.kind & 0xFFFFFF) != VALUE_REAL) continue;
+            RValue a[3] = {}, r = {};
+            for (int i = 0; i < 3; i++) a[i].kind = VALUE_REAL;
+            a[0].real = cx; a[1].real = cy; a[2].real = cell.real;
+            RValue* aa[3] = {&a[0], &a[1], &a[2]};
+            fn(world, world, &r, 3, aa);
+            FreeValue(&r);
+            refreshed++;
+        }
+    }
+    Log("SPIRE: Refreshed %d FloorSurface chunks for tiles (%d,%d)..(%d,%d)", refreshed, tx0, ty0, tx0 + tw, ty0 + th);
 }
 
-static void SetFloorTile(int tx, int ty, int val, bool transpose) {
-    if (transpose) GSetReal(G_FLOOR_DATA, ty, tx, val);
-    else GSetReal(G_FLOOR_DATA, tx, ty, val);
+static void SetFloorTile(int tx, int ty, int val) {
+    // Verified via ChangeWall disassembly: World/Wall/Floor/Water arrays are indexed [tx, ty] (row = tx, col = ty)
+    GSetReal(G_FLOOR_DATA, tx, ty, val);
+    GSetReal(G_WATER_CACHE, tx, ty, 0);
 }
 
 // Clear non-player entities & old props inside or near the arena safely
@@ -179,9 +196,16 @@ static void ClearArenaArea(void* player, float x0, float y0, float x1, float y1)
             SetR(inst, V_HEALTH, 0);
         }, &ctx);
     }
-    // Move furniture/chests/traps/peddlers/old props out of the arena to valid corner (24, 24)
-    static const int kClearObjs[] = {OBJ_CHEST, OBJ_FREECHEST, OBJ_TRAP, OBJ_PEDDLER, OBJ_ANVIL, OBJ_WORKBENCH, OBJ_TORCH, OBJ_PILLAR, 82, 83, 84, 90, 92, 93, 98, 81};
-    for (int obj : kClearObjs) {
+    // Move ALL old dungeon furniture, herbs/mushrooms, lights, stairs, moss, traps, peddlers out of the arena to (24, 24)
+    static const char* kClearObjNames[] = {
+        "Furniture", "InvincibleFurniture", "HerbParent", "LightParent", "MossPatch", "AcidPuddle",
+        "BloodSpikeFloor", "Debris", "FloorSand", "Stardust_Pile", "GemWire", "Trap", "MerchantBag",
+        "Stairs", "CastleStairs", "Manhole", "SewerManhole", "StairsDown", "EscapeStairs", "LadderUp",
+        "Peddler", "QuoozCrafter", "PeddlersMat", "PeddlerSellSpots", "PeddlerMat", "PeddlerTable", "PeddlerJar"
+    };
+    for (const char* oname : kClearObjNames) {
+        int obj = AssetIndex(oname);
+        if (obj < 0) continue;
         ForInstances(obj, [](void* inst, void* c) {
             auto* k = (ClearCtx*)c;
             float x = PosX(inst), y = PosY(inst);
@@ -350,6 +374,12 @@ static int SpawnOneEnemy(void* player, float x, float y, int tier, uint32_t affi
     SetR(inst, V_LEVEL, (double)(1 + effFloor / 2));
     SetR(inst, V_HEALTHMAX, targetHp);
     SetR(inst, V_HEALTH, targetHp);
+    // Wake & aggro immediately on the player so arena enemies never idle/sleep (ZZ)
+    if (player) {
+        int pid = InstId(player);
+        SetR(inst, V_ATTACK_TARGET, (double)pid);
+        SetR(inst, V_CHASE_TARGET, (double)pid);
+    }
 
     // Track every arena enemy (for clear detection, damage scaling, elite affixes & boss phases)
     SpireElite e = {};
@@ -461,16 +491,6 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     int W = (ww && (ww->kind & 0xFFFFFF) == VALUE_REAL) ? (int)ww->real : 64;
     int H = (wh && (wh->kind & 0xFFFFFF) == VALUE_REAL) ? (int)wh->real : 64;
 
-    // Detect Floor_Data orientation once (rows vs cols compared to WorldWidth/Height)
-    static int s_fdTranspose = -1;
-    if (s_fdTranspose < 0) {
-        RValue* fd = GlobalSlot(G_FLOOR_DATA);
-        int nr = (fd && (fd->kind & 0xFFFFFF) == VALUE_ARRAY && fd->arr) ? fd->arr->numRows : 0;
-        int nc = (nr > 0 && fd->arr->rows) ? fd->arr->rows[0].length : 0;
-        s_fdTranspose = (nr == H && nc == W && W != H) ? 1 : 0;
-        Log("SPIRE: World %dx%d, Floor_Data %dx%d -> transpose=%d", W, H, nr, nc, s_fdTranspose);
-    }
-
     // Choose room size by node type
     int tw = 20, th = 14;
     int tmpl = 0;
@@ -509,24 +529,28 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     int wallId = 1, pillarId = 2, floorId = 1, accentFloorId = 1;
     BiomeTiles(biome, &wallId, &pillarId, &floorId, &accentFloorId);
 
+    // Clear global flooded/slime floor modifiers so the arena is always dry solid ground
+    if (RValue* fl = GlobalSlot(G_FLOOR_FLOODED)) { fl->kind = VALUE_REAL; fl->real = 0; }
+    if (RValue* sl = GlobalSlot(G_FLOOR_SLIME))   { sl->kind = VALUE_REAL; sl->real = 0; }
+
     int oTrap = AssetIndex("Trap");
-    // Carve sealed 2-tile outer wall + interior terrain via vanilla ChangeWall + Floor_Data (run as World!)
-    for (int dy = -1; dy <= th; dy++) {
-        for (int dx = -1; dx <= tw; dx++) {
+    // Carve sealed 2-tile outer wall + dry solid interior terrain via vanilla ChangeWall + Floor_Data + Water_Cache
+    for (int dy = -2; dy <= th + 1; dy++) {
+        for (int dx = -2; dx <= tw + 1; dx++) {
             int tx = tx0 + dx, ty = ty0 + dy;
             if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) continue;
             bool border = (dx <= 0 || dx >= tw - 1 || dy <= 0 || dy >= th - 1);
             if (border) {
                 CallChangeWall(world, tx, ty, wallId);
-                SetFloorTile(tx, ty, floorId, s_fdTranspose != 0);
+                SetFloorTile(tx, ty, floorId);
             } else {
                 int cell = TemplateCell(tmpl, dx, dy, tw, th);
                 if (cell == 1) {
                     CallChangeWall(world, tx, ty, pillarId);
-                    SetFloorTile(tx, ty, floorId, s_fdTranspose != 0);
+                    SetFloorTile(tx, ty, floorId);
                 } else {
                     CallChangeWall(world, tx, ty, 0);
-                    SetFloorTile(tx, ty, cell == 2 ? accentFloorId : floorId, s_fdTranspose != 0);
+                    SetFloorTile(tx, ty, cell == 2 ? accentFloorId : floorId);
                     if (cell == 3 && oTrap >= 0) {
                         int tr = MakeObj(tx * 16.f + 8.f, ty * 16.f + 8.f, oTrap);
                         if (tr >= 100000) s_arenaProps.push_back(tr);
@@ -535,7 +559,7 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
             }
         }
     }
-    CallUpdateFloor(world, tx0 + tw / 2, ty0 + th / 2, (tw > th ? tw : th) / 2 + 3);
+    RefreshFloorSurfaces(world, tx0, ty0, tw, th);
 
     // Resolve object indices via AssetIndex (fail-safe)
     int oTorch = AssetIndex("Torch");
@@ -937,11 +961,13 @@ void SpireArenaDrawWorld() {
         s_warnSpr = NanohaSprite("spire_warn_spr");
     }
     if (g_spire.active) {
-        // Draw north exit portal (locked red vs open aqua/gold)
+        // Draw north exit portal: subtle dim seal when locked, vivid glowing portal when cleared & open
         int col = g_spire.portalOpen ? K_GOLD : K_RED;
-        int frame = g_spire.portalOpen ? ((s_tick / 8) % 2) : (2 + ((s_tick / 10) % 2));
+        int frame = g_spire.portalOpen ? ((s_tick / 8) % 2) : (2 + ((s_tick / 12) % 2));
         if (s_portalSpr >= 0) {
-            DrawSpriteExt(nullptr, s_portalSpr, frame, g_spire.portalX, g_spire.portalY, 1.2, 1.2, 0, K_WHITE, 0.95);
+            double sc = g_spire.portalOpen ? 1.15 : 0.75;
+            double al = g_spire.portalOpen ? 0.90 : 0.40;
+            DrawSpriteExt(nullptr, s_portalSpr, frame, g_spire.portalX, g_spire.portalY, sc, sc, 0, g_spire.portalOpen ? K_WHITE : 0x5555AA, al);
         } else if (s_tick % 16 == 0) {
             FxRing(g_spire.portalX, g_spire.portalY, 4, 18, 16, col, 0);
         }

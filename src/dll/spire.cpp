@@ -31,9 +31,35 @@ bool KeyPressed(int vk);
 void KeyClear(int vk);
 bool GmlDrawAvailable();
 bool InputAvailable();
+int AssetIndex(const char* name);
+void DrawSpriteExt(void* self, int spr, int sub, double x, double y, double xs, double ys, double rot, int col, double alpha);
+bool DrawSpriteAvailable();
 void SfxPlay(const char* name, double gain, double pitch, double vary);
 
-enum { G_FLOOR = 65, G_PAUSED = 151, V_HEALTH = 861 };
+enum { G_FLOOR = 65, G_MOUSE_SPR = 120, G_PAUSED = 151, V_HEALTH = 861 };
+
+// Dredgers draws its native cursor in Camera_Draw_73 (world space), so Draw_GUI overlays cover it.
+// Re-draw the native cursor on top of Spire modal UI panels in GUI space!
+static void DrawSpireCursor(void* camSelf) {
+    if (!GmlDrawAvailable() || !InputAvailable()) return;
+    double mx = -1, my = -1;
+    if (!MouseGui(&mx, &my)) return;
+    static int s_curSpr = -2;
+    if (s_curSpr == -2) s_curSpr = AssetIndex("cursor_spr");
+    int spr = s_curSpr;
+    if (spr < 0) {
+        RValue* ms = GlobalSlot(G_MOUSE_SPR);
+        if (ms && (ms->kind & 0xFFFFFF) == VALUE_REAL && ms->real >= 0) spr = (int)ms->real;
+    }
+    DrawAlpha(1.0);
+    if (spr >= 0 && DrawSpriteAvailable()) {
+        DrawSpriteExt(camSelf, spr, 0, mx, my, 2.0, 2.0, 0, 0xFFFFFF, 1.0);
+    } else {
+        DrawRect(mx - 1, my - 1, mx + 12, my + 12, 0x000000, false);
+        DrawRect(mx, my, mx + 10, my + 10, 0x46D7FF, false);
+        DrawRect(mx + 2, my + 2, mx + 6, my + 6, 0xFFFFFF, false);
+    }
+}
 
 SpireState g_spire = {};
 static DWORD s_menuSeenAt;
@@ -207,6 +233,8 @@ void SpireReset() {
     g_spire.phase = SP_OFF;
     g_spire.riftPlaced = false;
     g_spire.riftConfirmOpen = false;
+    g_spire.pendingEnterRow = -1;
+    g_spire.pendingEnterCol = -1;
     SpireArenaReset();
     SpireItemUpgradeInit();
 }
@@ -228,6 +256,9 @@ void SpireStartNewRun(void* player, bool keepPlayer) {
     g_spire.phoenixUsedAct = false;
     g_spire.riftPlaced = false;
     g_spire.riftConfirmOpen = false;
+    g_spire.pendingEnterRow = -1;
+    g_spire.pendingEnterCol = -1;
+    g_spire.mapScrollY = 0;
     g_spire.totalRuns++;
     SpireMapGenerate(1, (int)GetTickCount());
     g_spire.phase = SP_MAP;
@@ -237,9 +268,20 @@ void SpireStartNewRun(void* player, bool keepPlayer) {
     Log("SPIRE: Started new Endless Spire run (Ascension %d, %d rows in Act 1)", g_spire.ascension, g_spire.map.rows);
 }
 
+// Called from Draw_GUI (SpireMapDraw): defer heavy arena carving & UpdateFloor to Step (SpireTick)
+void SpireRequestNode(int row, int col) {
+    if (row < 0 || row >= g_spire.map.rows || col < 0 || col >= g_spire.map.colCount[row]) return;
+    g_spire.pendingEnterRow = row;
+    g_spire.pendingEnterCol = col;
+    g_spire.phase = SP_ARENA_PREP;
+    SetPaused(false);
+}
+
 void SpireEnterNode(int row, int col) {
     void* p = PlayerInst(); if (!p) return;
     if (row < 0 || row >= g_spire.map.rows || col < 0 || col >= g_spire.map.colCount[row]) return;
+    g_spire.pendingEnterRow = -1;
+    g_spire.pendingEnterCol = -1;
     g_spire.map.curRow = row;
     g_spire.map.curCol = col;
     SpireNode& nd = g_spire.map.n[row][col];
@@ -254,6 +296,9 @@ void SpireFinishNode() {
         g_spire.phase = SP_ACT_CHOICE;
     } else {
         g_spire.phase = SP_MAP;
+        int autoScroll = (g_spire.map.curRow - 1) * 62;
+        if (autoScroll < 0) autoScroll = 0;
+        g_spire.mapScrollY = autoScroll;
     }
     TriggerIndependentSave();
     SpireSaveRecords();
@@ -301,6 +346,14 @@ void SpireTick(void* player) {
             g_spire.riftPlaced = false;
             g_spire.riftConfirmOpen = false;
         }
+        return;
+    }
+
+    // Execute deferred node transition cleanly inside Step (never inside Draw_GUI)
+    if (g_spire.pendingEnterRow >= 0 && g_spire.pendingEnterCol >= 0) {
+        int r = g_spire.pendingEnterRow, c = g_spire.pendingEnterCol;
+        g_spire.pendingEnterRow = g_spire.pendingEnterCol = -1;
+        SpireEnterNode(r, c);
         return;
     }
 
@@ -405,6 +458,7 @@ void SpireGui(void* camSelf) {
     // Main Menu overlay (when no player instance exists & Menu was seen recently)
     if (!p && GetTickCount() - s_menuSeenAt < 300) {
         DrawMainMenuOverlay(camSelf);
+        DrawSpireCursor(camSelf);
         return;
     }
     if (!p) return;
@@ -441,6 +495,7 @@ void SpireGui(void* camSelf) {
                 else if (o2) { MouseClear(1); g_spire.riftConfirmOpen = false; }
             }
             DrawAlign(0, 0);
+            DrawSpireCursor(camSelf);
         }
         return;
     }
@@ -496,9 +551,12 @@ void SpireGui(void* camSelf) {
     }
     default: break;
     }
+    if (IsOverlayPhase()) DrawSpireCursor(camSelf);
 }
 
 void SpireInit() {
+    g_spire.pendingEnterRow = -1;
+    g_spire.pendingEnterCol = -1;
     SpireLoadRecords();
     SpireLogRecords();
     Log("SPIRE: Endless Spire module initialized (42 relics, 16 affixes, 16 events, 14 arena templates)");

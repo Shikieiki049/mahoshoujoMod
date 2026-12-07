@@ -44,9 +44,11 @@ int NanohaClassId();
 
 enum {
     G_COINS = 44, G_FLOOR = 65, G_FLOOR_DATA = 66, G_FLOOR_FLOODED = 67, G_FLOOR_SLIME = 68,
-    G_NEXTZONE = 126, G_WALL_DATA = 199, G_WATER_CACHE = 207, G_WORLD_DATA = 208, G_WORLD_H = 209, G_WORLD_W = 211,
-    V_ATTACK_TARGET = 308, V_CHASE_TARGET = 464, V_FLOOR_SURFACE = 764, V_FLOOR_SURFS_H = 765, V_FLOOR_SURFS_W = 766,
-    V_HEALTH = 861, V_HEALTHMAX = 862, V_TEAM = 1580, V_OWNER = 1180, V_LEVEL = 1016,
+    G_NEXTZONE = 126, G_WALL_DATA = 199, G_WALL_IDX = 200, G_WALL_VIS = 202,
+    G_WATER_CACHE = 207, G_WORLD_DATA = 208, G_WORLD_H = 209, G_WORLD_W = 211,
+    V_ATTACK_TARGET = 308, V_BRAIN_REST = 386, V_CHASE_TARGET = 464,
+    V_FLOOR_SURFACE = 764, V_FLOOR_SURFS_H = 765, V_FLOOR_SURFS_W = 766,
+    V_HEALTH = 861, V_HEALTHMAX = 862, V_RESTING = 1319, V_TEAM = 1580, V_OWNER = 1180, V_LEVEL = 1016,
     V_EXP = 721, V_ENERGY = 698, V_ENERGYMAX = 705, V_ITEMID = 960,
     OBJ_ITEM = 101,
 };
@@ -171,53 +173,62 @@ static void SetFloorTile(int tx, int ty, int val) {
     GSetReal(G_WATER_CACHE, tx, ty, 0);
 }
 
-// Clear non-player entities & old props inside or near the arena safely
-static void ClearArenaArea(void* player, float x0, float y0, float x1, float y1) {
+// Completely wipe ALL old vanilla dungeon enemies, furniture, herbs, doors, lights, traps, stairs & loose items
+// across the ENTIRE map so our Spire arena is 100% independent with ZERO vanilla leftovers or invisible collisions!
+static void ClearEntireDungeonWorld(void* player) {
     int pid = player ? InstId(player) : -1;
     double pTeam = player ? WorldReal(player, V_TEAM, 0) : 0;
-    struct ClearCtx { int pid; double pTeam; float x0, y0, x1, y1; } ctx = {pid, pTeam, x0 - 48, y0 - 48, x1 + 48, y1 + 48};
+    struct ClearCtx { int pid; double pTeam; } ctx = {pid, pTeam};
 
-    // Move hostile characters far off-map and zero their HP so they vanish cleanly without awarding free loot
-    static int s_statsObj = -2;
-    if (s_statsObj == -2) { s_statsObj = AssetIndex("Stats"); if (s_statsObj < 0) s_statsObj = AssetIndex("Character"); }
-    if (s_statsObj >= 0) {
-        ForInstances(s_statsObj, [](void* inst, void* c) {
-            auto* k = (ClearCtx*)c;
-            if (InstId(inst) == k->pid) return;
-            float x = PosX(inst), y = PosY(inst);
-            if (x < k->x0 || x > k->x1 || y < k->y0 || y > k->y1) return;
-            double team = WorldReal(inst, V_TEAM, -1);
-            if (team == k->pTeam) {
-                // Allied familiar: bring it to player start
-                SetPos(inst, g_spire.startX + RndF(-16, 16), g_spire.startY + RndF(-8, 8));
-                return;
-            }
-            SetPos(inst, 24.f, 24.f);
-            SetR(inst, V_HEALTH, 0);
-        }, &ctx);
-    }
-    // Move ALL old dungeon furniture, herbs/mushrooms, lights, stairs, moss, traps, peddlers out of the arena to (24, 24)
-    static const char* kClearObjNames[] = {
-        "Furniture", "InvincibleFurniture", "HerbParent", "LightParent", "MossPatch", "AcidPuddle",
-        "BloodSpikeFloor", "Debris", "FloorSand", "Stardust_Pile", "GemWire", "Trap", "MerchantBag",
-        "Stairs", "CastleStairs", "Manhole", "SewerManhole", "StairsDown", "EscapeStairs", "LadderUp",
-        "Peddler", "QuoozCrafter", "PeddlersMat", "PeddlerSellSpots", "PeddlerMat", "PeddlerTable", "PeddlerJar"
+    // 1. Concrete enemy / character / critter / boss object types (ForInstances does NOT recurse parent objects!)
+    static const char* kCharObjs[] = {
+        "Character", "MeleeCritter", "CasterCritter", "HelpfulCritter", "Critter",
+        "Boss", "Boss_King", "Boss_Smiles", "Boss_Priest", "Statue", "Stats"
     };
-    for (const char* oname : kClearObjNames) {
+    for (const char* oname : kCharObjs) {
         int obj = AssetIndex(oname);
         if (obj < 0) continue;
         ForInstances(obj, [](void* inst, void* c) {
             auto* k = (ClearCtx*)c;
-            float x = PosX(inst), y = PosY(inst);
-            if (x >= k->x0 && x <= k->x1 && y >= k->y0 && y <= k->y1) SetPos(inst, 24.f, 24.f);
+            if (InstId(inst) == k->pid) return;
+            double team = WorldReal(inst, V_TEAM, -1);
+            if (team == k->pTeam) {
+                // Keep allied familiars and bring them cleanly to the arena start
+                SetPos(inst, g_spire.startX + RndF(-14, 14), g_spire.startY + RndF(-8, 8));
+                return;
+            }
+            SetPos(inst, 16.f, 16.f);
+            SetR(inst, V_HEALTH, 0);
         }, &ctx);
     }
-    // Also move unowned loose items on the floor out of the arena (never touch inventory/equipped items!)
+
+    // 2. Concrete furniture, doors, herbs/mushrooms, lights, stairs, floor hazards & merchant props
+    static const char* kPropObjs[] = {
+        "Furniture", "InvincibleFurniture", "Lever", "Door", "Crate", "Rubble", "WasteCrate",
+        "Anvil", "RockStatue", "Pillar", "Chair", "PowerCrystal", "Barrel", "SideTable",
+        "WasteBarrel", "FlowerPot", "Shelf", "Rack", "Workbench", "BanquetTable", "Jar",
+        "Chest", "FreeChest",
+        "HerbParent", "SpringOnion", "Poppers", "Fizshrum", "HotStalks", "Zestpods", "Yesterday", "DryHaze",
+        "LightParent", "FlameLight", "Lamp", "LampPlant", "Torch", "EnergyLight", "SoulBurnFlame",
+        "MossPatch", "AcidPuddle", "BloodSpikeFloor", "Debris", "FloorSand", "Stardust_Pile",
+        "GemWire", "Trap", "MerchantBag", "Coin",
+        "Stairs", "CastleStairs", "Manhole", "SewerManhole", "StairsDown", "EscapeStairs", "LadderUp",
+        "Peddler", "QuoozCrafter", "PeddlersMat", "PeddlerSellSpots", "PeddlerMat", "PeddlerTable", "PeddlerJar"
+    };
+    for (const char* oname : kPropObjs) {
+        int obj = AssetIndex(oname);
+        if (obj < 0) continue;
+        ForInstances(obj, [](void* inst, void* c) {
+            (void)c;
+            SetPos(inst, 16.f, 16.f);
+        }, &ctx);
+    }
+
+    // 3. Move all unowned loose floor items to corner (16, 16) — NEVER touch player inventory/equipped items!
     ForInstances(OBJ_ITEM, [](void* inst, void* c) {
         auto* k = (ClearCtx*)c;
         if ((int)WorldReal(inst, V_OWNER, -1) == k->pid) return;
-        float x = PosX(inst), y = PosY(inst);
-        if (x >= k->x0 && x <= k->x1 && y >= k->y0 && y <= k->y1) SetPos(inst, 24.f, 24.f);
+        SetPos(inst, 16.f, 16.f);
     }, &ctx);
     s_arenaProps.clear();
 }
@@ -374,7 +385,9 @@ static int SpawnOneEnemy(void* player, float x, float y, int tier, uint32_t affi
     SetR(inst, V_LEVEL, (double)(1 + effFloor / 2));
     SetR(inst, V_HEALTHMAX, targetHp);
     SetR(inst, V_HEALTH, targetHp);
-    // Wake & aggro immediately on the player so arena enemies never idle/sleep (ZZ)
+    // Wake & aggro immediately on the player so arena enemies never idle/sleep (Z / ZZ)
+    SetR(inst, V_RESTING, 0);
+    SetR(inst, V_BRAIN_REST, 0);
     if (player) {
         int pid = InstId(player);
         SetR(inst, V_ATTACK_TARGET, (double)pid);
@@ -524,32 +537,58 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
     void* world = FindWorldObj();
     if (!world) { Log("SPIRE: World instance not found!"); return false; }
 
-    ClearArenaArea(player, tx0 * 16.f, ty0 * 16.f, (tx0 + tw) * 16.f, (ty0 + th) * 16.f);
+    ClearEntireDungeonWorld(player);
 
-    int wallId = 1, pillarId = 2, floorId = 1, accentFloorId = 1;
+    int wallId = 1, pillarId = 2, floorId = 16, accentFloorId = 22;
     BiomeTiles(biome, &wallId, &pillarId, &floorId, &accentFloorId);
 
     // Clear global flooded/slime floor modifiers so the arena is always dry solid ground
     if (RValue* fl = GlobalSlot(G_FLOOR_FLOODED)) { fl->kind = VALUE_REAL; fl->real = 0; }
     if (RValue* sl = GlobalSlot(G_FLOOR_SLIME))   { sl->kind = VALUE_REAL; sl->real = 0; }
 
+    // Step 1: Wipe the ENTIRE surrounding map (viewport-wide margin) into clean dark solid rock so ZERO vanilla dungeon rooms remain!
+    int wipeX0 = tx0 - 30; if (wipeX0 < 1) wipeX0 = 1;
+    int wipeY0 = ty0 - 22; if (wipeY0 < 1) wipeY0 = 1;
+    int wipeX1 = tx0 + tw + 30; if (wipeX1 > W - 2) wipeX1 = W - 2;
+    int wipeY1 = ty0 + th + 22; if (wipeY1 > H - 2) wipeY1 = H - 2;
+    for (int ty = wipeY0; ty <= wipeY1; ty++) {
+        for (int tx = wipeX0; tx <= wipeX1; tx++) {
+            GSetReal(G_WALL_DATA, tx, ty, wallId);
+            GSetReal(G_WALL_IDX, tx, ty, 0);
+            GSetReal(G_WALL_VIS, tx, ty, 0);
+            GSetReal(G_WORLD_DATA, tx, ty, 1.0);
+            GSetReal(G_FLOOR_DATA, tx, ty, floorId);
+            GSetReal(G_WATER_CACHE, tx, ty, 0);
+        }
+    }
+
     int oTrap = AssetIndex("Trap");
-    // Carve sealed 2-tile outer wall + dry solid interior terrain via vanilla ChangeWall + Floor_Data + Water_Cache
-    for (int dy = -2; dy <= th + 1; dy++) {
-        for (int dx = -2; dx <= tw + 1; dx++) {
+    // Step 2: Build the brand-new sealed arena from scratch!
+    // Force dirty sentinel (999) in Wall_Data BEFORE ChangeWall so ChangeWall NEVER early-returns and ALWAYS updates
+    // Wall_Data, Wall_IndexCache, Wall_Visible, World_Data (+1 / -1), and WorldPath (mp_grid) cleanly!
+    for (int dy = -1; dy <= th; dy++) {
+        for (int dx = -1; dx <= tw; dx++) {
             int tx = tx0 + dx, ty = ty0 + dy;
             if (tx < 1 || ty < 1 || tx >= W - 1 || ty >= H - 1) continue;
             bool border = (dx <= 0 || dx >= tw - 1 || dy <= 0 || dy >= th - 1);
+            GSetReal(G_WALL_DATA, tx, ty, 999);
             if (border) {
                 CallChangeWall(world, tx, ty, wallId);
+                GSetReal(G_WORLD_DATA, tx, ty, 1.0);
+                GSetReal(G_WALL_VIS, tx, ty, 1.0);
                 SetFloorTile(tx, ty, floorId);
             } else {
                 int cell = TemplateCell(tmpl, dx, dy, tw, th);
                 if (cell == 1) {
                     CallChangeWall(world, tx, ty, pillarId);
+                    GSetReal(G_WORLD_DATA, tx, ty, 1.0);
+                    GSetReal(G_WALL_VIS, tx, ty, 1.0);
                     SetFloorTile(tx, ty, floorId);
                 } else {
                     CallChangeWall(world, tx, ty, 0);
+                    GSetReal(G_WALL_DATA, tx, ty, 0);
+                    GSetReal(G_WORLD_DATA, tx, ty, -1.0);
+                    GSetReal(G_WALL_VIS, tx, ty, 1.0);
                     SetFloorTile(tx, ty, cell == 2 ? accentFloorId : floorId);
                     if (cell == 3 && oTrap >= 0) {
                         int tr = MakeObj(tx * 16.f + 8.f, ty * 16.f + 8.f, oTrap);
@@ -559,7 +598,34 @@ bool SpireArenaBuild(void* player, int nodeType, int biome, int act, int nodeIdx
             }
         }
     }
-    RefreshFloorSurfaces(world, tx0, ty0, tw, th);
+    RefreshFloorSurfaces(world, wipeX0, wipeY0, wipeX1 - wipeX0 + 1, wipeY1 - wipeY0 + 1);
+
+    // Self-check every open interior tile via the game's real gml_Script_CheckIfSolid to prove ZERO invisible walls!
+    static GmlScript checkSolid = (GmlScript)FindScript("gml_Script_CheckIfSolid");
+    if (checkSolid) {
+        int openTotal = 0, blockedCount = 0;
+        for (int dy = 1; dy <= th - 2; dy++) {
+            for (int dx = 1; dx <= tw - 2; dx++) {
+                if (TemplateCell(tmpl, dx, dy, tw, th) == 1) continue;
+                openTotal++;
+                int tx = tx0 + dx, ty = ty0 + dy;
+                RValue a[2] = {}, r = {};
+                a[0].kind = a[1].kind = VALUE_REAL;
+                a[0].real = tx * 16.0 + 8.0; a[1].real = ty * 16.0 + 8.0;
+                RValue* aa[2] = {&a[0], &a[1]};
+                checkSolid(player, player, &r, 2, aa);
+                bool sol = ((r.kind & 0xFFFFFF) == VALUE_REAL && r.real > 0.5);
+                FreeValue(&r);
+                if (sol) {
+                    blockedCount++;
+                    // Emergency repair if anything still marked it solid
+                    GSetReal(G_WORLD_DATA, tx, ty, -1.0);
+                    GSetReal(G_WALL_DATA, tx, ty, 0);
+                }
+            }
+        }
+        Log("SPIRE: CheckIfSolid audit: %d/%d open tiles walkable, %d blocked", openTotal - blockedCount, openTotal, blockedCount);
+    }
 
     // Resolve object indices via AssetIndex (fail-safe)
     int oTorch = AssetIndex("Torch");

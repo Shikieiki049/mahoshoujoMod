@@ -1,0 +1,72 @@
+# End-to-end autotest for Endless Spire (Phase 1..4 verification)
+timeout 200
+mouse 10 10 1
+wait 140
+shot spire_menu.png
+load
+wait 60
+unpause
+wait 25
+shot spire_rift.png
+
+mark === 1. Start Endless Spire & capture 12..18-row DAG Map ===
+spirestart
+wait 20
+shot spire_map.png
+
+mark === 2. Enter Row 0 Combat Arena (Castle 20x14) & verify wave spawn ===
+spirenode 0 0
+wait 95
+spirelog
+shot spire_arena_normal.png
+spireclear
+wait 25
+spireclear
+wait 35
+shot spire_draft.png
+
+mark === 3. Big Team-Fight Arena (Forge 28x18) ===
+spirearena 1 2
+wait 95
+spirelog
+shot spire_arena_big.png
+spireclear
+wait 25
+spireclear
+wait 25
+spireclear
+wait 25
+
+mark === 4. Witch Labyrinth Boss Arena (26x16 + Witch Lord) ===
+spirearena 4 6
+wait 105
+spirelog
+shot spire_arena_witch.png
+spireclear
+wait 30
+
+mark === 5. Relics stat & reach verification ===
+callv gml_Script_GetDEF P
+spirerelic 6 3
+spirerelic 0 2
+spirerelic 16 1
+spirerelic 29 1
+spirerelic 37 1
+wait 10
+callv gml_Script_GetDEF P
+spirelog
+
+mark === 6. Shop, Forge, Campfire & Event UI screenshots ===
+spirephase 8
+wait 15
+shot spire_shop.png
+spirephase 9
+wait 15
+shot spire_forge.png
+spirephase 7
+wait 15
+shot spire_campfire.png
+spirephase 6
+wait 15
+shot spire_event.png
+quit

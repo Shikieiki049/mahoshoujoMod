@@ -312,8 +312,8 @@ void MagicOnEnergySpent(double amount) {
     extern bool GriefPurified();
     if (GriefPurified()) return;   // Law of Cycles: no corruption while purified
     { extern bool StatusHas(void*, int); if (StatusHas(p, 9 /*ST_ANGELWINGS*/)) return; }
-    extern double KitCorruptionMul();
-    double mul = (s_form == FORM_WITCH ? (MagicFormRank() >= 2 ? 1.3 : 1.5) : 1) * KitCorruptionMul();
+    extern double KitCorruptionMul(); extern double SpireRelicCorrGainMul();
+    double mul = (s_form == FORM_WITCH ? (MagicFormRank() >= 2 ? 1.3 : 1.5) : 1) * KitCorruptionMul() * SpireRelicCorrGainMul();
     s_corr += amount * c_gainPerEnergy * mul; Clamp();
     Update(p);
 }
@@ -406,7 +406,7 @@ static void LoadState(const char* slot) {
     Announce("loaded");
 }
 bool MagicWitchRace() { return s_permanent != 0; }
-void MagicReset() { extern void AdvReset(); AdvReset(); extern void GirlReset(); GirlReset(); s_corr = 0; s_form = 0; s_permanent = 0; s_flash = 0; s_origRace = -1; s_lvlFixed = 0; s_curse = 0; s_curseLv = 0; s_curseFlash = 0; }
+void MagicReset() { extern void AdvReset(); AdvReset(); extern void GirlReset(); GirlReset(); extern void SpireReset(); SpireReset(); s_corr = 0; s_form = 0; s_permanent = 0; s_flash = 0; s_origRace = -1; s_lvlFixed = 0; s_curse = 0; s_curseLv = 0; s_curseFlash = 0; }
 
 static GmlScript o_SaveGame, o_LoadGame, o_Heal, o_Blank;
 static const char* SlotArg(int argc, RValue** args) {
@@ -416,7 +416,7 @@ static const char* SlotArg(int argc, RValue** args) {
 static RValue* __cdecl h_SaveGame(void* self, void* other, RValue* res, int argc, RValue** args) {
     RValue* r = o_SaveGame(self, other, res, argc, args);
     const char* slot = SlotArg(argc, args);
-    if (slot && strlen(slot) < 64) { SaveState(slot); extern void TokensSave(const char*); TokensSave(SideFile(slot).c_str()); }
+    if (slot && strlen(slot) < 64) { SaveState(slot); extern void TokensSave(const char*); TokensSave(SideFile(slot).c_str()); extern void SpireSave(const char*); SpireSave(SideFile(slot).c_str()); }
     return r;
 }
 static RValue* __cdecl h_LoadGame(void* self, void* other, RValue* res, int argc, RValue** args) {
@@ -426,7 +426,7 @@ static RValue* __cdecl h_LoadGame(void* self, void* other, RValue* res, int argc
     { extern void WpnCheckTable(); WpnCheckTable(); }   // a save brings its own item table (306 items): ours again
     const char* slot = SlotArg(argc, args);
     TokensAfterLoad(slot && strlen(slot) < 64 ? SideFile(slot).c_str() : nullptr);
-    if (slot && strlen(slot) < 64) LoadState(slot); else MagicReset();
+    if (slot && strlen(slot) < 64) { LoadState(slot); extern void SpireLoad(const char*); SpireLoad(SideFile(slot).c_str()); } else MagicReset();
     return r;
 }
 static GmlScript o_AddKill;
@@ -437,6 +437,7 @@ static RValue* __cdecl h_AddKill(void* self, void* other, RValue* res, int argc,
     if (p && argc >= 1 && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && (int)args[0]->real == InstId(p)) {
         s_kills++;
         { extern void KitOnKill(); KitOnKill(); }
+        { extern void SpireArenaOnEnemyKill(void*, void*); extern void SpireRelicOnKill(void*, void*); SpireArenaOnEnemyKill(p, self); SpireRelicOnKill(p, self); }
         if (s_permanent) {   // the curse feeds on death (capped per second: a crowd at once is not a free level)
             static DWORD win; static double used; DWORD now = GetTickCount();
             if (now - win >= 1000) { win = now; used = 0; }
@@ -453,7 +454,7 @@ static RValue* __cdecl h_AddKill(void* self, void* other, RValue* res, int argc,
             if (scale > 5.0) scale = 5.0;
             extern bool KitIsBoss(void*);
             if (self && KitIsBoss(self)) scale *= 2.0;
-            extern double KitKillPurifyMul(); double km = KitKillPurifyMul();
+            extern double KitKillPurifyMul(); extern double SpireRelicCorrPurifyMul(); double km = KitKillPurifyMul() * SpireRelicCorrPurifyMul();
             double pct = c_killPurify * scale * km;
             double cap = c_killPurifySec * km;
             if (used + pct > cap) pct = cap - used; if (pct < 0) pct = 0;
@@ -470,9 +471,9 @@ static RValue* __cdecl h_Heal(void* self, void* other, RValue* res, int argc, RV
     {   // curse halves healing on anyone
         extern double StatusHealMul(void*); extern void* WorldInst(int);
         void* t = argc >= 3 && (args[1]->kind & 0xFFFFFF) == VALUE_REAL ? WorldInst((int)args[1]->real) : nullptr;
-        extern double KitHealMul(bool, void*);
+        extern double KitHealMul(bool, void*); extern double SpireRelicHealMul();
         bool byP = p && argc >= 1 && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && (int)args[0]->real == InstId(p);
-        double hm = t ? StatusHealMul(t) * KitHealMul(byP, t) : 1;
+        double hm = t ? StatusHealMul(t) * KitHealMul(byP, t) * (t == p ? SpireRelicHealMul() : 1.0) : 1;
         if (t && (args[2]->kind & 0xFFFFFF) == VALUE_REAL && args[2]->real > 0 && hm != 1) {
             RValue amt = *args[2]; amt.real *= hm * (s_permanent && t == p ? c_permHealMul : 1);
             RValue* a2[16]; int n = argc < 16 ? argc : 16;
@@ -513,7 +514,7 @@ static RValue* __cdecl h_Blank(void* self, void* other, RValue* res, int argc, R
 typedef void (__cdecl* EventFn)(void* self, void* other);
 static EventFn o_CamGui;
 int g_forceGaugeTip;   // autotest 'gaugetip 1'
-static void DrawNativeTip(void* self, const char* tip, double x, double y) {
+void DrawNativeTip(void* self, const char* tip, double x, double y) {
     static GmlScript dst = (GmlScript)FindScript("gml_Script_DrawSimpleTooltip");
     if (!dst || !self || !tip) return;
     RValue a[3] = {}, r = {}; RValue* aa[3] = {&a[0], &a[1], &a[2]};
@@ -616,6 +617,7 @@ static void __cdecl h_CamGui(void* self, void* other) {
     int mg = NanohaClassId();
     extern void ModDataGuard(); ModDataGuard();
     if (p && mg > 0 && HasClass(p, mg)) { Update(p); DrawGauge(self); }
+    { extern void SpireGui(void*); SpireGui(self); }
 }
 
 static void HookOne(const char* name, void* fn, void** orig) {

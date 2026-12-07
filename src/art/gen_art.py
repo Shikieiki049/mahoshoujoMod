@@ -734,6 +734,9 @@ SPRITES += [(n, o, [f], "energy_missile_spr") for n, o, f in SAYAKA_FX_SPRITES]
 SPRITES += [(n, (9, 17), fns, "human_spr") for n, fns in SAYAKA_FAMILIAR_SPRITES]
 SPRITES += [(n, (8, 15), fns, "human_spr") for n, fns in SAYAKA_GIRL_SPRITES]
 SPRITES += SAYAKA_WEAPON_SPRITES
+# ---- v8: Endless Spire mode (append only: keep all earlier sprite indices 950..1035 unchanged!) ----
+from spire_art import SPIRE_SPRITES
+SPRITES += SPIRE_SPRITES
 
 def build():
     os.makedirs(os.path.join(OUT, "frames"), exist_ok=True)

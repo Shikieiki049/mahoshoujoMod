@@ -654,7 +654,11 @@ static void __cdecl h_CharStep(void* self, void* other) {
     ClassesOf(self, has, 192);
     {   // the player character, whatever its race and classes (AI 1; the others are 2): looks and bound keys (girl.cpp)
         RValue* ai = InstVar(self, 240);
-        if (ai && (ai->kind & 0xFFFFFF) == VALUE_REAL && ai->real == 1) { extern void GirlPlayerStep(void*); GirlPlayerStep(self); }
+        if (ai && (ai->kind & 0xFFFFFF) == VALUE_REAL && ai->real == 1) {
+            if (!has[mg]) { g_playerInst = self; s_playerId = *(int*)((char*)self + 0x78); s_playerSeen = GetTickCount(); }
+            extern void GirlPlayerStep(void*); GirlPlayerStep(self);
+            extern void SpireTick(void*); SpireTick(self);
+        }
     }
     if (has[mg]) { { extern void GirlRepair(void*); GirlRepair(self); }   // cheap: returns unless race is 0
         g_playerInst = self; s_playerId = *(int*)((char*)self + 0x78); s_playerSeen = GetTickCount(); extern void SpellsPlayerStep(); SpellsPlayerStep(); StaffEnergyTick(self); { extern void AdvTick(void*); extern void AdvDescTick(); AdvTick(self); AdvDescTick(); } extern void FxTick(); FxTick();
@@ -799,6 +803,17 @@ DECL_HOOK(Damage) {
             bool byP = pl && (args[0]->kind & 0xFFFFFF) == VALUE_REAL && (int)args[0]->real == *(int*)((char*)pl + 0x78);
             bool spell = (argc > 4 && (IsSpellSource(args[4]) || SpellSourceAbility(args[4]) >= 0)) || IsSpellInst(self) || g_curCastAb >= 0;
             m *= AdvDamageMul(byP, pl && t == pl, spell, argc <= 6);
+            {
+                extern double SpireRelicDamageMul(void*, bool, bool, bool, bool);
+                extern double SpireEnemyDamageMul(void*, void*);
+                extern void SpireRelicOnHit(void*, void*, bool, bool, double);
+                extern void SpireArenaOnEnemyHit(void*, void*, double);
+                void* atk = (args[0]->kind & 0xFFFFFF) == VALUE_REAL ? WorldInst((int)args[0]->real) : nullptr;
+                m *= SpireRelicDamageMul(pl, byP, pl && t == pl, spell, argc <= 6);
+                m *= SpireEnemyDamageMul(atk, t);
+                if (byP && t && t != pl && IsEnemyT(t)) SpireRelicOnHit(pl, t, spell, argc <= 6, args[2]->real * m);
+                SpireArenaOnEnemyHit(t, atk, args[2]->real * m);
+            }
             if (byP && t && t != pl && IsEnemyT(t)) AdvOnPlayerHit(t, spell, argc <= 6);
             if (byP && t && t != pl) { extern double MagicCurseDamageMul(); m *= MagicCurseDamageMul(); }   // curse levels (permanent witch)
         }
@@ -958,6 +973,7 @@ static void Boot() {
     { extern void ErrorHookInit(); ErrorHookInit(); }
     { extern void CrashInit(); CrashInit(); }
     { extern void BuffUiInit(); BuffUiInit(); }
+    { extern void SpireInit(); SpireInit(); }
     if (g_helpers) { extern void ParticleGuardInit(); ParticleGuardInit(); }
     { extern void CapsInit(int, int); CapsInit(138, 398); }   // highest class id 137 (companions), ability 397: a loop past the last row reads out of bounds
     Hook("gml_Script_InitClasses", (void*)h_InitClasses, (void**)&o_InitClasses);

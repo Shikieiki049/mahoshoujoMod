@@ -541,6 +541,12 @@ static RValue* __cdecl h_PhysDmg(void* s, void* o, RValue* r, int c, RValue** a)
         }
         FreeValue(&er);
     }
+    // Endless Spire Forge item upgrades (+15% damage per upgrade level on any vanilla or exclusive weapon!)
+    if (c >= 2 && (a[1]->kind & 0xFFFFFF) == VALUE_REAL && a[1]->real >= 100000) {
+        extern double SpireItemBonusMul(void*);
+        void* it = FindInstance((int)a[1]->real);
+        if (it) out->real *= SpireItemBonusMul(it);
+    }
     return out;
 }
 // Raising Heart keeps the arcane staff's homing shot, but caps ExpendEnergy to 10% of max energy (handled in main.cpp)

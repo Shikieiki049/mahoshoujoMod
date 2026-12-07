@@ -620,6 +620,58 @@ def _():  # Finale: Rhapsody Maelstrom (ultimate): storm surf, dark orchestra br
     boom = mix(thump(100, 26, 0.9, 0.3) * 1.3, at(metal(N(45), 1.2) * 0.6, 0.2), at(bell(N(50), 1.8, 0.7) * 0.5, 0.25))
     return reverb(mix(cello, surf, boom), 1.8, 0.45, 1.5)
 
+# ---- Endless Spire mode (gates, rewards, relics, elites, bosses, enchantment forge) ----
+@snd('spire_enter')
+def _():  # entering a Spire node: resonant stone portal whoosh + ascending harmonic chime
+    sw = whoosh(0.45, 280, 2400, 2.5) * env_lin(0.45, [(0, 0), (0.15, 0.7), (0.45, 0)])
+    ch = gliss([N(m) for m in (62, 69, 74, 81)], 0.05, 0.55, chime) * 0.55
+    return reverb(mix(sw, ch, thump(110, 48, 0.28, 0.1) * 0.6), 1.1, 0.35, 0.6)
+
+@snd('spire_lock')
+def _():  # arena doors sealing shut: heavy stone slam + metallic latch
+    slam = mix(thump(130, 38, 0.32, 0.1) * 1.2, metal(N(46), 0.3) * 0.55, lowpass(noise(0.18), 900) * env_exp(0.18, 0.04) * 0.6)
+    return reverb(slam, 0.8, 0.28, 0.4)
+
+@snd('spire_clear')
+def _():  # room cleared: bright triumphant major triad fanfare + unlocking shimmer
+    arp = gliss([N(m) for m in (64, 68, 71, 76, 80)], 0.06, 0.85, bell) * 0.55
+    sh = sparkle(0.7, 14, 2200, 6200) * 0.3
+    return reverb(mix(arp, sh), 1.2, 0.35, 0.7)
+
+@snd('spire_relic_open')
+def _():  # relic draft card fan: crisp crystalline reveal chord
+    ch = mix(*[chime(N(m), 0.65) * 0.35 for m in (69, 73, 76, 81)])
+    return reverb(mix(ch, whoosh(0.28, 800, 3800, 3) * 0.45), 1.0, 0.32, 0.5)
+
+@snd('spire_relic_pick')
+def _():  # picking a relic / clicking confirm: snappy golden chime + tactile click
+    return reverb(mix(tick(2400, 0.025) * 0.7, chime(N(76), 0.35) * 0.55, at(chime(N(83), 0.4) * 0.5, 0.06)), 0.7, 0.25, 0.35)
+
+@snd('spire_elite')
+def _():  # elite enemy wave warning: ominous brass horn fifth + drum hit
+    d = 0.85
+    horn = lp2(mix(saw(N(41), d), saw(N(48), d) * 0.75), 1100) * env_adsr(d, 0.05, 0.15, 0.7, 0.35) * 0.6
+    return reverb(mix(horn, thump(100, 35, 0.4, 0.12) * 1.1), 1.2, 0.35, 0.6)
+
+@snd('spire_boss')
+def _():  # Act Boss entrance: deep tolling cathedral bell + dramatic dark chord
+    d = 1.6
+    ch = lp2(mix(*[saw(N(m), d) for m in (33, 40, 45, 48)]), 1300) * env_adsr(d, 0.08, 0.3, 0.7, 0.7) * 0.55
+    return reverb(mix(bell(N(45), 1.6, 0.7) * 0.75, thump(90, 28, 0.65, 0.2) * 1.3, ch), 1.7, 0.45, 1.2)
+
+@snd('spire_witch_act')
+def _():  # entering Witch Labyrinth Act: eerie detuned glass bells + dark swirl
+    d = 1.5
+    sw = svf_band(noise(d), sweep(220, 2200, d), 2.2) * env_adsr(d, 0.2, 0.3, 0.6, 0.6) * 0.5
+    bells = mix(bell(N(57), 1.4, 0.7) * 0.45, at(bell(N(58), 1.3, 0.7) * 0.4, 0.14), at(bell(N(64), 1.2, 0.7) * 0.35, 0.28))
+    return reverb(mix(sw, bells, thump(85, 30, 0.5, 0.18) * 0.8), 1.8, 0.48, 1.3)
+
+@snd('spire_enchant')
+def _():  # Forge upgrade / GivePrefix enchantment: metallic anvil strike + shimmering arcane infusion
+    strike = mix(metal(N(74), 0.45) * 0.75, metal(N(86), 0.35) * 0.45, thump(160, 55, 0.2, 0.06) * 0.9)
+    infuse = gliss([N(m) for m in (72, 76, 79, 84, 88)], 0.04, 0.65, chime) * 0.45
+    return reverb(mix(strike, at(infuse, 0.08), sparkle(0.65, 16, 2000, 6000) * 0.3), 1.1, 0.35, 0.6)
+
 
 def write(path, x):
     x = np.clip(x, -1, 1)

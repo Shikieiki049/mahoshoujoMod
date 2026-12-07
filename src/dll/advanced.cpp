@@ -117,26 +117,29 @@ static RValue* AddStat(GmlScript o, int stance, double extra, void* self, void* 
     }
     return r;
 }
-static RValue* __cdecl h_GetSTR(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetSTR, 1, SayakaTempoStatBonus(PlayerInst()), s, o, r, c, a); }
+static RValue* __cdecl h_GetSTR(void* s, void* o, RValue* r, int c, RValue** a) { extern double SpireRelicStatBonus(void*, int); void* p = PlayerInst(); return AddStat(o_GetSTR, 1, SayakaTempoStatBonus(p) + SpireRelicStatBonus(p, 0), s, o, r, c, a); }
 static RValue* __cdecl h_GetDEX(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetDEX, 2, 0, s, o, r, c, a); }
-static RValue* __cdecl h_GetCON(void* s, void* o, RValue* r, int c, RValue** a) { return AddStat(o_GetCON, 0, SayakaTempoStatBonus(PlayerInst()), s, o, r, c, a); }
+static RValue* __cdecl h_GetCON(void* s, void* o, RValue* r, int c, RValue** a) { extern double SpireRelicStatBonus(void*, int); void* p = PlayerInst(); return AddStat(o_GetCON, 0, SayakaTempoStatBonus(p) + SpireRelicStatBonus(p, 3), s, o, r, c, a); }
 static RValue* __cdecl h_GetDEF(void* s, void* o, RValue* r, int c, RValue** a) {
+    extern double SpireRelicStatBonus(void*, int);
     void* p = PlayerInst();
-    return AddStat(o_GetDEF, 0, SayakaTempoStatBonus(p) + (p && StatusHas(p, ST_PAINLESS) ? 3 : 0), s, o, r, c, a);
+    return AddStat(o_GetDEF, 0, SayakaTempoStatBonus(p) + SpireRelicStatBonus(p, 1) + (p && StatusHas(p, ST_PAINLESS) ? 3 : 0), s, o, r, c, a);
 }
 static RValue* __cdecl h_GetItemStat(void* s, void* o, RValue* r, int c, RValue** a) {
     RValue* out = o_GetItemStat(s, o, r, c, a);
     if (!out || (out->kind & 0xFFFFFF) != VALUE_REAL || c < 2 || (a[1]->kind & 0xFFFFFF) != VALUE_REAL || (int)a[1]->real != 113) return out;
     void* p = PlayerInst(); if (!p) return out;
     extern bool KitToggleOn(int); extern int KitRank(int); extern void* FindInstance(int);
-    if (!KitToggleOn(389)) return out;
+    extern double SpireRelicReachBonus(void*);
+    double extraReach = (KitToggleOn(389) ? (KitRank(389) >= 2 ? 10.0 : 6.0) : 0.0) + SpireRelicReachBonus(p);
+    if (extraReach <= 0) return out;
     int pid = InstId(p); bool mine = false;
     if (s) { RValue* fl = InstVar(s, 778); if (fl && (fl->kind & 0xFFFFFF) == VALUE_REAL && (int)fl->real == pid) mine = true; }
     if (!mine && (a[0]->kind & 0xFFFFFF) == VALUE_REAL && a[0]->real >= 100000) {
         void* it = FindInstance((int)a[0]->real);
         if (it && (int)Real(it, 1180, -1) == pid) mine = true;
     }
-    if (mine && out->real > 0) out->real += KitRank(389) >= 2 ? 10.0 : 6.0;
+    if (mine && out->real > 0) out->real += extraReach;
     return out;
 }
 // Vanilla bug: Wield_Book announces a miscast with CreateAnouncement(GetString("gui", "miscast")), so the announcement
@@ -159,8 +162,9 @@ static RValue* __cdecl h_GetString(void* s, void* o, RValue* r, int c, RValue** 
     return res;
 }
 static RValue* __cdecl h_GetSPD(void* s, void* o, RValue* r, int c, RValue** a) {
+    extern double SpireRelicStatBonus(void*, int);
     void* p = PlayerInst();
-    double ex = (AdvSonicPassive() > 0 ? 2 : 0) + SayakaTempoStatBonus(p) + (p && StatusHas(p, ST_PAINLESS) ? 3 : 0);
+    double ex = (AdvSonicPassive() > 0 ? 2 : 0) + SayakaTempoStatBonus(p) + SpireRelicStatBonus(p, 2) + (p && StatusHas(p, ST_PAINLESS) ? 3 : 0);
     return AddStat(o_GetSPD, 3, ex, s, o, r, c, a);
 }
 
@@ -204,7 +208,7 @@ void AdvOnPlayerHit(void* target, bool spell, bool dot) {
     }
 }
 // spells cost more under the Exceed Jacket; Blaster costs health
-double AdvEnergyCostMul() { extern double WpnEnergyCostMul(); return (AdvExceedPassive() > 0 ? 1.3 : 1) * WpnEnergyCostMul(); }
+double AdvEnergyCostMul() { extern double WpnEnergyCostMul(); extern double SpireRelicEnergyCostMul(void*); return (AdvExceedPassive() > 0 ? 1.3 : 1) * WpnEnergyCostMul() * SpireRelicEnergyCostMul(PlayerInst()); }
 void AdvOnSpellCast(void* p) {
     if (!p || !AdvBlaster()) return;
     RValue* h = InstVar(p, V_HEALTH); RValue* hm = InstVar(p, V_HEALTHMAX);
@@ -249,8 +253,8 @@ void AdvSpeedInit() {
 }
 void AdvTick(void* p) {
     if (!p) return;
-    extern void KitTick(void*); extern double KitSpeedMul(); KitTick(p);
-    double f = KitSpeedMul();
+    extern void KitTick(void*); extern double KitSpeedMul(); extern double SpireRelicSpeedMul(void*); KitTick(p);
+    double f = KitSpeedMul() * SpireRelicSpeedMul(p);
     if (AdvSonicPassive() > 0) f *= 1.15;
     if (AdvDrive()) {
         f *= 1.35;

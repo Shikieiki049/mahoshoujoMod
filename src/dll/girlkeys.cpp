@@ -80,6 +80,7 @@ static EventFn o_MenuDraw;
 static double s_alpha; static DWORD s_alphaAt;   // OptionsAlpha of the Menu, read in its Draw End
 static void __cdecl h_MenuDraw(void* self, void* other) {
     o_MenuDraw(self, other);
+    { extern void SpireNoteMenu(void*); SpireNoteMenu(self); }
     RValue* oa = self ? InstVar(self, V_OPTALPHA) : nullptr;
     s_alpha = oa && (oa->kind & 0xFFFFFF) == VALUE_REAL ? oa->real : 0; s_alphaAt = GetTickCount();
 }

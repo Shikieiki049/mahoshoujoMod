@@ -211,7 +211,7 @@ bool MgSpellCast(int ab, void* caster, void* target, int rank, double powerArg) 
     double P = Power(caster, powerArg);
     FxCast(ab, form, rank);
     SfxCast(ab);
-    if (caster == PlayerInst()) AdvOnSpellCast(caster);
+    if (caster == PlayerInst()) { AdvOnSpellCast(caster); extern void SpireRelicOnCast(void*, int); SpireRelicOnCast(caster, ab); }
     CastCore(ab, caster, target, rank, P, form, false);
     // Film of Memories (Homulilly): every 3rd (rank 2: 2nd) damaging spell is replayed a second later
     static const int replayable[] = {308, 310, 314, 317, 322, 326, 327, 329, 331, 336, 339, 196, 352, 355, 364, 367, 370, 373, 379, 380, 383, 385, 386, 387, 388, 391, 394, 397};

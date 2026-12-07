@@ -316,6 +316,7 @@ static void __cdecl h_Draw0(void* self, void* other) {
 }
 static void __cdecl h_Draw73(void* self, void* other) {
     o_Draw73(self, other);
+    if (self && self == PlayerInst()) { extern void SpireWorldDraw(void*); SpireWorldDraw(self); }
     if (s_n && self && self == PlayerInst()) DrawLayer(self, true);
     if (self && StatusAny()) DrawStatuses(self);
 }

@@ -15,6 +15,7 @@
 //   timeout <seconds>  hard limit for the whole run (default 240)
 //   quit               end the process (no save)
 #include "gml.h"
+#include "spire.h"
 #include "MinHook.h"
 #include <windows.h>
 #include <dbghelp.h>
@@ -372,6 +373,18 @@ static void Step(void* self, bool inGame) {
         else Log("AT: wpndmg item %d: no item instance found", id); }
     else if (c == "kitlog") { extern void KitDebugLog(); KitDebugLog(); }
     else if (c == "kittog") { extern bool KitToggle(int); Log("AT: kit toggle %s -> %d", arg, KitToggle(atoi(arg)) ? 1 : 0); }
+    else if (c == "spirestart") { extern void SpireStartNewRun(void*, bool); SpireStartNewRun(PlayerInst(), true); }
+    else if (c == "spirenode") { int r = 0, cl = 0; sscanf(arg, "%d %d", &r, &cl); extern void SpireEnterNode(int, int); SpireEnterNode(r, cl); }
+    else if (c == "spirearena") { int nt = 0, bm = 0; sscanf(arg, "%d %d", &nt, &bm); g_spire.active = true; g_spire.biome = bm; if (g_spire.act <= 0) g_spire.act = 1; SpireArenaBuild(PlayerInst(), nt, bm, g_spire.act, 0); }
+    else if (c == "spireclear") { extern void SpireArenaClearEnemiesForTest(); SpireArenaClearEnemiesForTest(); }
+    else if (c == "spirerelic") { int id = 0, cnt = 1; sscanf(arg, "%d %d", &id, &cnt); extern void SpireRelicGrant(int, int); SpireRelicGrant(id, cnt); }
+    else if (c == "spirephase") { int ph = atoi(arg); extern void SpireEventOpen(); extern void SpireCampfireOpen(); extern void SpireShopOpen(); extern void SpireForgeOpen(); extern void SpireRelicOpenDraft(int, int, int);
+        if (ph == 5) SpireRelicOpenDraft(2, 4, 1);
+        else if (ph == 6) SpireEventOpen();
+        else if (ph == 7) SpireCampfireOpen();
+        else if (ph == 8) SpireShopOpen();
+        else if (ph == 9) SpireForgeOpen(); }
+    else if (c == "spirelog") { extern int SpireArenaAliveCount(); extern void SpireLogRecords(); Log("AT: spire alive=%d", SpireArenaAliveCount()); SpireLogRecords(); }
     else if (c == "curse") { extern void MagicDebugCurse(double); MagicDebugCurse(atof(arg)); }   // curse <points>: feed (or drain) the curse gauge
     else if (c == "mark") Log("AT: MARK %s", arg);
     else if (c == "timeout") s_timeoutSec = atoi(arg);

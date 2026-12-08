@@ -13,6 +13,11 @@ mark === 1. Start Endless Spire & capture 12..18-row DAG Map ===
 spirestart
 wait 20
 shot spire_map.png
+mark === 1b. Regression: Close map BEFORE entering Row 0 (must NOT clamp player to negative coords!) ===
+pos before_close
+spirephase 4
+wait 25
+pos after_close
 
 mark === 2. Enter Row 0 Combat Arena (Castle 20x14) & verify wave spawn ===
 spirenode 0 0

@@ -379,7 +379,8 @@ static void Step(void* self, bool inGame) {
     else if (c == "spireclear") { extern void SpireArenaClearEnemiesForTest(); SpireArenaClearEnemiesForTest(); }
     else if (c == "spirerelic") { int id = 0, cnt = 1; sscanf(arg, "%d %d", &id, &cnt); extern void SpireRelicGrant(int, int); SpireRelicGrant(id, cnt); }
     else if (c == "spirephase") { int ph = atoi(arg); extern void SpireEventOpen(); extern void SpireCampfireOpen(); extern void SpireShopOpen(); extern void SpireForgeOpen(); extern void SpireRelicOpenDraft(int, int, int);
-        if (ph == 5) SpireRelicOpenDraft(2, 4, 1);
+        if (ph == 4) { g_spire.phase = SP_ARENA_CLEAR; if (RValue* pv = GlobalSlot(151)) { pv->kind = VALUE_REAL; pv->real = 0; } }
+        else if (ph == 5) SpireRelicOpenDraft(2, 4, 1);
         else if (ph == 6) SpireEventOpen();
         else if (ph == 7) SpireCampfireOpen();
         else if (ph == 8) SpireShopOpen();

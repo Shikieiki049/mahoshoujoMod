@@ -224,6 +224,8 @@ void SpireLoad(const char* sideIni) {
         g_spire.relics[i] = atoi(rq);
         rq = strchr(rq, ','); if (rq) rq++;
     }
+    g_spire.tx0 = g_spire.ty0 = g_spire.tw = g_spire.th = 0;
+    g_spire.portalOpen = false;
     g_spire.phase = SP_MAP;
     Log("SPIRE: loaded saved run Act %d, cleared %d, row %d/%d", g_spire.act, g_spire.totalCleared, g_spire.map.curRow + 1, g_spire.map.rows);
 }
@@ -406,14 +408,16 @@ void SpireTick(void* player) {
 
     // Quick toggle Spire Map when room is cleared (M key or walking into north exit portal; Boss rooms use dual physical Act portals)
     if (g_spire.phase == SP_ARENA_CLEAR) {
+        bool hasArena = (g_spire.tw >= 10 && g_spire.th >= 10 && g_spire.tx0 > 0 && g_spire.ty0 > 0);
         bool walkExit = false;
-        if (g_spire.curNodeType != NT_BOSS) {
+        if (hasArena && g_spire.portalOpen && g_spire.curNodeType != NT_BOSS) {
             float dx = PosX(player) - g_spire.portalX, dy = PosY(player) - g_spire.portalY;
             walkExit = (dx * dx + dy * dy < 24.f * 24.f);
         }
         if (walkExit || KeyPressed('M')) {
             KeyClear('M');
-            SpireFinishNode();
+            if (!hasArena || g_spire.map.curRow < 0) g_spire.phase = SP_MAP;
+            else SpireFinishNode();
         }
     }
 }
@@ -577,7 +581,9 @@ void SpireGui(void* camSelf) {
         DrawAlign(0, 0);
         if (over && MousePressed(1)) {
             MouseClear(1);
-            SpireFinishNode();
+            bool hasArena = (g_spire.tw >= 10 && g_spire.th >= 10 && g_spire.tx0 > 0 && g_spire.ty0 > 0);
+            if (!hasArena || g_spire.map.curRow < 0) g_spire.phase = SP_MAP;
+            else SpireFinishNode();
         }
     }
 

@@ -1064,11 +1064,16 @@ void SpireArenaReset() {
     s_arenaProps.clear();
     s_warcryActive = 0;
     s_timeWarpFrames = 0;
+    g_spire.tx0 = g_spire.ty0 = g_spire.tw = g_spire.th = 0;
+    g_spire.portalOpen = false;
 }
 
 // 16 Elite Affix runtime behaviors + wave progression + clear trigger
 void SpireArenaTick(void* player) {
     if (!g_spire.active || !player) return;
+    // Never clamp or tick arena logic before an actual arena has been built (e.g. closing map right after starting/loading a run!)
+    bool hasArena = (g_spire.tw >= 10 && g_spire.th >= 10 && g_spire.tx0 > 0 && g_spire.ty0 > 0);
+    if (!hasArena) return;
     s_tick++;
     if (s_warcryActive > 0) s_warcryActive--;
     if (s_timeWarpFrames > 0) {
@@ -1472,8 +1477,9 @@ void SpireArenaDrawWorld() {
         s_warnSpr = NanohaSprite("spire_warn_spr");
     }
     if (g_spire.active) {
-        // Draw north exit portal (skip single center portal on Boss Clear since dual Act portals take its place)
-        bool showSinglePortal = !(g_spire.curNodeType == NT_BOSS && g_spire.phase == SP_ARENA_CLEAR);
+        // Draw north exit portal (only when an arena is built, and skip single center portal on Boss Clear since dual Act portals take its place)
+        bool hasArena = (g_spire.tw >= 10 && g_spire.th >= 10 && g_spire.tx0 > 0 && g_spire.ty0 > 0);
+        bool showSinglePortal = hasArena && !(g_spire.curNodeType == NT_BOSS && g_spire.phase == SP_ARENA_CLEAR);
         if (showSinglePortal) {
             int col = g_spire.portalOpen ? K_GOLD : K_RED;
             int frame = g_spire.portalOpen ? ((s_tick / 8) % 2) : (2 + ((s_tick / 12) % 2));
